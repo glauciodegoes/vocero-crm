@@ -81,7 +81,7 @@ export function OAuthApps({ origen }: { origen: string }) {
         {apps === null ? (
           <p className="text-sm text-muted-foreground">Cargando…</p>
         ) : apps.length === 0 ? (
-          <p className="text-sm text-text-2">Aún no hay apps conectadas.</p>
+          <p className="text-sm text-text-2">Ainda não há apps conectadas.</p>
         ) : (
           <ul className="divide-y rounded-md border">
             {apps.map((a) => (

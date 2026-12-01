@@ -34,6 +34,7 @@ import {
   useTituloNoLeidos,
 } from "@/components/avisos-de-mensajes";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SeletorIdioma } from "@/components/seletor-idioma";
 import {
   cuerpoAviso,
   debeAvisarSistema,
@@ -313,7 +314,7 @@ export function AppNav({
             alcanzable con el pulgar. */}
         <button
           onClick={onClose}
-          aria-label="Cerrar el menú"
+          aria-label="Fechar o menu"
           className="-ml-1 mt-0.5 rounded-md p-1.5 text-text-3 hover:bg-accent hover:text-foreground lg:hidden"
         >
           <X className="h-[18px] w-[18px]" strokeWidth={1.8} />
@@ -362,10 +363,11 @@ export function AppNav({
         </span>
         <span className="flex shrink-0 items-center">
           {campana}
+          <SeletorIdioma className="mr-1" />
           <ThemeToggle initial={apariencia} />
           <button
-            aria-label="Cerrar sesión"
-            title="Cerrar sesión"
+            aria-label="Sair"
+            title="Sair"
             className="rounded p-1 text-text-3 hover:text-foreground"
             onClick={() => void salir()}
           >
@@ -519,6 +521,10 @@ function Riel({
               <div className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[13.5px] text-text-2">
                 Tema
                 <ThemeToggle initial={apariencia} />
+              </div>
+              <div className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[13.5px] text-text-2">
+                Idioma
+                <SeletorIdioma />
               </div>
               <BotonActivarAvisos className={navItemClass(false)} />
               <BotonInstalar className={navItemClass(false)} />

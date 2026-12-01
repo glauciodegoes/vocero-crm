@@ -46,7 +46,7 @@ export function BrainStatusCard({
   return (
     <Card data-brain-card data-warning={status.warning ?? "ninguno"}>
       <CardHeader className="pb-4">
-        <CardTitle>Quién responde a tus clientes</CardTitle>
+        <CardTitle>Quem responde aos seus clientes</CardTitle>
         <CardDescription>
           Vocero no trae agente: contesta el que conectas al lado (Nea, o el
           tuyo), y solo con el interruptor de arriba encendido. Sin agente,

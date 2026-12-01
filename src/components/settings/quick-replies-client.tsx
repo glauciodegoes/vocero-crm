@@ -77,7 +77,7 @@ export function QuickRepliesClient() {
     <div className="max-w-3xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Respuestas rápidas</CardTitle>
+          <CardTitle>Respostas rápidas</CardTitle>
           <CardDescription>
             Lo que escribes treinta veces al día. En la Bandeja, escribe{" "}
             <span className="font-mono">/</span> y el atajo (por ejemplo{" "}
@@ -92,7 +92,7 @@ export function QuickRepliesClient() {
           {lista === null ? (
             <p className="text-sm text-muted-foreground">Cargando…</p>
           ) : lista.length === 0 && editando === null ? (
-            <p className="text-sm text-text-2">Aún no hay respuestas rápidas.</p>
+            <p className="text-sm text-text-2">Ainda não há respostas rápidas.</p>
           ) : (
             <ul className="divide-y rounded-md border">
               {lista.map((r) => (

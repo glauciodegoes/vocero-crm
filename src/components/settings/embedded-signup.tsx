@@ -199,7 +199,7 @@ export function EmbeddedSignup({
       <CardContent className="space-y-4 text-sm">
         {!config && !error && <p className="text-muted-foreground">Comprobando disponibilidad…</p>}
         {config && !config.canManage && (
-          <p className="text-muted-foreground">Solo quien administra la cuenta puede conectar WhatsApp.</p>
+          <p className="text-muted-foreground">Só quem administra a conta pode conectar o WhatsApp.</p>
         )}
 
         {config?.canManage && (

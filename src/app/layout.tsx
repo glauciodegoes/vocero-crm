@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import localFont from "next/font/local";
 import { accentCssVariables, DEFAULT_BRANDING } from "@/lib/branding";
 import { faviconHref } from "@/lib/favicon";
@@ -9,6 +10,7 @@ import { aparienciaActual } from "@/server/apariencia";
 import { getBranding } from "@/server/branding";
 import { enabledChannels } from "@/server/channels/enabled";
 import { productName } from "@/lib/channels";
+import { esIdioma, IDIOMA_COOKIE, IDIOMA_PADRAO } from "@/lib/idioma";
 import "./globals.css";
 
 // Las voces de la marca, dentro del repo (`./fonts`, subconjunto latino de
@@ -93,12 +95,14 @@ export default async function RootLayout({
   const branding = await getBranding().catch(() => DEFAULT_BRANDING);
   // 062 · D6 — La apariencia (tema, letra, tamaño y densidad) se resuelve en
   // el servidor: el primer pintado ya la trae, sin parpadeo.
+  const idiomaCookie = (await cookies()).get(IDIOMA_COOKIE)?.value;
+  const idiomaDoCookie = esIdioma(idiomaCookie) ? idiomaCookie : IDIOMA_PADRAO;
   const { apariencia } = await aparienciaActual().catch(() => ({
     apariencia: { tema: "menta", letra: "urbanist", tamano: "normal", densidad: "normal" } as const,
   }));
   return (
     <html
-      lang="es"
+      lang={idiomaDoCookie}
       className={`${urbanist.variable} ${archivo.variable} ${inter.variable} ${plexSans.variable} ${instrumentSerif.variable} ${plexMono.variable}`}
       // La preferencia siempre es explícita: viaja resuelta en el HTML del
       // servidor, así que no hay divergencia con el cliente ni parpadeo.

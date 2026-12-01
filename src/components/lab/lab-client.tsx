@@ -289,7 +289,7 @@ function HistoryList({
         Historial
       </p>
       {runs.length === 0 && (
-        <p className="text-xs text-muted-foreground">Sin corridas todavía.</p>
+        <p className="text-xs text-muted-foreground">Nenhuma execução ainda.</p>
       )}
       {runs.map((run) => (
         <button

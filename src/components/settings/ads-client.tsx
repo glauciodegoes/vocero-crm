@@ -263,8 +263,8 @@ export function AdsClient() {
                   <tr>
                     <th className="py-2 pr-3 font-medium">Evento</th>
                     <th className="py-2 pr-3 font-medium">Contacto</th>
-                    <th className="py-2 pr-3 font-medium">Estado</th>
-                    <th className="py-2 pr-3 font-medium">Cuándo</th>
+                    <th className="py-2 pr-3 font-medium">Status</th>
+                    <th className="py-2 pr-3 font-medium">Quando</th>
                     <th className="py-2 font-medium">Detalle</th>
                   </tr>
                 </thead>

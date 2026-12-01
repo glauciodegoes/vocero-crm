@@ -20,8 +20,8 @@ describe("barra lateral agrupada", () => {
     const groups = appNavGroups({ role: "member" });
     expect(groups.map((g) => g.title)).toEqual(["Trabajo", "Agente", undefined]);
     expect(labels(groups)).toEqual([
-      ["Bandeja", "Pipeline", "Contactos"],
-      ["Agente", "Laboratorio"],
+      ["Caixa de entrada", "Pipeline", "Contatos"],
+      ["Agente", "Laboratório"],
       ["Resultados"],
     ]);
   });
@@ -29,10 +29,10 @@ describe("barra lateral agrupada", () => {
   it("AGENDA añade Citas al final de Trabajo", () => {
     const [trabajo] = appNavGroups({ agenda: true, role: "member" });
     expect(trabajo!.items.map((i) => i.label)).toEqual([
-      "Bandeja",
+      "Caixa de entrada",
       "Pipeline",
-      "Contactos",
-      "Citas",
+      "Contatos",
+      "Agendamentos",
     ]);
     expect(trabajo!.items.at(-1)!.href).toBe("/bookings");
   });
@@ -40,7 +40,7 @@ describe("barra lateral agrupada", () => {
   it("la guía de inicio abre el grupo Agente solo para quien configura", () => {
     for (const role of ["owner", "admin"]) {
       const agente = appNavGroups({ role })[1]!;
-      expect(agente.items[0]).toMatchObject({ href: "/onboarding", label: "Guía de inicio" });
+      expect(agente.items[0]).toMatchObject({ href: "/onboarding", label: "Guia de início" });
     }
     for (const role of ["member", null, undefined]) {
       const agente = appNavGroups({ role })[1]!;
@@ -76,7 +76,7 @@ describe("ajustes en tres secciones", () => {
     expect(links(sections)).toEqual({
       Canales: ["WhatsApp"],
       Agente: ["IA"],
-      Negocio: ["Marca", "Apariencia", "Plantillas", "Respuestas rápidas", "Equipo"],
+      Negocio: ["Marca", "Aparência", "Modelos", "Respostas rápidas", "Equipe"],
     });
   });
 
@@ -85,7 +85,7 @@ describe("ajustes en tres secciones", () => {
     expect(links(settingsSections({ messenger: true }))).toEqual({
       Canales: ["Estado", "WhatsApp", "Messenger"],
       Agente: ["IA"],
-      Negocio: ["Marca", "Apariencia", "Plantillas", "Respuestas rápidas", "Equipo"],
+      Negocio: ["Marca", "Aparência", "Modelos", "Respostas rápidas", "Equipe"],
     });
     expect(links(settingsSections({ instagram: true })).Canales).toEqual([
       "Estado",
@@ -98,12 +98,12 @@ describe("ajustes en tres secciones", () => {
     expect(links(settingsSections({ agenda: true }))).toEqual({
       Canales: ["WhatsApp"],
       Agente: ["IA", "Agenda"],
-      Negocio: ["Marca", "Apariencia", "Plantillas", "Respuestas rápidas", "Equipo"],
+      Negocio: ["Marca", "Aparência", "Modelos", "Respostas rápidas", "Equipe"],
     });
     expect(links(settingsSections({ atribucion: true }))).toEqual({
       Canales: ["WhatsApp"],
       Agente: ["IA"],
-      Negocio: ["Marca", "Apariencia", "Plantillas", "Respuestas rápidas", "Equipo", "Anuncios"],
+      Negocio: ["Marca", "Aparência", "Modelos", "Respostas rápidas", "Equipe", "Anúncios"],
     });
   });
 

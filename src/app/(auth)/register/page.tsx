@@ -29,7 +29,7 @@ export default function RegisterPage() {
           "El registro está cerrado: esta instancia ya tiene su organización. Pide acceso al propietario."
         );
       } else if (err.status === 429) {
-        setError("Demasiados intentos. Espera unos minutos.");
+        setError("Muitas tentativas. Aguarde alguns minutos.");
       } else {
         setError(err.message ?? "No se pudo crear la cuenta.");
       }
@@ -44,7 +44,7 @@ export default function RegisterPage() {
   return (
     <Card className="shadow-md">
       <CardHeader>
-        <CardTitle>Crear cuenta</CardTitle>
+        <CardTitle>Criar conta</CardTitle>
         <CardDescription>
           El primer registro crea la organización de esta instancia y queda
           como propietario.
@@ -62,7 +62,7 @@ export default function RegisterPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="email">Correo</Label>
+            <Label htmlFor="email">E-mail</Label>
             <Input
               id="email"
               type="email"
@@ -73,7 +73,7 @@ export default function RegisterPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="password">Contraseña</Label>
+            <Label htmlFor="password">Senha</Label>
             <Input
               id="password"
               type="password"

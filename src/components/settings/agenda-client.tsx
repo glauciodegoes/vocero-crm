@@ -166,7 +166,7 @@ export function AgendaClient() {
     <div className="max-w-2xl space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle>Horario de atención</CardTitle>
+          <CardTitle>Horário de atendimento</CardTitle>
           <CardDescription>
             En qué franjas puede agendarte un cliente. Las horas son las de tu
             zona; un día sin franjas está cerrado.
@@ -243,7 +243,7 @@ export function AgendaClient() {
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label htmlFor="slot">Duración de la cita (min)</Label>
+            <Label htmlFor="slot">Duração da consulta (min)</Label>
             <Input
               id="slot"
               type="number"
@@ -381,7 +381,7 @@ export function AgendaClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Próximos huecos</CardTitle>
+          <CardTitle>Próximos horários</CardTitle>
           <CardDescription>
             Lo que se le ofrecería a un cliente ahora mismo.
           </CardDescription>

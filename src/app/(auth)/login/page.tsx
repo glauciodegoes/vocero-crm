@@ -1,5 +1,7 @@
 "use client";
 
+import { SeletorIdioma } from "@/components/seletor-idioma";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -45,14 +47,16 @@ export default function LoginPage() {
   }
 
   return (
+    <div className="w-full max-w-md space-y-3">
+    <div className="flex justify-end"><SeletorIdioma /></div>
     <Card className="shadow-md">
       <CardHeader>
-        <CardTitle>Iniciar sesión</CardTitle>
+        <CardTitle>Entrar</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="email">Correo</Label>
+            <Label htmlFor="email">E-mail</Label>
             <Input
               id="email"
               type="email"
@@ -63,7 +67,7 @@ export default function LoginPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="password">Contraseña</Label>
+            <Label htmlFor="password">Senha</Label>
             <Input
               id="password"
               type="password"
@@ -86,5 +90,6 @@ export default function LoginPage() {
         </form>
       </CardContent>
     </Card>
+    </div>
   );
 }

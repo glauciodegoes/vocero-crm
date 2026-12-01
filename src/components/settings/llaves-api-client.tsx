@@ -160,7 +160,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
           {lista === null ? (
             <p className="text-sm text-muted-foreground">Cargando…</p>
           ) : lista.length === 0 && !creando ? (
-            <p className="text-sm text-text-2">Aún no hay llaves.</p>
+            <p className="text-sm text-text-2">Ainda não há chaves.</p>
           ) : (
             <ul className="divide-y rounded-md border">
               {lista.map((l) => (

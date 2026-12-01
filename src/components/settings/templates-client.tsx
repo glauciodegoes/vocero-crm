@@ -555,7 +555,7 @@ function CreateForm({
 
         {body.trim() && !bodyError && (
           <div className="space-y-1.5">
-            <p className="text-sm font-medium">Así lo verá tu cliente</p>
+            <p className="text-sm font-medium">Assim o seu cliente vai ver</p>
             <div className="rounded-lg bg-chat p-4">
               <div className="ml-auto max-w-[85%] rounded-lg border border-bubble-out-border bg-bubble-out px-3 py-2 text-sm text-bubble-out-text shadow-sm">
                 <p className="whitespace-pre-wrap">{preview}</p>

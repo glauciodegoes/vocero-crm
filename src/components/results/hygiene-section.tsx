@@ -87,7 +87,7 @@ export function HygieneSection({
             <div className="min-w-0">
               <Subhead>Mensajes que no llegaron (30 días)</Subhead>
               {data.failedMessages.length === 0 ? (
-                <p className="text-sm text-text-3">Ningún envío fallido.</p>
+                <p className="text-sm text-text-3">Nenhum envio com falha.</p>
               ) : (
                 <ul className="space-y-1.5 text-sm">
                   {data.failedMessages.map((m) => (
@@ -105,9 +105,9 @@ export function HygieneSection({
             </div>
 
             <div className="min-w-0">
-              <Subhead>Ventanas de 24 h por cerrarse</Subhead>
+              <Subhead>Janelas de 24 h prestes a fechar</Subhead>
               {data.closingWindows.length === 0 ? (
-                <p className="text-sm text-text-3">Ninguna conversación esperando respuesta.</p>
+                <p className="text-sm text-text-3">Nenhuma conversa esperando resposta.</p>
               ) : (
                 <ul className="space-y-1.5 text-sm">
                   {data.closingWindows.map((c) => (

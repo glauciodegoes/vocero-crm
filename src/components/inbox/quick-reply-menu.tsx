@@ -48,7 +48,7 @@ export function QuickReplyMenu({
       </p>
       {vacio ? (
         <div className="space-y-1 px-3 py-3 text-sm">
-          <p className="text-text-2">Aún no hay respuestas rápidas.</p>
+          <p className="text-text-2">Ainda não há respostas rápidas.</p>
           {puedeEditar && (
             <Link
               href="/settings/quick-replies"
@@ -65,7 +65,7 @@ export function QuickReplyMenu({
         <ul
           ref={listaRef}
           role="listbox"
-          aria-label="Respuestas rápidas"
+          aria-label="Respostas rápidas"
           className="max-h-[min(280px,44dvh)] overflow-y-auto py-1"
         >
           {opciones.map((r, i) => (

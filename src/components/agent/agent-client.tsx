@@ -337,7 +337,7 @@ function ProfileSection({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-escalation">Reglas de escalado</Label>
+          <Label htmlFor="agent-escalation">Regras de escalonamento</Label>
           <Textarea
             id="agent-escalation"
             rows={3}

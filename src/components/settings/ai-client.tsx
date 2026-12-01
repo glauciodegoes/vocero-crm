@@ -250,7 +250,7 @@ export function AiClient() {
     <div className="max-w-2xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Proveedor de IA</CardTitle>
+          <CardTitle>Provedor de IA</CardTitle>
           <CardDescription>
             Con esta llave piensa tu agente (a través del CRM: no hace falta
             copiarla a tu agente) y el juez del Laboratorio. Aquí eliges el

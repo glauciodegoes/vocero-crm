@@ -408,7 +408,7 @@ function ConnectForm({
           </p>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="token">Token de acceso</Label>
+          <Label htmlFor="token">Token de acesso</Label>
           <Input
             id="token"
             type="password"

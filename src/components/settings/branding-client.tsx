@@ -157,7 +157,7 @@ export function BrandingClient({
           </div>
 
           <div className="space-y-2">
-            <Label>Color de acento</Label>
+            <Label>Cor de destaque</Label>
             <div className="flex flex-wrap items-center gap-2">
               {Object.entries(ACCENT_PRESETS).map(([hex, preset]) => (
                 <button
@@ -220,7 +220,7 @@ export function BrandingClient({
               </div>
               <span className={cn(navItemClass(true), "mt-3")}>
                 <Inbox className="h-[17px] w-[17px] text-brand" strokeWidth={1.8} />
-                <span className="flex-1">Bandeja</span>
+                <span className="flex-1">Caixa de entrada</span>
               </span>
             </div>
             <div

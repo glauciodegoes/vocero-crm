@@ -80,7 +80,7 @@ export function ResultadosMensajes({
     <section aria-label="Mensajes encontrados" data-resultados-mensajes>
       <TituloSeccion>Mensajes</TituloSeccion>
       {estado.fase === "cargando" ? (
-        <p className="px-4 py-3 text-xs text-text-3">Buscando en los mensajes…</p>
+        <p className="px-4 py-3 text-xs text-text-3">Buscando nas mensagens…</p>
       ) : estado.fase === "error" ? (
         <p role="alert" className="px-4 py-3 text-xs text-danger-text">
           No se pudo buscar en los mensajes. Intenta de nuevo.

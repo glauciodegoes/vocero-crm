@@ -164,7 +164,7 @@ export function ApiDocs({ spec: contrato, base }: { spec: unknown; base: string 
       </p>
       <Card>
         <CardHeader>
-          <CardTitle>Documentación de la API</CardTitle>
+          <CardTitle>Documentação da API</CardTitle>
           <CardDescription>
             URL base de este negocio: <span className="break-all font-mono">{base}</span> · versión{" "}
             {spec.info.version} ·{" "}
@@ -226,7 +226,7 @@ export function ApiDocs({ spec: contrato, base }: { spec: unknown; base: string 
               <CardContent className="space-y-4">
                 {todos.length > 0 && (
                   <div>
-                    <p className="mb-1 text-xs font-semibold uppercase text-text-3">Parámetros</p>
+                    <p className="mb-1 text-xs font-semibold uppercase text-text-3">Parâmetros</p>
                     <table className="w-full text-left text-[13px]">
                       <tbody>
                         {todos.map((p) => (

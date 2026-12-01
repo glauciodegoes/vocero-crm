@@ -227,10 +227,10 @@ function AyudaAtajos({ onClose }: { onClose: () => void }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Atajos de teclado"
+        aria-label="Atalhos de teclado"
         className="max-h-[80dvh] w-full max-w-md overflow-y-auto rounded-xl border border-border-strong bg-popover p-5 text-popover-foreground shadow-2xl"
       >
-        <h2 className="mb-1 font-semibold">Atajos de teclado</h2>
+        <h2 className="mb-1 font-semibold">Atalhos de teclado</h2>
         <p className="mb-4 text-xs text-text-3">En Mac, Ctrl es ⌘ y Alt es Option.</p>
         {grupos.map((g) => (
           <section key={g} className="mb-4 last:mb-0">
@@ -254,7 +254,7 @@ function AyudaAtajos({ onClose }: { onClose: () => void }) {
             </dl>
           </section>
         ))}
-        <p className="mt-4 text-xs text-text-3">Escape para cerrar.</p>
+        <p className="mt-4 text-xs text-text-3">Esc para fechar.</p>
       </div>
     </Velo>
   );

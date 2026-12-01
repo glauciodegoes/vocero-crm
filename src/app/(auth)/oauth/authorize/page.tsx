@@ -93,7 +93,7 @@ export default async function AutorizarPage({ searchParams }: Props) {
             return x === null ? null : <input key={c} type="hidden" name={c} value={x} />;
           })}
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Podrá:</legend>
+            <legend className="text-sm font-medium">Poderá:</legend>
             {permisos.map((s) => {
               const puede = rolPuede(session.role, s);
               return (

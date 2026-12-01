@@ -100,11 +100,11 @@ export function NewContactDialog({
     >
       <div
         role="dialog"
-        aria-label="Nuevo contacto"
+        aria-label="Novo contato"
         className="w-full max-w-md rounded-lg border bg-popover p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="mb-1 font-semibold">Nuevo contacto</h3>
+        <h3 className="mb-1 font-semibold">Novo contato</h3>
         <p className="mb-4 text-xs text-text-3">
           Para prospectos que no llegaron por WhatsApp: referidos, gente que te
           escribió por otra red, conocidos.
