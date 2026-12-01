@@ -12,7 +12,6 @@ import {
   TEXTO_FALLBACK,
   TEXTO_TRANSFERENCIA,
   estadoAtendimento,
-  marcaErroProveedor,
   podeDevolverSophia,
   precisaFallbackPorEspera,
   registrarAvisoWebchat,
