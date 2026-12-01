@@ -246,6 +246,13 @@
       "when": 1795718444836,
       "tag": "0034_webchat_session",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1795800000000,
+      "tag": "0035_atividades_comerciais",
+      "breakpoints": true
     }
   ]
 }

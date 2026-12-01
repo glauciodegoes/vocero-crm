@@ -7,6 +7,7 @@ import { EventEmitter } from "node:events";
  */
 
 export type SseEvent =
+  | { type: "activity.new"; data: { contactId: string; leadId: string | null; activityId: string } }
   | { type: "message.new"; data: { conversationId: string; message: unknown } }
   | {
       type: "message.status";

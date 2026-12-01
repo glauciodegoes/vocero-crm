@@ -1462,6 +1462,48 @@ export const quickReply = pgTable(
  * `message`, y así ninguno puede tocar una nota por descuido. Una prueba
  * vigila que esas rutas no la mencionen.
  */
+/**
+ * Atividades comerciais (aditiva). Registra solicitações legítimas de um contato
+ * que já tem lead, sem reabrir oportunidades nem mudar o estágio. Independente de
+ * `lead_stage_event`, para não distorcer os indicadores de vendas.
+ */
+export const commercialActivity = pgTable(
+  "commercial_activity",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    contactId: text("contact_id")
+      .notNull()
+      .references(() => contact.id, { onDelete: "restrict" }),
+    leadId: text("lead_id").references(() => lead.id, { onDelete: "set null" }),
+    /** Tipo da atividade. Hoje: nova_solicitacao. */
+    type: text("type").notNull(),
+    /** Identificador da submissão de origem (idempotência por organização). */
+    submissionId: text("submission_id"),
+    /** Origem no vocabulário do CRM: anuncio, organico, referido, conocido, otro. */
+    source: text("source"),
+    /** Rótulo legível do canal comercial, quando há evidência. */
+    channelLabel: text("channel_label"),
+    /** Parâmetros de atribuição permitidos (somente com consentimento de campanhas). */
+    attribution: jsonb("attribution"),
+    /** Campos complementares do diagnóstico (mínimos, sem conteúdo de conversa). */
+    data: jsonb("data").notNull().default(sql`'{}'::jsonb`),
+    occurredAt: timestamp("occurred_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    /** Quando a equipe comercial foi sinalizada (evento em tempo real). */
+    teamNotifiedAt: timestamp("team_notified_at"),
+  },
+  (t) => [
+    index("commercial_activity_contact_idx").on(t.organizationId, t.contactId, t.occurredAt),
+    uniqueIndex("commercial_activity_submission_uq")
+      .on(t.organizationId, t.submissionId)
+      .where(sql`${t.submissionId} is not null`),
+    check("commercial_activity_type_ck", sql`${t.type} in ('nova_solicitacao')`),
+  ]
+);
+
 export const conversationNote = pgTable(
   "conversation_note",
   {

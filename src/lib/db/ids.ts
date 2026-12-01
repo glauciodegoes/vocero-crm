@@ -43,6 +43,7 @@ const prefixes = {
   quickReply: "qr",
   // 050 — notas internas del hilo
   conversationNote: "nota",
+  commercialActivity: "atividade",
   // 069 — API pública v1, MCP y su OAuth
   apiKey: "ak",
   oauthClient: "vc",
