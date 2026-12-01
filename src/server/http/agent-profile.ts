@@ -3,7 +3,7 @@ import { z } from "zod";
 import { apiError, parseBody } from "@/lib/api";
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
-import { estadoIaDe, mensajeDeEstado } from "@/lib/ai/provider";
+import { claveMensajeEstado, estadoIaDe } from "@/lib/ai/provider";
 import {
   CLAVES_HERRAMIENTA,
   herramientasEfectivas,
@@ -45,7 +45,7 @@ export const GET = conSesion(async (session) => {
     aiConfigured: estado.activa,
     // Por qué no (sin configurar, llave rechazada, sin saldo): la pantalla
     // Agente lo dice con el enlace a Ajustes → IA.
-    aiMensaje: mensajeDeEstado(estado),
+    aiMensaje: claveMensajeEstado(estado),
   });
 });
 

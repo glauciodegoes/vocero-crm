@@ -1,6 +1,6 @@
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
-import { estadoIaDe, mensajeDeEstado } from "@/lib/ai/provider";
+import { claveMensajeEstado, estadoIaDe } from "@/lib/ai/provider";
 
 /**
  * ¿Hay que avisarle al dueño de que su agente no puede contestar?
@@ -29,7 +29,7 @@ export async function avisoIaDe(organizationId: string): Promise<AvisoIa> {
     .limit(1);
   if (!filas[0]?.enabled) return null;
 
-  const mensaje = mensajeDeEstado(estado);
+  const mensaje = claveMensajeEstado(estado);
   if (!mensaje) return null;
 
   return {
@@ -38,7 +38,7 @@ export async function avisoIaDe(organizationId: string): Promise<AvisoIa> {
     // Las dos acaban en la misma pantalla, y decirlo evita el «¿y dónde?».
     accion:
       estado.motivo === "sin_configurar"
-        ? "Configurar la IA"
-        : "Revisar mi conexión",
+        ? "ia.aviso.acao_configurar"
+        : "ia.aviso.acao_revisar",
   };
 }

@@ -200,8 +200,7 @@ export function AgentClient() {
             {aiMensaje ? t("agente.nao_pode_pensar") : t("agente.sem_com_que_pensar")}
           </p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-            {aiMensaje ??
-              t("agente.pensa_crm")}{" "}
+            {aiMensaje ? t(aiMensaje) : t("agente.pensa_crm")}{" "}
             {t("agente.se_llave_propria")}
           </p>
           <Link

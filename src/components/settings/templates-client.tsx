@@ -69,21 +69,21 @@ const STARTERS: {
   examples: string[];
 }[] = [
   {
-    title: "Seguimiento de cotización",
+    title: "modelos.inicio.cotizacao",
     name: "seguimiento_cotizacion",
     category: "UTILITY",
     body: "Hola {{1}}, te escribo para dar seguimiento a la cotización que te enviamos. ¿Tienes alguna duda o quieres que la revisemos juntos?",
     examples: ["Ana"],
   },
   {
-    title: "Recordatorio de cita",
+    title: "modelos.inicio.cita",
     name: "recordatorio_cita",
     category: "UTILITY",
     body: "Hola {{1}}, te recordamos tu cita del {{2}} a las {{3}}. Si necesitas cambiarla, responde a este mensaje.",
     examples: ["Ana", "martes 14 de octubre", "10:30"],
   },
   {
-    title: "Retomar la conversación",
+    title: "modelos.inicio.retomar",
     name: "retomar_conversacion",
     category: "MARKETING",
     body: "Hola {{1}}, ¿sigues interesado en {{2}}? Esta semana tenemos lugares disponibles. Responde a este mensaje y te ayudamos.",
@@ -266,18 +266,18 @@ function HowItWorks({ defaultOpen }: { defaultOpen: boolean }) {
   const steps = [
     {
       icon: Plus,
-      title: "Créala aquí",
-      text: "Escribe el mensaje y marca con {{1}}, {{2}}… lo que cambia en cada envío, como el nombre o la fecha.",
+      title: t("modelos.passo.criar.titulo"),
+      text: t("modelos.passo.criar.texto"),
     },
     {
       icon: Clock3,
-      title: "Meta la revisa",
-      text: "Tarda de unos minutos a 24 horas. El estado cambia solo a «Aprobada» o «Rechazada», con el motivo.",
+      title: t("modelos.passo.revisao.titulo"),
+      text: t("modelos.passo.revisao.texto"),
     },
     {
       icon: Send,
-      title: "Úsala",
-      text: "En la Bandeja, cuando la ventana de 24 h está cerrada, elígela, llena las variables y envía. Para escribirle primero a alguien, usa «Escribir primero» en Contactos.",
+      title: t("modelos.passo.usar.titulo"),
+      text: t("modelos.passo.usar.texto"),
     },
   ];
 
@@ -313,7 +313,7 @@ function HowItWorks({ defaultOpen }: { defaultOpen: boolean }) {
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
                     {i + 1}
                   </span>
-                  {s.title}
+                  {t(s.title)}
                 </p>
                 <p className="mt-1.5 text-xs text-muted-foreground">{s.text}</p>
               </li>
@@ -430,7 +430,7 @@ function CreateForm({
           <div className="flex flex-wrap gap-2">
             {STARTERS.map((s) => (
               <Button key={s.name} type="button" variant="outline" size="sm" onClick={() => applyStarter(s)}>
-                {s.title}
+                {t(s.title)}
               </Button>
             ))}
           </div>

@@ -149,6 +149,19 @@ export async function isAiConfiguredFor(
   return (await estadoIaDe(organizationId)).activa;
 }
 
+/** Clave de traducción del aviso de IA (la pantalla traduce con t()). */
+export function claveMensajeEstado(estado: EstadoIa): string | null {
+  if (estado.activa) return null;
+  switch (estado.motivo) {
+    case "sin_configurar":
+      return "ia.aviso.sin_configurar";
+    case "token_invalido":
+      return "ia.aviso.token_invalido";
+    case "sin_saldo":
+      return "ia.aviso.sem_saldo";
+  }
+}
+
 /** El mensaje que ve el dueño cuando su agente no puede contestar. */
 export function mensajeDeEstado(estado: EstadoIa): string | null {
   if (estado.activa) return null;
