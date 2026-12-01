@@ -257,6 +257,7 @@ export async function handleMessages(req: Request): Promise<Response> {
     const filas = await getDb()
       .select({
         id: schema.message.id,
+        waMessageId: schema.message.waMessageId,
         direction: schema.message.direction,
         text: schema.message.text,
         aiGenerated: schema.message.aiGenerated,
@@ -273,7 +274,9 @@ export async function handleMessages(req: Request): Promise<Response> {
       .limit(1);
     return respuesta(req, 200, {
       mensajes: filas.map((m) => ({
-        id: m.id,
+        // Mensagens do visitante gravadas com clientMessageId devolvem esse mesmo id,
+        // para que o widget reconheça o envio local e não o exiba de novo.
+        id: m.waMessageId?.startsWith("wcm:") ? m.waMessageId.slice(4) : m.id,
         de: m.direction === "in" ? "visitante" : m.aiGenerated ? "sophia" : "equipe",
         texto: m.text ?? "",
         en: m.createdAt.toISOString(),
