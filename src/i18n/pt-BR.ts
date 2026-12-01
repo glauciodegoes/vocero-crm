@@ -357,4 +357,7 @@ export const PT = {
   "agente.reativar_detalhe": "Quando sua equipe responde ou o agente passa a conversa para uma pessoa, a IA pausa nesse chat. Se o cliente voltar a escrever e ninguém da equipe tiver escrito nessas horas, a IA retoma sozinha.",
   "agente.brain_desc": "O Vocero não traz agente: responde quem você conectar ao lado (Nea ou o seu), e só com o interruptor de cima ligado. Sem agente, você responde na caixa de entrada.",
   "agente.papel_etapa_desc": "Avança o lead no pipeline quando a conversa pede. Nunca o dá como ganho nem como perdido.",
+  "ia.estado.ativo": "Ativo",
+  "ia.estado.pausado_token": "Pausado: chave recusada",
+  "ia.estado.pausado_saldo": "Pausado: sem saldo",
 };

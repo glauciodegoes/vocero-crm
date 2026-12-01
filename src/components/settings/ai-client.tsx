@@ -16,7 +16,6 @@ import { Label } from "@/components/ui/label";
 import {
   AI_PROVIDERS,
   AI_PROVIDER_PRESETS,
-  AI_STATUS_LABEL,
   presetDeBaseUrl,
   type AiProviderId,
   type AiStatus,
@@ -439,7 +438,7 @@ function EstadoGuardado({ cred, vista }: { cred: Credencial; vista: Vista }) {
           <code className="font-mono">{cred.modelo}</code>
         </span>
         <Badge variant={BADGE_DE_ESTADO[cred.estado]}>
-          {AI_STATUS_LABEL[cred.estado]}
+          {({ active: t("ia.estado.ativo"), paused_invalid_token: t("ia.estado.pausado_token"), paused_no_credit: t("ia.estado.pausado_saldo") } as Record<string, string>)[cred.estado] ?? cred.estado}
         </Badge>
       </div>
       {cred.proveedor === "openai_compatible" && (

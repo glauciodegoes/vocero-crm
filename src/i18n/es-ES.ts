@@ -357,4 +357,7 @@ export const ES = {
   "agente.reativar_detalhe": "Cuando tu equipo contesta o el agente pasa la conversación a una persona, la IA se pausa en ese chat. Si el cliente vuelve a escribir y nadie del equipo le ha escrito en estas horas, la IA retoma sola.",
   "agente.brain_desc": "Vocero no trae agente: contesta el que conectas al lado (Nea, o el tuyo), y solo con el interruptor de arriba encendido. Sin agente, contestas tú desde la bandeja.",
   "agente.papel_etapa_desc": "Avanza al lead en el pipeline cuando la conversación lo amerita. Nunca lo da por ganado ni por perdido.",
+  "ia.estado.ativo": "Activo",
+  "ia.estado.pausado_token": "Pausado: llave rechazada",
+  "ia.estado.pausado_saldo": "Pausado: sin saldo",
 };

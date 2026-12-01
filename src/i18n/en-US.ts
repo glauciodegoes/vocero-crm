@@ -357,4 +357,7 @@ export const EN = {
   "agente.reativar_detalhe": "When your team replies or the agent hands the conversation to a person, the AI pauses in that chat. If the customer writes again and nobody on the team has written in those hours, the AI resumes on its own.",
   "agente.brain_desc": "Vocero does not come with an agent: whoever you connect alongside it (Nea or your own) replies, and only with the switch above turned on. Without an agent, you reply from the inbox.",
   "agente.papel_etapa_desc": "Moves the lead through the pipeline when the conversation calls for it. Never marks it as won or lost.",
+  "ia.estado.ativo": "Active",
+  "ia.estado.pausado_token": "Paused: key rejected",
+  "ia.estado.pausado_saldo": "Paused: no balance",
 };
