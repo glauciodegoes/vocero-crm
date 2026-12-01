@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n/context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,6 +63,7 @@ const EVENT_LABEL: Record<string, string> = {
 };
 
 export function AdsClient() {
+  const t = useT();
   const [capi, setCapi] = useState<Capi | null>(null);
   const [stages, setStages] = useState<Stage[]>([]);
   const [activity, setActivity] = useState<ActivityRow[] | null>(null);
@@ -226,7 +228,7 @@ export function AdsClient() {
 
           <div className="flex gap-2">
             <Button onClick={save} disabled={saving || !datasetId.trim()}>
-              {saving ? "Guardando…" : "Guardar"}
+              {saving ? t("comum.salvando") : t("comum.salvar")}
             </Button>
             {capi ? (
               <Button variant="outline" onClick={disconnect} disabled={saving}>

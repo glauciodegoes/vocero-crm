@@ -1,6 +1,7 @@
 "use client";
 
 import type { BotBlockDto } from "@/lib/analytics";
+import { useT } from "@/i18n/context";
 import { BarChart } from "./bar-chart";
 import { Rate, Section, Subhead } from "./section";
 import { RateCard, StatCard } from "./stat-card";
@@ -22,6 +23,7 @@ export function BotSection({
   /** 015 — Sin la bandera AGENDA no se habla de citas en ningún lado. */
   agenda: boolean;
 }) {
+  const t = useT();
   return (
     <Section
       id="agente"
@@ -35,7 +37,7 @@ export function BotSection({
       error={error}
       hasData={!!data}
       empty={!!data?.empty}
-      emptyText="Todavía no hay conversaciones en este periodo."
+      emptyText={t("results.sem_conversas_periodo")}
     >
       {data && (
         <div className="space-y-6">
@@ -70,7 +72,7 @@ export function BotSection({
             <div>
               <Subhead>Citas del periodo</Subhead>
               {data.sessions.booked === 0 ? (
-                <p className="text-sm text-text-3">Ninguna cita cae en este periodo.</p>
+                <p className="text-sm text-text-3">{t("results.sem_consultas")}</p>
               ) : (
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-5">
                   <StatCard
@@ -96,7 +98,7 @@ export function BotSection({
               <Subhead>Por qué pasó a un humano</Subhead>
               <BarChart
                 items={data.handoffs}
-                emptyText="Ninguna conversación del periodo pasó a un humano."
+                emptyText={t("results.sem_transferencias")}
               />
             </div>
 

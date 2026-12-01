@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/i18n/context";
 
 /**
  * 019 — Barras horizontales para distribuciones (motivos de escalamiento).
@@ -8,13 +9,14 @@
  */
 export function BarChart({
   items,
-  emptyText = "Sin datos en este periodo.",
+  emptyText,
 }: {
   items: { key: string; label: string; count: number }[];
   emptyText?: string;
 }) {
+  const t = useT();
   if (items.length === 0) {
-    return <p className="py-2 text-sm text-text-3">{emptyText}</p>;
+    return <p className="py-2 text-sm text-text-3">{emptyText ?? t("results.sem_dados")}</p>;
   }
   const max = Math.max(1, ...items.map((i) => i.count));
 

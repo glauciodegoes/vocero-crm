@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n/context";
 import Link from "next/link";
 import { Plus, Sparkles, Trash2 } from "lucide-react";
 import { BrainStatusCard } from "@/components/agent/brain-status-card";
@@ -297,6 +298,7 @@ function ProfileSection({
   profile: Profile;
   onSave: (patch: Partial<Profile>) => Promise<boolean>;
 }) {
+  const t = useT();
   const [form, setForm] = useState(profile);
   useEffect(() => setForm(profile), [profile]);
 
@@ -363,7 +365,7 @@ function ProfileSection({
             estas horas, la IA retoma sola.
           </p>
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span>Devolver la conversación a la IA si el equipo no escribe en</span>
+            <span>{t("agente.devolver_ia")}</span>
             <Input
               id="agent-reactivate"
               type="number"
@@ -421,6 +423,7 @@ function KbSection({
   kbSize: { chars: number; warnAt: number; warning: boolean } | null;
   onChanged: () => void;
 }) {
+  const t = useT();
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [block, setBlock] = useState("");
@@ -479,7 +482,7 @@ function KbSection({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2 rounded-md border p-3">
-          <p className="text-sm font-medium">Nueva pregunta / respuesta</p>
+          <p className="text-sm font-medium">{t("agente.nova_pergunta")}</p>
           <Input
             placeholder="Pregunta (p. ej. ¿Hacen envíos?)"
             value={question}
@@ -501,7 +504,7 @@ function KbSection({
         </div>
 
         <div className="space-y-2 rounded-md border p-3">
-          <p className="text-sm font-medium">Nuevo bloque de texto libre</p>
+          <p className="text-sm font-medium">{t("agente.novo_bloco")}</p>
           <Textarea
             placeholder="Horarios, direcciones, políticas…"
             rows={3}
@@ -529,7 +532,7 @@ function KbSection({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Eliminar entrada"
+                aria-label={t("agente.remover_entrada")}
                 onClick={() => void remove(e.id)}
               >
                 <Trash2 className="h-4 w-4" />

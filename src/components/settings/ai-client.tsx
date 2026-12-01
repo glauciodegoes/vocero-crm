@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n/context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -63,6 +64,7 @@ const BADGE_DE_ESTADO: Record<AiStatus, "success" | "warning" | "destructive"> =
 };
 
 export function AiClient() {
+  const t = useT();
   const [vista, setVista] = useState<Vista | null>(null);
   const [provider, setProvider] = useState<AiProviderId>("openrouter");
   const [baseUrl, setBaseUrl] = useState("");
@@ -408,7 +410,7 @@ export function AiClient() {
                 type="submit"
                 disabled={ocupado !== null || !puedeProbar}
               >
-                {ocupado === "guardar" ? "Guardando…" : "Guardar"}
+                {ocupado === "guardar" ? t("comum.salvando") : t("comum.salvar")}
               </Button>
               {cred && (
                 <button

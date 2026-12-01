@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n/context";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -347,6 +348,7 @@ function CreateForm({
   onCreated: () => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const [name, setName] = useState("");
   const [language, setLanguage] = useState(DEFAULT_TEMPLATE_LANGUAGE);
   const [category, setCategory] = useState<Category>("UTILITY");
@@ -414,7 +416,7 @@ function CreateForm({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Nueva plantilla</CardTitle>
+        <CardTitle>{t("modelos.novo")}</CardTitle>
         <CardDescription>
           Se envía a revisión de Meta al crearla. Mientras la revisan puedes
           seguir usando el CRM.

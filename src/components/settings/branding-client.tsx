@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useT } from "@/i18n/context";
 import { useRouter } from "next/navigation";
 import { Inbox } from "lucide-react";
 import {
@@ -54,6 +55,7 @@ export function BrandingClient({
    */
   favicon?: Branding["favicon"];
 }) {
+  const t = useT();
   const router = useRouter();
   const mode = useResolvedTheme();
   const [name, setName] = useState("");
@@ -236,7 +238,7 @@ export function BrandingClient({
           {error && <p className="text-sm text-destructive">{error}</p>}
           {saved && <p className="text-sm" style={{ color: previewSet.text }}>Marca guardada ✓</p>}
           <Button disabled={saving || !name.trim()} onClick={() => void save()}>
-            {saving ? "Guardando…" : "Guardar marca"}
+            {saving ? t("comum.salvando") : t("branding.salvar_marca")}
           </Button>
         </CardContent>
       </Card>

@@ -23,6 +23,7 @@ vi.mock("@/server/bot/auth", async (importOriginal) => ({
 
 import { POST } from "@/app/api/bot/llm/[...ruta]/route";
 import { resetRateLimit } from "@/lib/rate-limit";
+import { limparBloqueiosParaTestes } from "@/server/bot/limite-gate";
 
 const PROVEEDOR = (source: "org" | "env" = "org"): AiResolution => ({
   ok: true,
@@ -47,6 +48,7 @@ const fetchMock = vi.fn();
 beforeEach(() => {
   vi.stubEnv("BOT_API_KEY", LLAVE_BOT);
   resetRateLimit();
+  limparBloqueiosParaTestes();
   resolveAiProvider.mockReset().mockResolvedValue(PROVEEDOR());
   marcarEstadoPorRespuesta.mockClear();
   // Una respuesta nueva por llamada: un cuerpo solo se lee una vez.

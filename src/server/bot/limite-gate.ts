@@ -73,3 +73,8 @@ export function registrarBloqueo(organizationId: string, b: BloqueioProveedor | 
   if (b) mapa.set(organizationId, b);
   else mapa.delete(organizationId);
 }
+
+/** Só para testes: zera o estado do freio entre casos. */
+export function limparBloqueiosParaTestes(): void {
+  mapa.clear();
+}

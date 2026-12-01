@@ -252,6 +252,15 @@
         }
       }
     },
+    "/contacts/{id}/activities/complemento": {
+      "parameters": [{ "$ref": "#/components/parameters/id" }],
+      "post": {
+        "summary": "Complementar a atividade de uma solicitação",
+        "description": "Permiso: operate. Grava os campos complementares (ficha) na atividade da submissão informada, sem alterar a ficha do contacto nem o estado comercial. 404 se não houver atividade dessa submissão.",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["submissionId", "ficha"], "additionalProperties": false, "properties": { "submissionId": { "type": "string", "pattern": "^[A-Za-z0-9-]{8,64}$" }, "ficha": { "type": "object", "minProperties": 1, "maxProperties": 20, "additionalProperties": { "type": ["string", "number", "null"] } } } } } } },
+        "responses": { "200": { "description": "Complemento gravado na atividade" }, "404": { "$ref": "#/components/responses/Error" } }
+      }
+    },
     "/contacts/{id}/activities": {
       "parameters": [
         {

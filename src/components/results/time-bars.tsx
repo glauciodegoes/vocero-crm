@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/i18n/context";
 import { cn } from "@/lib/utils";
 
 export type TimePoint = {
@@ -26,7 +27,7 @@ export function TimeBars({
   points,
   format,
   unit,
-  emptyText = "Sin movimientos en el periodo.",
+  emptyText,
 }: {
   title: string;
   points: TimePoint[];
@@ -35,6 +36,7 @@ export function TimeBars({
   unit: string;
   emptyText?: string;
 }) {
+  const t = useT();
   const [activo, setActivo] = useState<number | null>(null);
   const max = Math.max(0, ...points.map((p) => p.value));
   const tope = escalaLimpia(max);
@@ -53,7 +55,7 @@ export function TimeBars({
 
       {max === 0 ? (
         <p className="flex h-36 items-center justify-center rounded-md border border-dashed text-sm text-text-3">
-          {emptyText}
+          {emptyText ?? t("results.sem_movimentos")}
         </p>
       ) : (
         <>

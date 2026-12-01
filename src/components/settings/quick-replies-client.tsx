@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n/context";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +19,7 @@ import {
  * usa todo el equipo escribiendo `/atajo` en el compositor de la Bandeja.
  */
 export function QuickRepliesClient() {
+  const t = useT();
   const [lista, setLista] = useState<RespuestaRapida[] | null>(null);
   const [puedeEditar, setPuedeEditar] = useState(false);
   // `null` = cerrado; `""` = creando una nueva; un id = editando esa.
@@ -157,7 +159,7 @@ export function QuickRepliesClient() {
               )}
               <div className="flex gap-2">
                 <Button size="sm" disabled={guardando || !atajoFinal || !texto.trim()} onClick={() => void guardar()}>
-                  {guardando ? "Guardando…" : "Guardar"}
+                  {guardando ? t("comum.salvando") : t("comum.salvar")}
                 </Button>
                 <Button size="sm" variant="outline" disabled={guardando} onClick={() => setEditando(null)}>
                   Cancelar

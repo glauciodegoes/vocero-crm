@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/i18n/context";
 import {
   PROBLEM_LABELS,
   readImportFile,
@@ -26,6 +27,7 @@ export function ImportContactsDialog({
   onClose: () => void;
   onImported: () => void;
 }) {
+  const t = useT();
   const [fileName, setFileName] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
   const [aiPaused, setAiPaused] = useState(false);
@@ -190,7 +192,7 @@ export function ImportContactsDialog({
 
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
-            {result ? "Cerrar" : "Cancelar"}
+            {result ? t("comum.fechar_curto") : t("comum.cancelar")}
           </Button>
           {!result && (
             <Button
