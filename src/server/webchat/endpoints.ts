@@ -3,6 +3,14 @@ import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
 import { ingestInboundMessage } from "@/server/inbox/ingest";
 import {
+  TEXTO_DEVOLUCAO,
+  TEXTO_FALLBACK,
+  TEXTO_TRANSFERENCIA,
+  precisaFallbackPorEspera,
+  registrarAvisoWebchat,
+  ultimosInstantes,
+} from "@/server/webchat/avisos";
+import {
   CupoWebchat,
   WEBCHAT,
   crearSesion,
@@ -189,6 +197,16 @@ export async function handleMessages(req: Request): Promise<Response> {
     const sesion = await resolverSesion(org, tokenDe(req));
     const conv = await conversacionDeSesion(org, sesion.id, sesion.identity);
     if (!conv) return respuesta(req, 200, { mensajes: [], ia: null });
+    // Fallback independiente de la IA: si el agente no contesta a tiempo, avisa al visitante y lo pasa a una persona.
+    const [estadoPrevio] = await getDb()
+      .select({ aiEnabled: schema.conversation.aiEnabled })
+      .from(schema.conversation)
+      .where(eq(schema.conversation.id, conv.id))
+      .limit(1);
+    const instantes = await ultimosInstantes(org, conv.id);
+    if (precisaFallbackPorEspera({ ...instantes, aiEnabled: estadoPrevio?.aiEnabled ?? false, agora: new Date() })) {
+      await registrarAvisoWebchat({ organizationId: org, conversationId: conv.id, texto: TEXTO_FALLBACK, pausar: true, motivo: "error" });
+    }
     const url = new URL(req.url);
     const desde = url.searchParams.get("since");
     const condiciones = [eq(schema.message.conversationId, conv.id), eq(schema.message.organizationId, org)];
@@ -215,7 +233,7 @@ export async function handleMessages(req: Request): Promise<Response> {
     return respuesta(req, 200, {
       mensajes: filas.map((m) => ({
         id: m.id,
-        de: m.direction === "in" ? "visitante" : m.aiGenerated ? "sophia" : "equipo",
+        de: m.direction === "in" ? "visitante" : m.aiGenerated ? "sophia" : "equipe",
         texto: m.text ?? "",
         en: m.createdAt.toISOString(),
       })),
@@ -242,6 +260,12 @@ export async function handleHandoff(req: Request, devolver: boolean): Promise<Re
           : { aiEnabled: false, handoffAt: ahora, handoffReason: "cliente", updatedAt: ahora }
       )
       .where(and(eq(schema.conversation.id, conv.id), eq(schema.conversation.organizationId, org)));
+    await registrarAvisoWebchat({
+      organizationId: org,
+      conversationId: conv.id,
+      texto: devolver ? TEXTO_DEVOLUCAO : TEXTO_TRANSFERENCIA,
+      pausar: false,
+    });
     return respuesta(req, 200, { ok: true, ia: devolver ? "activa" : "en_pausa" });
   } catch (e) {
     return errorDeCupo(req, e) ?? respuesta(req, 500, { code: "error_interno" });
