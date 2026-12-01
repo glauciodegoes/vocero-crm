@@ -17,7 +17,7 @@ type InMessage = { role: string; content: string };
  */
 export function aiMockAuthFailure(
   authorization: string | null
-): { status: 401 | 402; body: { error: { message: string } } } | null {
+): { status: 401 | 402 | 429; body: { error: { message: string } } } | null {
   const token = (authorization ?? "").replace(/^Bearer\s+/i, "").trim();
   if (token.endsWith("-invalid")) {
     return { status: 401, body: { error: { message: "Invalid API key (mock)" } } };
@@ -26,6 +26,18 @@ export function aiMockAuthFailure(
     return {
       status: 402,
       body: { error: { message: "Insufficient credits (mock)" } },
+    };
+  }
+  // 429 de cuota diaria del proveedor real, para ensayo de staging.
+  if (token.endsWith("-cuota-429")) {
+    return {
+      status: 429,
+      body: {
+        error: {
+          message:
+            "Rate limit exceeded: free-models-per-day (mock). Add 10 credits to unlock 1000 free model requests per day",
+        },
+      },
     };
   }
   return null;
