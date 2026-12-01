@@ -43,6 +43,7 @@ export type EventHandlers = {
   }) => void;
   /** 050 — Una nota interna nueva o borrada en una conversación. */
   onNoteNew?: (data: { conversationId: string; note: unknown }) => void;
+  onActivityNew?: (data: { contactId: string; leadId: string | null; activityId: string }) => void;
   onNoteDeleted?: (data: { conversationId: string; noteId: string }) => void;
   /** 072 — Cambiaron las reacciones de un mensaje. */
   onReactionUpdated?: (data: {
@@ -102,6 +103,7 @@ export function useEvents(handlers: EventHandlers): void {
       listen(es, "message.media", (d) => handlersRef.current.onMessageMedia?.(d as never));
       listen(es, "message.updated", (d) => handlersRef.current.onMessageUpdated?.(d as never));
       listen(es, "note.new", (d) => handlersRef.current.onNoteNew?.(d as never));
+      listen(es, "activity.new", (d) => handlersRef.current.onActivityNew?.(d as never));
       listen(es, "note.deleted", (d) => handlersRef.current.onNoteDeleted?.(d as never));
       listen(es, "reaction.updated", (d) =>
         handlersRef.current.onReactionUpdated?.(d as never)

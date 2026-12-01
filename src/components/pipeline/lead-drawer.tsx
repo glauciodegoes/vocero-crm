@@ -48,6 +48,7 @@ export function LeadDrawer({
   onPriority: (value: PriorityValue | null) => void;
 }) {
   const [ficha, setFicha] = useState<FichaDto>({});
+  const [solicitacoes, setSolicitacoes] = useState<{ id: string; occurredAt: string; source: string | null; channelLabel: string | null; teamNotifiedAt: string | null }[]>([]);
   // 018: de qué anuncio llegó; null si escribió por su cuenta.
   const [anuncio, setAnuncio] = useState<AnuncioDto | null>(null);
   const [monto, setMonto] = useState("");
@@ -62,6 +63,10 @@ export function LeadDrawer({
       .catch(() => null);
     setFicha(detail?.contact?.ficha ?? {});
     setAnuncio(detail?.anuncio ?? null);
+    const acts = await fetch(`/api/contacts/${contactId}/activities`)
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+    setSolicitacoes(acts?.activities ?? []);
   }, [contactId]);
 
   // Al abrir otro trato no puede asomarse el anuncio del anterior.
@@ -270,6 +275,28 @@ export function LeadDrawer({
                 );
               })}
             </div>
+          </section>
+
+          {/* Solicitações comerciais registradas (histórico preservado, sem alterar o estágio) */}
+          <section className="border-b p-4" aria-label="Solicitações comerciais">
+            <h3 className="mb-2 text-sm font-semibold">Solicitações comerciais</h3>
+            {solicitacoes.length === 0 ? (
+              <p className="text-xs text-muted-foreground">Nenhuma solicitação adicional registrada.</p>
+            ) : (
+              <ul className="space-y-2">
+                {solicitacoes.map((a) => (
+                  <li key={a.id} className="rounded-md border p-2 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium">Nova solicitação</span>
+                      {a.teamNotifiedAt === null ? <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900">não sinalizada</span> : null}
+                    </div>
+                    <div className="text-muted-foreground">
+                      {new Date(a.occurredAt).toLocaleString("pt-BR")} · {a.channelLabel ?? "canal não informado"}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
           {/* Qué se sabe */}
