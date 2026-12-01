@@ -22,7 +22,7 @@ describe("barra lateral agrupada", () => {
     expect(labels(groups)).toEqual([
       ["Caixa de entrada", "Pipeline", "Contatos"],
       ["Agente", "Laboratório"],
-      ["Resultados"],
+      ["Resultados", "Origens"],
     ]);
   });
 
