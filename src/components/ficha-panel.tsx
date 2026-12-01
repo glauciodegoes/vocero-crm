@@ -28,7 +28,7 @@ export function FichaPanel({
   const t = useT();
   const [editando, setEditando] = useState<string | null>(null);
   const [borrador, setBorrador] = useState("");
-  const [agregando, setAgregando] = useState(false);
+  const [agregando, setAgregando] = useState(true);
   const [claveNueva, setClaveNueva] = useState("");
   const [valorNuevo, setValorNuevo] = useState("");
   const [guardando, setGuardando] = useState(false);
@@ -58,7 +58,6 @@ export function FichaPanel({
     const clave = claveNueva.trim();
     const valor = valorNuevo.trim();
     if (!clave || !valor) return;
-    setAgregando(false);
     setClaveNueva("");
     setValorNuevo("");
     await guardar({ [clave]: valor });
