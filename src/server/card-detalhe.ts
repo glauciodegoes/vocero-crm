@@ -6,6 +6,9 @@ import { getDb, schema } from "@/lib/db";
  * Somente dados existentes no CRM: nada é inventado (campo ausente vem como null).
  */
 
+/** Campos de qualificação do formulário que aparecem para o usuário. */
+const RESPOSTAS_QUALIFICACAO = ["goal", "segment", "service", "ads", "timing", "budget", "region", "locations"];
+
 export type CardDetalhe = {
   identificacao: { nome: string; empresa: string | null; telefone: string | null; email: string | null; cidade: string | null };
   qualificacao: { respostas: { chave: string; valor: string }[] };
@@ -105,8 +108,9 @@ export async function getCardDetalhe(organizationId: string, contactId: string):
       cidade: texto(respostasUltima.city) ?? texto(ficha.diagnostico_cidade),
     },
     qualificacao: {
+      // Só respostas conhecidas do formulário (sem chaves técnicas); cidade e contato já aparecem na identificação.
       respostas: Object.entries(respostasUltima)
-        .filter(([k, v]) => !["name", "company", "email", "whatsapp"].includes(k) && v !== null && v !== "")
+        .filter(([k, v]) => RESPOSTAS_QUALIFICACAO.includes(k) && v !== null && v !== "")
         .map(([chave, valor]) => ({ chave, valor: String(valor) })),
     },
     gestao: {
