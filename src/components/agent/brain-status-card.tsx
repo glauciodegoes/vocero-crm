@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, ArrowUpRight, Cable, Info, Power, Send, type LucideIcon } from "lucide-react";
+import { useT } from "@/i18n/context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   despachoFallando,
@@ -41,6 +42,7 @@ export function BrainStatusCard({
   status: BrainStatusDto;
   now?: number;
 }) {
+  const t = useT();
   const lastSeenAt = status.external.lastSeenAt;
 
   return (
@@ -55,7 +57,7 @@ export function BrainStatusCard({
       </CardHeader>
       <CardContent className="space-y-3">
         {status.warning === "sin_cerebro" && (
-          <Callout tone="info" icon={Info} title="Sin agente conectado">
+          <Callout tone="info" icon={Info} title={t("agente.sem_agente")}>
             Vocero funciona como bandeja manual: tus clientes reciben lo que
             contestes tú. Para que un agente conteste, levántalo al lado del CRM
             y pon <Env>BRAIN_DISPATCH_URL</Env> y <Env>BOT_API_KEY</Env> en el
@@ -72,7 +74,7 @@ export function BrainStatusCard({
           </Callout>
         )}
         {status.warning === "apagado" && (
-          <Callout tone="warning" icon={AlertTriangle} title="Tu agente está conectado pero apagado">
+          <Callout tone="warning" icon={AlertTriangle} title={t("agente.conectado_desligado")}>
             Enciéndelo con el interruptor de arriba para que conteste. Mientras
             tanto nadie contesta en automático: los mensajes esperan en la
             bandeja.
@@ -83,25 +85,25 @@ export function BrainStatusCard({
           <BrainRow
             id="external"
             icon={Cable}
-            label="Tu agente"
-            hint="El cerebro que contesta (Nea u otro), por la API del CRM."
-            view={externalView(status, now)}
+            label={t("agente.seu_agente")}
+            hint={t("agente.hint_cerebro")}
+            view={externalView(status, now, t)}
           />
           {(status.dispatch.host !== null || status.dispatch.problem !== null) && (
             <BrainRow
               id="dispatch"
               icon={Send}
-              label="Despacho al agente"
+              label={t("agente.despacho")}
               hint="El CRM le pasa cada turno; el webhook no sale de aquí."
-              view={dispatchView(status.dispatch, now)}
+              view={dispatchView(status.dispatch, now, t)}
             />
           )}
           <BrainRow
             id="switch"
             icon={Power}
-            label="Interruptor del agente"
-            hint="Encendido, el CRM le despacha los mensajes a tu agente."
-            view={switchView(status)}
+            label={t("agente.interruptor")}
+            hint={t("agente.interruptor_hint")}
+            view={switchView(status, t)}
           />
         </dl>
 
@@ -116,37 +118,39 @@ export function BrainStatusCard({
   );
 }
 
-function switchView(s: BrainStatusDto): RowView {
-  const headline = s.enabled ? "Encendido" : "Apagado";
+type TFn = (k: string, v?: Record<string, string | number>) => string;
+
+function switchView(s: BrainStatusDto, t: TFn): RowView {
+  const headline = s.enabled ? t("agente.ligado") : t("agente.desligado");
   if (!s.dispatch.active) {
     return {
       tone: "off",
       headline,
-      detail: "Sin agente conectado no hay a quién despacharle: se enciende cuando lo conectes.",
+      detail: t("agente.sem_agente_detalhe"),
     };
   }
   if (!s.enabled) {
-    return { tone: "warn", headline, detail: "El CRM no le pasa nada a tu agente: nadie contesta en automático." };
+    return { tone: "warn", headline, detail: t("agente.det_nao_passa") };
   }
   if (externalDown(s)) {
-    return { tone: "warn", headline, detail: "Pero tu agente no está en línea: no contesta hasta que vuelva." };
+    return { tone: "warn", headline, detail: t("agente.det_offline") };
   }
-  return { tone: "ok", headline, detail: "El CRM le pasa cada mensaje a tu agente." };
+  return { tone: "ok", headline, detail: t("agente.det_ok") };
 }
 
-function externalView(s: BrainStatusDto, now: number): RowView {
+function externalView(s: BrainStatusDto, now: number, t: TFn): RowView {
   const { keyConfigured, lastSeenAt, active, health } = s.external;
   const llamada = lastSeenAt
-    ? `última llamada ${haceCuanto(lastSeenAt, now)}`
-    : "sin llamadas desde el último arranque";
+    ? t("agente.llamada_ultima", { quando: haceCuanto(lastSeenAt, now) ?? "" })
+    : t("agente.sem_llamadas");
 
   if (health?.reachable) {
     const name = externalBrainName(s);
     const parts = [
       name,
-      "en línea",
+      t("agente.en_linea"),
       health.version && versionLabel(health.version),
-      health.mode && `modo ${health.mode}`,
+      health.mode && t("agente.modo", { modo: health.mode }),
       health.relay && relayLabel(health.relay),
     ].filter(Boolean);
     return keyConfigured
@@ -154,67 +158,65 @@ function externalView(s: BrainStatusDto, now: number): RowView {
       : {
           tone: "warn",
           headline: capitalize(parts.join(" · ")),
-          detail: "Al CRM le falta BOT_API_KEY: no puede contestar por la API.",
+          detail: t("agente.falta_api_key"),
         };
   }
   if (health?.problem === "config") {
     return {
       tone: "warn",
-      headline: "No se puede consultar su estado",
-      detail: `BRAIN_HEALTH_URL no es una URL http:// o https:// válida (p. ej. http://nea:8000/health): corrígela y vuelve a desplegar el CRM.${
-        keyConfigured ? ` ${capitalize(llamada)}.` : ""
-      }`,
+      headline: t("agente.no_consulta"),
+      detail: `${t("agente.url_health")}${keyConfigured ? ` ${capitalize(llamada)}.` : ""}`,
     };
   }
   if (health) {
     const name = externalBrainName(s);
     return {
       tone: "warn",
-      headline: capitalize(`${name ? `${name} · ` : ""}no está en línea`),
-      detail: `${health.host} ${problemLabel(health)}.${
+      headline: capitalize(`${name ? `${name} · ` : ""}${t("agente.nao_esta_online")}`),
+      detail: `${health.host} ${problemLabel(health, t)}.${
         keyConfigured ? ` ${capitalize(llamada)}.` : ""
       }`,
     };
   }
   if (keyConfigured) {
-    return { tone: active ? "ok" : "off", headline: `Llave configurada · ${llamada}`, detail: null };
+    return { tone: active ? "ok" : "off", headline: t("agente.chave_configurada", { llamada }), detail: null };
   }
-  return { tone: "off", headline: "Sin agente conectado", detail: null };
+  return { tone: "off", headline: t("agente.sem_agente"), detail: null };
 }
 
-function dispatchView(d: BrainDispatchDto, now: number): RowView {
-  const mientras = "Mientras tanto nadie contesta en automático.";
+function dispatchView(d: BrainDispatchDto, now: number, t: TFn): RowView {
+  const mientras = t("agente.mientras");
   if (d.problem === "url") {
     return {
       tone: "warn",
-      headline: "No se puede despachar",
-      detail: `BRAIN_DISPATCH_URL no es una URL http:// o https:// válida, o lleva usuario y clave (p. ej. http://nea:8000/vocero/dispatch): corrígela y vuelve a desplegar el CRM. ${mientras}`,
+      headline: t("agente.nao_despacha"),
+      detail: `${t("agente.url_dispatch")} ${mientras}`,
     };
   }
   if (d.problem === "sin_llave") {
     return {
       tone: "warn",
-      headline: "No se puede despachar",
-      detail: `Falta BOT_API_KEY (mínimo 16 caracteres): con ella se firma cada turno y contesta el cerebro. ${mientras}`,
+      headline: t("agente.nao_despacha"),
+      detail: `${t("agente.falta_dispatch")} ${mientras}`,
     };
   }
   const espera =
     d.pending > 0
-      ? ` ${d.pending === 1 ? "1 turno en espera" : `${d.pending} turnos en espera`}.`
+      ? ` ${d.pending === 1 ? t("agente.turno_espera_1") : t("agente.turnos_espera", { n: d.pending })}.`
       : "";
   if (d.lastFailure && despachoFallando(d)) {
     return {
       tone: "warn",
-      headline: `Activo · ${d.host} · el último turno no llegó`,
-      detail: `${capitalize(d.lastFailure.detail)} (${haceCuanto(d.lastFailure.at, now)}). Tras tres intentos fallidos, la conversación queda con una persona.${espera}`,
+      headline: t("agente.ativo_nao_chegou", { host: d.host ?? "" }),
+      detail: `${capitalize(d.lastFailure.detail)} (${haceCuanto(d.lastFailure.at, now)}). ${t("agente.tres_falhas")}${espera}`,
     };
   }
   return {
     tone: "ok",
-    headline: `Activo · ${d.host}`,
+    headline: t("agente.ativo_host", { host: d.host ?? "" }),
     detail: d.lastDeliveredAt
-      ? `Último turno entregado ${haceCuanto(d.lastDeliveredAt, now)}.${espera}`
-      : `Aún no se ha despachado ningún turno.${espera}`,
+      ? `${t("agente.ultimo_turno", { quando: haceCuanto(d.lastDeliveredAt, now) ?? "" })}${espera}`
+      : `${t("agente.ainda_nao")}${espera}`,
   };
 }
 
@@ -231,18 +233,18 @@ function relayLabel(r: BrainRelayDto): string | null {
   return base;
 }
 
-function problemLabel(h: BrainHealthDto): string {
+function problemLabel(h: BrainHealthDto, t: TFn): string {
   switch (h.problem) {
     case "timeout":
-      return "no contestó en 2 s";
+      return t("agente.prob_timeout");
     case "status":
-      return `respondió ${h.httpStatus ?? "con error"}`;
+      return t("agente.prob_status", { status: h.httpStatus ?? t("agente.prob_erro") });
     case "redirect":
-      return "respondió con una redirección (no se sigue)";
+      return t("agente.prob_redirect");
     case "invalid":
-      return "respondió, pero no con su estado";
+      return t("agente.prob_invalid");
     default:
-      return "no acepta la conexión";
+      return t("agente.prob_recusa");
   }
 }
 

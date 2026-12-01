@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n/context";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Copy, Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -46,23 +47,24 @@ type WebhookInfo = {
 
 const HELP: Record<Source, { title: string; items: string[] }> = {
   zernio: {
-    title: "Vincula tu Instagram en Zernio y pega aquí tu API key",
+    title: "ig.help.zernio_titulo",
     items: [
-      "La cuenta se vincula en el panel de Zernio (Accounts → Connect), no desde aquí. Tiene que ser una cuenta profesional: de empresa o de creador.",
-      "La API key se crea en Zernio → Settings → API Keys y se muestra una sola vez (empieza con sk_).",
+      "ig.help.zernio_conta",
+      "ig.help.zernio_apikey",
     ],
   },
   meta: {
-    title: "Crea una app en developers.facebook.com con el producto Instagram",
+    title: "ig.help.meta_titulo",
     items: [
-      "La cuenta tiene que estar en modo profesional (Empresa o Creador).",
-      "Genera el token con los permisos instagram_business_basic e instagram_business_manage_messages.",
-      "Sin App Review, la cuenta solo recibe mensajes de perfiles con un rol en la app (administradores, desarrolladores, testers).",
+      "ig.help.meta_modo",
+      "ig.help.meta_token",
+      "ig.help.meta_app_review",
     ],
   },
 };
 
 export function InstagramClient() {
+  const t = useT();
   const [connection, setConnection] = useState<Connection | null>(null);
   const [webhook, setWebhook] = useState<WebhookInfo | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -112,7 +114,7 @@ export function InstagramClient() {
       const data = (await res?.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setError(data?.error?.message ?? "No se pudo conectar la cuenta");
+      setError(data?.error?.message ?? t("canais.erro_conectar"));
       return;
     }
     const data = (await res.json()) as { username?: string | null };
@@ -148,7 +150,7 @@ export function InstagramClient() {
                 : "El token expiró o fue revocado."}
             </p>
             <p className="text-danger-text opacity-80">
-              Los envíos por Instagram están pausados. Vuelve a conectar abajo.
+              {t("canais.envios_pausados_ig")}
             </p>
           </div>
         </div>
@@ -166,7 +168,7 @@ export function InstagramClient() {
               {connection.source === "zernio"
                 ? `Cuenta ${connection.accountRef}`
                 : `Cuenta ${connection.igUserId}`}{" "}
-              · {connection.source === "zernio" ? "llave" : "token"} que termina en ····
+              · {connection.source === "zernio" ? t("comum.chave") : t("comum.token")} {t("comum.termina_em")} ····
               {connection.tokenLast4}
             </p>
           </div>
@@ -177,11 +179,11 @@ export function InstagramClient() {
       <Card>
         <CardHeader>
           <CardTitle>
-            {connection ? "Reconectar Instagram" : "Conectar Instagram"}
+            {connection ? t("canais.reconectar", { nome: "Instagram" }) : t("canais.conectar", { nome: "Instagram" })}
           </CardTitle>
           <CardDescription>
             Los mensajes directos de tu cuenta entran a la misma bandeja que
-            WhatsApp, con su distintivo de canal. {help.title}.
+            WhatsApp, con su distintivo de canal. {t(help.title)}.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -209,7 +211,7 @@ export function InstagramClient() {
 
           <ul className="list-disc space-y-1 pl-5 text-xs text-text-2">
             {help.items.map((item, i) => (
-              <li key={i}>{item}</li>
+              <li key={i}>{t(item)}</li>
             ))}
           </ul>
 
@@ -217,7 +219,7 @@ export function InstagramClient() {
             <ZernioConnect
               endpoint="/api/settings/instagram"
               extraBody={{ source: "zernio" }}
-              what="tu cuenta de Instagram"
+              what={t("instagram.sua_conta")}
               idPrefix="ig"
               onSaved={() => void refetch()}
             />
@@ -251,7 +253,7 @@ export function InstagramClient() {
               {saved && <p className="text-sm text-success-text">{saved} ✓</p>}
 
               <Button disabled={saving || !canSaveMeta} onClick={() => void saveMeta()}>
-                {saving ? "Probando…" : "Probar y guardar"}
+                {saving ? t("comum.testando") : t("comum.testar_salvar")}
               </Button>
             </>
           )}

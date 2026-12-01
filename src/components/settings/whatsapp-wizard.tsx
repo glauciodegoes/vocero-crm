@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n/context";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -55,6 +56,7 @@ type LastRegistration = {
 };
 
 export function WhatsappWizard() {
+  const t = useT();
   const [connection, setConnection] = useState<Connection | null>(null);
   const [webhook, setWebhook] = useState<WebhookInfo | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -90,8 +92,7 @@ export function WhatsappWizard() {
               El token de WhatsApp expiró o fue revocado.
             </p>
             <p className="text-danger-text opacity-80">
-              Los envíos están pausados. Pega un token nuevo abajo y prueba la
-              conexión para reconectar.
+              {t("canais.envios_pausados_wa")}
             </p>
           </div>
           <Desconectar

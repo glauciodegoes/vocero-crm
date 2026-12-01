@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n/context";
 import { AlertTriangle, CheckCircle2, Copy, Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -47,23 +48,24 @@ type WebhookInfo = {
 
 const HELP: Record<Source, { title: string; items: string[] }> = {
   zernio: {
-    title: "Vincula tu página en Zernio y pega aquí tu API key",
+    title: "msg.help.zernio_titulo",
     items: [
-      "La página se vincula en el panel de Zernio (Accounts → Connect), no desde aquí.",
-      "La API key se crea en Zernio → Settings → API Keys y se muestra una sola vez (empieza con sk_).",
+      "msg.help.zernio_pagina",
+      "ig.help.zernio_apikey",
     ],
   },
   meta: {
-    title: "Crea una app en developers.facebook.com con el producto Messenger",
+    title: "msg.help.meta_titulo",
     items: [
-      "El ID de la página está en la sección «Información» de la página, o en Messenger → Configuración → Tokens de acceso.",
-      "Genera ahí el token de la página con el permiso pages_messaging. Uno de larga duración evita reconectar cada dos meses.",
-      "Sin App Review, la página solo recibe mensajes de cuentas con un rol en la app (administradores, desarrolladores, testers).",
+      "msg.help.page_id",
+      "msg.help.page_token",
+      "msg.help.app_review",
     ],
   },
 };
 
 export function MessengerClient() {
+  const t = useT();
   const [connection, setConnection] = useState<Connection | null>(null);
   const [webhook, setWebhook] = useState<WebhookInfo | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -148,8 +150,7 @@ export function MessengerClient() {
               El token expiró o fue revocado.
             </p>
             <p className="text-danger-text opacity-80">
-              Los envíos por Messenger están pausados. Pega uno nuevo abajo para
-              reconectar.
+              {t("canais.envios_pausados_msg")}
             </p>
           </div>
         </div>
@@ -177,11 +178,11 @@ export function MessengerClient() {
       <Card>
         <CardHeader>
           <CardTitle>
-            {connection ? "Reconectar Messenger" : "Conectar Messenger"}
+            {connection ? t("canais.reconectar", { nome: "Messenger" }) : t("canais.conectar", { nome: "Messenger" })}
           </CardTitle>
           <CardDescription>
             Los mensajes que la gente le escribe a tu página entran a la misma
-            bandeja que WhatsApp, con su distintivo de canal. {help.title}.
+            bandeja que WhatsApp, con su distintivo de canal. {t(help.title)}.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -209,7 +210,7 @@ export function MessengerClient() {
 
           <ul className="list-disc space-y-1 pl-5 text-xs text-text-2">
             {help.items.map((item, i) => (
-              <li key={i}>{item}</li>
+              <li key={i}>{t(item)}</li>
             ))}
           </ul>
 
@@ -251,7 +252,7 @@ export function MessengerClient() {
               {saved && <p className="text-sm text-success-text">{saved} ✓</p>}
 
               <Button disabled={saving || !canSave} onClick={() => void save()}>
-                {saving ? "Probando…" : "Probar y guardar"}
+                {saving ? t("comum.testando") : t("comum.testar_salvar")}
               </Button>
             </>
           )}

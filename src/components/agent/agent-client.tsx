@@ -42,6 +42,7 @@ type KbEntry = {
 };
 
 export function AgentClient() {
+  const t = useT();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [aiConfigured, setAiConfigured] = useState(true);
   const [aiMensaje, setAiMensaje] = useState<string | null>(null);
@@ -125,7 +126,7 @@ export function AgentClient() {
       if (patch.enabled !== undefined) {
         setSwitchError(
           data?.error?.message ??
-            (patch.enabled ? "No se pudo encender el agente." : "No se pudo apagar el agente.")
+            (patch.enabled ? t("agente.erro_ligar") : t("agente.erro_desligar"))
         );
       }
       void refetch();
@@ -181,7 +182,7 @@ export function AgentClient() {
                 : "w-full text-right text-xs text-muted-foreground"
             }
           >
-            {switchError ?? "Se enciende cuando conectes tu agente."}
+            {switchError ?? t("agente.liga_ao_conectar")}
           </p>
         )}
       </header>
@@ -196,11 +197,11 @@ export function AgentClient() {
         <div className="mx-4 mt-4 rounded-lg border border-brand-soft bg-brand-tint p-5 text-center sm:mx-6 sm:mt-6 sm:p-6">
           <Sparkles className="mx-auto mb-2 h-8 w-8 text-primary" />
           <p className="font-medium">
-            {aiMensaje ? "Tu agente no puede pensar" : "Tu agente no tiene con qué pensar"}
+            {aiMensaje ? t("agente.nao_pode_pensar") : t("agente.sem_com_que_pensar")}
           </p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
             {aiMensaje ??
-              "Piensa a través del CRM con la llave de Ajustes → IA: elige el proveedor, el modelo y pega tu llave, sin reiniciar nada."}{" "}
+              t("agente.pensa_crm")}{" "}
             (Si tu agente usa su propia llave, puedes ignorar este aviso.)
           </p>
           <Link
@@ -333,7 +334,7 @@ function ProfileSection({
           <Textarea
             id="agent-instructions"
             rows={5}
-            placeholder="Qué debe y no debe hacer el agente…"
+            placeholder={t("agente.regras_placeholder")}
             value={form.instructions ?? ""}
             onChange={(e) => setForm({ ...form, instructions: e.target.value })}
           />
@@ -343,7 +344,7 @@ function ProfileSection({
           <Textarea
             id="agent-escalation"
             rows={3}
-            placeholder="Cuándo pasar la conversación a un humano…"
+            placeholder={t("agente.quando_humano")}
             value={form.escalationRules ?? ""}
             onChange={(e) => setForm({ ...form, escalationRules: e.target.value })}
           />

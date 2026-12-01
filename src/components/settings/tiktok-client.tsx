@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n/context";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -46,6 +47,7 @@ const REGLAS = [
 ];
 
 export function TiktokClient() {
+  const t = useT();
   const [connection, setConnection] = useState<Connection | null>(null);
   const [loaded, setLoaded] = useState(false);
 
@@ -73,8 +75,7 @@ export function TiktokClient() {
               La API key de Zernio expiró o fue revocada.
             </p>
             <p className="text-danger-text opacity-80">
-              Los envíos por TikTok están pausados. Pega una nueva abajo para
-              reconectar.
+              {t("canais.envios_pausados_tt")}
             </p>
           </div>
         </div>

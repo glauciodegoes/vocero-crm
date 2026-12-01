@@ -159,7 +159,7 @@ export function AiClient() {
       kind: "ok",
       text: data.reactivada
         ? `Conexión correcta (${data.latencyMs} ms). Tu llave vuelve a estar activa.`
-        : `Conexión correcta (${data.latencyMs} ms)${token.trim() ? ". Pulsa Guardar para dejarla configurada." : "."}`,
+        : t("ia.conexao_ok", { ms: data.latencyMs }) + (token.trim() ? t("ia.pulse_salvar") : "."),
     });
   }
 
@@ -188,7 +188,7 @@ export function AiClient() {
       setModelos(null);
       setMensaje({
         kind: "info",
-        text: data.mensaje ?? "Este proveedor no publica su lista de modelos.",
+        text: data.mensaje ?? t("ia.sem_lista"),
       });
       return;
     }
@@ -222,7 +222,7 @@ export function AiClient() {
     setToken("");
     setMensaje({
       kind: "ok",
-      text: "Guardado. Prueba la conexión y corre el Laboratorio antes de encender el agente con clientes reales.",
+      text: t("ia.salvo_testar"),
     });
   }
 
@@ -234,7 +234,7 @@ export function AiClient() {
     );
     setOcupado(null);
     if (!res?.ok) {
-      setMensaje({ kind: "error", text: "No se pudo quitar la llave." });
+      setMensaje({ kind: "error", text: t("ia.erro_remover_chave") });
       return;
     }
     const data = (await res.json()) as Vista;
@@ -243,8 +243,8 @@ export function AiClient() {
     setMensaje({
       kind: "info",
       text: data.respaldoEntorno
-        ? "Llave eliminada. El agente sigue con las variables del entorno de la instancia."
-        : "Llave eliminada. Tu agente no puede contestar hasta que configures otra.",
+        ? t("ia.chave_removida_env")
+        : t("ia.chave_removida_sem"),
     });
   }
 
@@ -345,7 +345,7 @@ export function AiClient() {
                   onClick={traerModelos}
                   disabled={ocupado !== null || faltaBase || faltaLlave}
                 >
-                  {ocupado === "modelos" ? "Trayendo…" : "Traer modelos"}
+                  {ocupado === "modelos" ? t("ia.trazendo") : t("ia.trazer_modelos")}
                 </Button>
               </div>
               {modelos && (
@@ -365,7 +365,7 @@ export function AiClient() {
 
             <div className="space-y-1.5">
               <Label htmlFor="ai-token">
-                {cred ? "Reemplazar la llave" : "Llave del proveedor"}
+                {cred ? t("ia.trocar_chave") : t("ia.chave_provedor")}
               </Label>
               <Input
                 id="ai-token"
@@ -404,7 +404,7 @@ export function AiClient() {
                 onClick={probar}
                 disabled={ocupado !== null || !puedeProbar}
               >
-                {ocupado === "probar" ? "Probando…" : "Probar conexión"}
+                {ocupado === "probar" ? t("ia.testando") : t("ia.testar_conexao")}
               </Button>
               <Button
                 type="submit"
@@ -462,9 +462,10 @@ function EstadoGuardado({ cred, vista }: { cred: Credencial; vista: Vista }) {
 
 /** Lo que hay que saber ANTES de pegar nada. Plegado: no estorba al que ya lo sabe. */
 function AyudaLlave({ provider }: { provider: AiProviderId }) {
+  const t = useT();
   return (
     <details className="rounded-lg border p-3 text-sm">
-      <summary className="cursor-pointer font-medium">¿Cómo consigo mi llave?</summary>
+      <summary className="cursor-pointer font-medium">{t("ia.como_chave")}</summary>
       {provider === "openrouter" ? (
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-muted-foreground">
           <li>
@@ -488,13 +489,13 @@ function AyudaLlave({ provider }: { provider: AiProviderId }) {
             </a>{" "}
             → Create key y copia la llave.
           </li>
-          <li>Pégala aquí, pulsa «Probar conexión» y luego «Guardar».</li>
+          <li>{t("ia.passo_cole")}</li>
         </ol>
       ) : (
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-muted-foreground">
-          <li>En el panel de tu proveedor, crea una API key con permiso para chat completions.</li>
+          <li>{t("ia.passo_api_key")}</li>
           <li>Copia su base URL (la raíz de la API, p. ej. <code className="font-mono">https://api.openai.com</code>).</li>
-          <li>Pega aquí la base URL, el modelo y la llave; «Probar conexión» confirma que todo encaja.</li>
+          <li>{t("ia.passo_base")}</li>
         </ol>
       )}
       <p className="mt-3 text-muted-foreground">

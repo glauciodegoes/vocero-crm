@@ -51,12 +51,12 @@ const STATUS_BADGE: Record<
 
 const CATEGORY: Record<Category, { label: string; description: string }> = {
   UTILITY: {
-    label: "Utilidad",
-    description: "Seguimiento de algo que el cliente pidió: una cita, una cotización, un pedido.",
+    label: "cat.utility_label",
+    description: "cat.utility_desc",
   },
   MARKETING: {
-    label: "Marketing",
-    description: "Promociones, ofertas, invitaciones o volver a contactar a quien no compró.",
+    label: "cat.marketing_label",
+    description: "cat.marketing_desc",
   },
 };
 
@@ -102,6 +102,7 @@ function normalizeName(value: string): string {
 }
 
 export function TemplatesClient() {
+  const t = useT();
   const [templates, setTemplates] = useState<TemplateDto[] | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
@@ -201,13 +202,13 @@ export function TemplatesClient() {
         )}
 
         {templates === null ? (
-          <p className="text-sm text-muted-foreground">Cargando plantillas…</p>
+          <p className="text-sm text-muted-foreground">{t("modelos.carregando")}</p>
         ) : empty ? (
           !creating && (
             <EmptyState
               icon={FileText}
               className="rounded-lg border border-dashed"
-              title="Todavía no tienes plantillas"
+              title={t("modelos.vazio")}
               description="Crea la primera para poder escribirle a un cliente cuando pasen las 24 horas. Puedes empezar con un ejemplo."
               action={
                 <Button size="sm" onClick={() => setCreating(true)}>
@@ -219,30 +220,30 @@ export function TemplatesClient() {
           )
         ) : (
           <ul className="space-y-2">
-            {templates.map((t) => (
-              <li key={t.id} className="rounded-lg border bg-card p-4">
+            {templates.map((plantilla) => (
+              <li key={plantilla.id} className="rounded-lg border bg-card p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="break-all font-mono text-sm font-medium">{t.name}</p>
+                    <p className="break-all font-mono text-sm font-medium">{plantilla.name}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {templateLanguageName(t.language)} ·{" "}
-                      {CATEGORY[t.category as Category]?.label ?? t.category}
+                      {templateLanguageName(plantilla.language)} ·{" "}
+                      {CATEGORY[plantilla.category as Category]?.label ? t(CATEGORY[plantilla.category as Category].label) : plantilla.category}
                     </p>
                   </div>
-                  <Badge variant={STATUS_BADGE[t.status].variant}>
-                    {STATUS_BADGE[t.status].label}
+                  <Badge variant={STATUS_BADGE[plantilla.status].variant}>
+                    {STATUS_BADGE[plantilla.status].label}
                   </Badge>
                 </div>
-                <p className="mt-3 whitespace-pre-wrap text-sm">{t.body}</p>
+                <p className="mt-3 whitespace-pre-wrap text-sm">{plantilla.body}</p>
                 <p
                   className={cn(
                     "mt-3 text-xs",
-                    t.status === "rejected" ? "text-destructive" : "text-muted-foreground"
+                    plantilla.status === "rejected" ? "text-destructive" : "text-muted-foreground"
                   )}
                 >
-                  {t.status === "rejected" && t.rejectionReason
-                    ? `Motivo del rechazo: ${t.rejectionReason}. ${STATUS_BADGE.rejected.hint}`
-                    : STATUS_BADGE[t.status].hint}
+                  {plantilla.status === "rejected" && plantilla.rejectionReason
+                    ? `Motivo del rechazo: ${plantilla.rejectionReason}. ${STATUS_BADGE.rejected.hint}`
+                    : STATUS_BADGE[plantilla.status].hint}
                 </p>
               </li>
             ))}
@@ -255,6 +256,7 @@ export function TemplatesClient() {
 
 /** La explicación: para qué sirven, cómo se aprueban y dónde se usan. */
 function HowItWorks({ defaultOpen }: { defaultOpen: boolean }) {
+  const t = useT();
   const [open, setOpen] = useState(defaultOpen);
   // Se abre sola la primera vez que la lista llega vacía.
   useEffect(() => {
@@ -289,7 +291,7 @@ function HowItWorks({ defaultOpen }: { defaultOpen: boolean }) {
       >
         <Sparkles className="h-5 w-5 shrink-0 text-primary" />
         <span className="flex-1">
-          <span className="block text-sm font-semibold">¿Para qué sirven las plantillas?</span>
+          <span className="block text-sm font-semibold">{t("modelos.para_que")}</span>
           <span className="block text-xs text-muted-foreground">
             Son el único mensaje que WhatsApp te deja enviar pasadas 24 horas.
           </span>
@@ -323,7 +325,7 @@ function HowItWorks({ defaultOpen }: { defaultOpen: boolean }) {
               <li>No empieces ni termines el mensaje con una variable, y no pongas dos variables juntas.</li>
               <li>Di quién escribe y por qué: «Hola {"{{1}}"}, soy Ana de Clínica Sol…».</li>
               <li>Escribe ejemplos reales para cada variable: es lo que ve quien la revisa.</li>
-              <li>Utilidad es solo para dar seguimiento a algo que el cliente pidió. Si el mensaje promociona algo, Meta la cambia a Marketing, que cuesta más por conversación.</li>
+              <li>{t("modelos.utilidade")}</li>
               <li>El idioma que elijas debe ser el del texto.</li>
             </ul>
           </details>
@@ -407,7 +409,7 @@ function CreateForm({
       const data = (await res?.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setError(data?.error?.message ?? "No se pudo crear la plantilla");
+      setError(data?.error?.message ?? t("modelos.erro_criar"));
       return;
     }
     onCreated();
@@ -488,8 +490,8 @@ function CreateForm({
                   onChange={() => setCategory(c)}
                   className="sr-only"
                 />
-                <span className="block font-medium">{CATEGORY[c].label}</span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">{CATEGORY[c].description}</span>
+                <span className="block font-medium">{t(CATEGORY[c].label)}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{t(CATEGORY[c].description)}</span>
               </label>
             ))}
           </div>
