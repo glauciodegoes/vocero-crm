@@ -26,8 +26,43 @@ import { marcarEstadoPorRespuesta } from "@/server/ai/credentials";
 export const LLM_PROXY_TIMEOUT_MS = 120_000;
 
 export type ResultadoProxy =
-  | { ok: true; status: number; cuerpo: string; contentType: string }
+  | { ok: true; status: number; cuerpo: string; contentType: string; cabeceras?: Record<string, string> }
   | { ok: false; status: number; code: string; message: string };
+
+/** Clasificación de un 429 del proveedor: cuota diaria agotada o limitación temporal. */
+export type LimiteProveedor =
+  | { categoria: "cuota_diaria_agotada"; reintentarTrasSegundos: null }
+  | { categoria: "limite_temporal"; reintentarTrasSegundos: number }
+  | { categoria: "no_es_limite"; reintentarTrasSegundos: null };
+
+const PATRONES_CUOTA_DIARIA = [/per[-_ ]?day/i, /daily/i, /por d[ií]a/i, /diari/i, /quota.*exceeded/i];
+
+/**
+ * Clasifica una respuesta 429 del proveedor. Cuota diaria agotada: no reintentar
+ * hasta el siguiente día. Limitación temporal: respetar Retry-After (segundos o
+ * fecha HTTP) y, si no existe, usar 60 s. Puro: no depende de red ni de base de datos.
+ */
+export function clasificarLimiteProveedor(
+  status: number,
+  cuerpo: string,
+  retryAfter: string | null,
+  ahora: number = Date.now()
+): LimiteProveedor {
+  if (status !== 429) return { categoria: "no_es_limite", reintentarTrasSegundos: null };
+  if (PATRONES_CUOTA_DIARIA.some((p) => p.test(cuerpo))) {
+    return { categoria: "cuota_diaria_agotada", reintentarTrasSegundos: null };
+  }
+  let segundos = 60;
+  if (retryAfter !== null) {
+    const n = Number(retryAfter.trim());
+    if (Number.isFinite(n) && n >= 0) segundos = Math.ceil(n);
+    else {
+      const fecha = Date.parse(retryAfter);
+      if (!Number.isNaN(fecha)) segundos = Math.max(0, Math.ceil((fecha - ahora) / 1000));
+    }
+  }
+  return { categoria: "limite_temporal", reintentarTrasSegundos: Math.min(segundos, 3600) };
+}
 
 export async function pensarPorElCerebro(input: {
   organizationId: string;
@@ -50,6 +85,7 @@ export async function pensarPorElCerebro(input: {
   }
   const { provider } = r;
 
+  const inicio = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), LLM_PROXY_TIMEOUT_MS);
   try {
@@ -74,14 +110,27 @@ export async function pensarPorElCerebro(input: {
       );
     }
 
+    const cabeceras: Record<string, string> = {};
+    if (!res.ok) {
+      const lim = clasificarLimiteProveedor(res.status, cuerpo, res.headers.get("retry-after"));
+      cabeceras["X-GD5-Limite"] = lim.categoria;
+      if (lim.reintentarTrasSegundos !== null) cabeceras["Retry-After"] = String(lim.reintentarTrasSegundos);
+      // Registro técnico sanitizado: sin cuerpo, sin llave, sin contenido de la conversación.
+      console.warn(
+        JSON.stringify({ evento: "llm_proveedor_error", http: res.status, categoria: lim.categoria, reintentarTras: lim.reintentarTrasSegundos, ms: Date.now() - inicio })
+      );
+    }
     return {
       ok: true,
       status: res.status,
       cuerpo,
       contentType: res.headers.get("content-type") ?? "application/json",
+      cabeceras,
     };
   } catch (err) {
     // Timeout o red: no fue el proveedor quien rechazó la llave, no se pausa.
+    const abortado = err instanceof Error && err.name === "AbortError";
+    console.warn(JSON.stringify({ evento: "llm_proveedor_sin_respuesta", causa: abortado ? "timeout" : "red", ms: Date.now() - inicio, tiempoLimiteMs: LLM_PROXY_TIMEOUT_MS }));
     return {
       ok: false,
       status: 504,
