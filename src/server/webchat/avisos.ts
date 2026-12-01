@@ -8,10 +8,57 @@ export const TEXTO_FALLBACK =
   "Obrigada pelo seu contato! 😊 Neste momento, nosso atendimento automático está temporariamente indisponível. Vou encaminhar sua conversa para nossa equipe. Você pode continuar por aqui ou deixar seu contato para receber um retorno.";
 export const TEXTO_TRANSFERENCIA =
   "Certo! Vou encaminhar sua conversa para a nossa equipe. Você pode continuar por aqui.";
-export const TEXTO_DEVOLUCAO = "Voltei! Sou a Sophia e posso continuar seu atendimento por aqui.";
-
 /** Espera máxima por uma resposta da IA antes de avisar o visitante. */
 export const ESPERA_IA_MS = Number(process.env.WEBCHAT_AI_TIMEOUT_MS ?? 90000);
+
+/**
+ * Depois de uma falha do provedor, a Sophia não é reativada nem anunciada por
+ * este período. Evita o ciclo transferência → "voltei" → falha → transferência.
+ */
+export const COOLDOWN_PROVEDOR_MS = Number(process.env.WEBCHAT_COOLDOWN_PROVEDOR_MS ?? 10 * 60 * 1000);
+
+/** Campos da conversa para registrar uma falha do provedor (cooldown incluído). */
+export function marcaErroProveedor(agora: Date) {
+  return {
+    aiEnabled: false,
+    handoffAt: agora,
+    handoffReason: "error" as const,
+    aiPausedUntil: new Date(agora.getTime() + COOLDOWN_PROVEDOR_MS),
+    updatedAt: agora,
+  };
+}
+
+/** Estados do atendimento exibidos ao visitante. */
+export type EstadoAtendimento =
+  | "sophia"
+  | "sophia_indisponivel"
+  | "aguardando_equipe"
+  | "equipe_em_andamento";
+
+/**
+ * Decide o estado a mostrar. "equipe_em_andamento" exige uma saída de operador
+ * (origin operator/manual) depois do traspaso; nunca só pelo traspaso.
+ */
+export function estadoAtendimento(p: {
+  aiEnabled: boolean;
+  handoffAt: Date | null;
+  handoffReason: string | null;
+  aiPausedUntil: Date | null;
+  operadorDepoisDoTraspaso: boolean;
+  agora: Date;
+}): EstadoAtendimento {
+  if (p.handoffAt === null) return p.aiEnabled ? "sophia" : "aguardando_equipe";
+  if (p.operadorDepoisDoTraspaso) return "equipe_em_andamento";
+  const emCooldown = p.aiPausedUntil !== null && p.agora.getTime() < p.aiPausedUntil.getTime();
+  if (p.handoffReason === "error" && emCooldown) return "sophia_indisponivel";
+  return "aguardando_equipe";
+}
+
+/** Só devolve à Sophia fora do cooldown de falha do provedor. */
+export function podeDevolverSophia(p: { aiPausedUntil: Date | null; handoffReason: string | null; agora: Date }): boolean {
+  const emCooldown = p.aiPausedUntil !== null && p.agora.getTime() < p.aiPausedUntil.getTime();
+  return !(p.handoffReason === "error" && emCooldown);
+}
 
 /**
  * Decide, sem tocar no banco, se a IA ficou sem responder a última mensagem do
@@ -70,12 +117,11 @@ export async function registrarAvisoWebchat(input: {
   if (input.pausar) {
     await db
       .update(schema.conversation)
-      .set({
-        aiEnabled: false,
-        handoffAt: ahora,
-        handoffReason: input.motivo ?? "error",
-        updatedAt: ahora,
-      })
+      .set(
+        (input.motivo ?? "error") === "error"
+          ? marcaErroProveedor(ahora)
+          : { aiEnabled: false, handoffAt: ahora, handoffReason: input.motivo ?? "cliente", updatedAt: ahora }
+      )
       .where(eq(schema.conversation.id, input.conversationId));
   }
   publish(input.organizationId, {

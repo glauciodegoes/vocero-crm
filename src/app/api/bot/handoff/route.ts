@@ -5,7 +5,7 @@ import { apiError, parseBody } from "@/lib/api";
 import { requireBotKey, resolveInstanceOrg } from "@/server/bot/auth";
 import { publish } from "@/server/events/bus";
 import { toHandoffReason } from "@/server/bot/handoff";
-import { TEXTO_FALLBACK, TEXTO_TRANSFERENCIA, registrarAvisoWebchat } from "@/server/webchat/avisos";
+import { TEXTO_FALLBACK, TEXTO_TRANSFERENCIA, marcaErroProveedor, registrarAvisoWebchat } from "@/server/webchat/avisos";
 
 export const dynamic = "force-dynamic";
 
@@ -56,21 +56,25 @@ export async function POST(req: Request) {
   if (!conv) return apiError(404, "not_found", "Conversación no encontrada");
 
   if (!conv.handoffAt) {
+    // Webchat: el visitante ve el aviso (fallback si fue error, transferencia si no).
+    const esError = /error|429|indispon|vacia|vac[ií]a/i.test(body.data.reason ?? "");
     await db
       .update(schema.conversation)
-      .set({
-        aiEnabled: false,
-        handoffAt: new Date(),
-        handoffReason: toHandoffReason(body.data.reason),
-        updatedAt: new Date(),
-      })
+      .set(
+        esError
+          ? marcaErroProveedor(new Date())
+          : {
+              aiEnabled: false,
+              handoffAt: new Date(),
+              handoffReason: toHandoffReason(body.data.reason),
+              updatedAt: new Date(),
+            }
+      )
       .where(eq(schema.conversation.id, conv.id));
     publish(organizationId, {
       type: "conversation.updated",
       data: { conversation: { id: conv.id } },
     });
-    // Webchat: el visitante ve el aviso (fallback si fue error, transferencia si no).
-    const esError = /error|429|indispon|vacia|vac[ií]a/i.test(body.data.reason ?? "");
     await registrarAvisoWebchat({
       organizationId,
       conversationId: conv.id,

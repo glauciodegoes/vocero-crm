@@ -1,4 +1,4 @@
-import { and, asc, eq, gt } from "drizzle-orm";
+import { and, asc, eq, gt, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
 import { ingestInboundMessage } from "@/server/inbox/ingest";
@@ -9,9 +9,11 @@ import {
   COTA_IA_DIA,
 } from "@/server/webchat/protecoes";
 import {
-  TEXTO_DEVOLUCAO,
   TEXTO_FALLBACK,
   TEXTO_TRANSFERENCIA,
+  estadoAtendimento,
+  marcaErroProveedor,
+  podeDevolverSophia,
   precisaFallbackPorEspera,
   registrarAvisoWebchat,
   ultimosInstantes,
@@ -261,6 +263,7 @@ export async function handleMessages(req: Request): Promise<Response> {
         direction: schema.message.direction,
         text: schema.message.text,
         aiGenerated: schema.message.aiGenerated,
+        origin: schema.message.origin,
         createdAt: schema.message.createdAt,
       })
       .from(schema.message)
@@ -268,20 +271,57 @@ export async function handleMessages(req: Request): Promise<Response> {
       .orderBy(asc(schema.message.createdAt))
       .limit(200);
     const [estado] = await getDb()
-      .select({ aiEnabled: schema.conversation.aiEnabled, handoffAt: schema.conversation.handoffAt })
+      .select({
+        aiEnabled: schema.conversation.aiEnabled,
+        handoffAt: schema.conversation.handoffAt,
+        handoffReason: schema.conversation.handoffReason,
+        aiPausedUntil: schema.conversation.aiPausedUntil,
+      })
       .from(schema.conversation)
       .where(eq(schema.conversation.id, conv.id))
       .limit(1);
+    // Operador só conta depois do traspaso: origem operator/manual (não automática).
+    let operadorDepoisDoTraspaso = false;
+    if (estado?.handoffAt) {
+      const [saidaHumana] = await getDb()
+        .select({ id: schema.message.id })
+        .from(schema.message)
+        .where(
+          and(
+            eq(schema.message.conversationId, conv.id),
+            eq(schema.message.organizationId, org),
+            eq(schema.message.direction, "out"),
+            gt(schema.message.createdAt, estado.handoffAt),
+            inArray(schema.message.origin, ["operator", "manual"])
+          )
+        )
+        .limit(1);
+      operadorDepoisDoTraspaso = Boolean(saidaHumana);
+    }
     return respuesta(req, 200, {
       mensajes: filas.map((m) => ({
         // Mensagens do visitante gravadas com clientMessageId devolvem esse mesmo id,
         // para que o widget reconheça o envio local e não o exiba de novo.
         id: m.waMessageId?.startsWith("wcm:") ? m.waMessageId.slice(4) : m.id,
-        de: m.direction === "in" ? "visitante" : m.aiGenerated ? "sophia" : "equipe",
+        // sophia = IA; sistema = aviso automático do CRM (template); equipe = atendente humano.
+        de: m.direction === "in" ? "visitante" : m.aiGenerated || m.origin === "ai" ? "sophia" : m.origin === "template" ? "sistema" : "equipe",
         texto: m.text ?? "",
         en: m.createdAt.toISOString(),
       })),
-      ia: estado ? { activa: estado.aiEnabled, transferida: estado.handoffAt !== null } : null,
+      ia: estado
+        ? {
+            activa: estado.aiEnabled,
+            transferida: estado.handoffAt !== null,
+            estado: estadoAtendimento({
+              aiEnabled: estado.aiEnabled,
+              handoffAt: estado.handoffAt,
+              handoffReason: estado.handoffReason,
+              aiPausedUntil: estado.aiPausedUntil,
+              operadorDepoisDoTraspaso,
+              agora: new Date(),
+            }),
+          }
+        : null,
     });
   } catch (e) {
     return errorDeCupo(req, e) ?? respuesta(req, 500, { code: "error_interno" });
@@ -296,21 +336,34 @@ export async function handleHandoff(req: Request, devolver: boolean): Promise<Re
     const conv = await conversacionDeSesion(org, sesion.id, sesion.identity);
     if (!conv) return respuesta(req, 409, { code: "sin_conversacion" });
     const ahora = new Date();
+    if (devolver) {
+      // Sem anúncio: a IA só volta a responder; o widget mostra "Sophia" quando uma resposta
+      // real da IA chegar. Durante o cooldown de falha do provedor, não devolve.
+      const [atual] = await getDb()
+        .select({ aiPausedUntil: schema.conversation.aiPausedUntil, handoffReason: schema.conversation.handoffReason })
+        .from(schema.conversation)
+        .where(and(eq(schema.conversation.id, conv.id), eq(schema.conversation.organizationId, org)))
+        .limit(1);
+      if (atual && !podeDevolverSophia({ ...atual, agora: ahora })) {
+        return respuesta(req, 409, { code: "sophia_indisponivel_agora", ia: "sophia_indisponivel" });
+      }
+      await getDb()
+        .update(schema.conversation)
+        .set({ aiEnabled: true, handoffAt: null, handoffReason: null, aiPausedUntil: null, updatedAt: ahora })
+        .where(and(eq(schema.conversation.id, conv.id), eq(schema.conversation.organizationId, org)));
+      return respuesta(req, 200, { ok: true, ia: "activa" });
+    }
     await getDb()
       .update(schema.conversation)
-      .set(
-        devolver
-          ? { aiEnabled: true, handoffAt: null, handoffReason: null, aiPausedUntil: null, updatedAt: ahora }
-          : { aiEnabled: false, handoffAt: ahora, handoffReason: "cliente", updatedAt: ahora }
-      )
+      .set({ aiEnabled: false, handoffAt: ahora, handoffReason: "cliente", updatedAt: ahora })
       .where(and(eq(schema.conversation.id, conv.id), eq(schema.conversation.organizationId, org)));
     await registrarAvisoWebchat({
       organizationId: org,
       conversationId: conv.id,
-      texto: devolver ? TEXTO_DEVOLUCAO : TEXTO_TRANSFERENCIA,
+      texto: TEXTO_TRANSFERENCIA,
       pausar: false,
     });
-    return respuesta(req, 200, { ok: true, ia: devolver ? "activa" : "en_pausa" });
+    return respuesta(req, 200, { ok: true, ia: "en_pausa" });
   } catch (e) {
     return errorDeCupo(req, e) ?? respuesta(req, 500, { code: "error_interno" });
   }
