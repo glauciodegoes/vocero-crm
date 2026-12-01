@@ -41,6 +41,11 @@ const MARK: Record<Channel, { path: string; tile: string }> = {
     tile: "bg-gradient-to-tr from-[#0099ff] via-[#a033ff] to-[#ff5280]",
   },
   // 022: el negro del icono de TikTok, con el glifo en blanco como los demás.
+  // Chat del sitio: burbuja simple, sin marca de terceros.
+  webchat: {
+    path: "M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+    tile: "bg-[#6228d7]",
+  },
   tiktok: { path: TIKTOK_PATH, tile: "bg-[#010101]" },
 };
 

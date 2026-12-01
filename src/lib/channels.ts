@@ -9,7 +9,7 @@
  * mintiendo.
  */
 
-export type Channel = "whatsapp" | "instagram" | "messenger" | "tiktok";
+export type Channel = "whatsapp" | "instagram" | "messenger" | "tiktok" | "webchat";
 
 /**
  * Orden en que los canales se presentan al operador. WhatsApp primero: es el
@@ -31,6 +31,8 @@ export const CHANNEL_LABEL: Record<Channel, string> = {
   messenger: "Messenger",
   // 022: los mensajes directos de una cuenta TikTok Business, por Zernio.
   tiktok: "TikTok",
+  // Chat del sitio gd5.com.br (widget). Sin proveedor: el mensaje vive en el CRM.
+  webchat: "Site GD5 — Webchat",
 };
 
 /**

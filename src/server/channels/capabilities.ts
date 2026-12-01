@@ -148,6 +148,22 @@ export const CHANNEL_CAPABILITIES: Record<Channel, ChannelCapabilities> = {
     deliveryReceipts: false,
     quoteReplies: false,
   },
+  webchat: {
+    label: CHANNEL_LABEL.webchat,
+    // Sin ventana de Meta: la conversación del sitio sigue abierta mientras la
+    // sesión del visitante exista (la expiración la controla el webchat).
+    windowMs: null,
+    outsideWindow: "none",
+    humanAgentWindowMs: null,
+    textFormat: "plain",
+    maxTextBytes: null,
+    maxTextChars: 2000,
+    maxOutboundPerWindow: null,
+    outboundMedia: false,
+    structuredMessages: false,
+    deliveryReceipts: false,
+    quoteReplies: false,
+  },
 };
 
 /**

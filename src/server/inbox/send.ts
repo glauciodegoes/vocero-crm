@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
@@ -170,6 +171,19 @@ async function prepareSend(
       "sandbox_violation",
       "Conversación de prueba del Laboratorio: el envío real está prohibido"
     );
+  }
+
+  // Webchat (widget del sitio): sin proveedor externo. El mensaje queda en el
+  // CRM y el widget lo lee con la sesión del visitante. Sin ventana de Meta.
+  if (row.conversation.channel === "webchat") {
+    const humanAgentTag = assertReplyWindow(row.conversation, aiGenerated);
+    return {
+      humanAgentTag,
+      conversation: row.conversation,
+      credentials: null,
+      destinatario: { to: row.contact.waIdentity },
+      recipient: row.contact.waIdentity,
+    };
   }
 
   // 014: Instagram tiene su propio transporte, su propia ventana y NO tiene
@@ -532,7 +546,9 @@ export async function sendText(input: {
     }
   };
 
-  const waMessageId = target.instagram
+  const waMessageId = target.conversation.channel === "webchat"
+    ? `wc_${randomUUID()}`
+    : target.instagram
     ? await callInstagramSend(target, text)
     : target.messenger
       ? await callMessengerSend(target, text)
