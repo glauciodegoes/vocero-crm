@@ -10,6 +10,7 @@ import {
   type AvisoEsperandoDto,
 } from "@/lib/esperando";
 import { guardarAvisoEsperando, useCambiosDeAjuste } from "@/components/esperando/estado";
+import { useT } from "@/i18n/context";
 
 /**
  * 077 — Ajustes → Apariencia → «Clientes esperando»: qué ve ESTA persona del
@@ -19,6 +20,7 @@ import { guardarAvisoEsperando, useCambiosDeAjuste } from "@/components/esperand
  * pestaña «Esperando» de la Bandeja sigue ahí siempre.
  */
 export function EsperandoCard({ inicial }: { inicial: AvisoEsperandoDto }) {
+  const t = useT();
   const [datos, setDatos] = useState<AvisoEsperandoDto>(inicial);
   // El sonido también se cambia desde el cintillo: se sigue aquí sin recargar.
   useCambiosDeAjuste(setDatos);
@@ -65,7 +67,7 @@ export function EsperandoCard({ inicial }: { inicial: AvisoEsperandoDto }) {
                 />
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold">{ETIQUETA_MODO_ESPERANDO[modo].titulo}</span>
-                  <span className="block text-xs text-text-3">{ETIQUETA_MODO_ESPERANDO[modo].cuando}</span>
+                  <span className="block text-xs text-text-3">{t(ETIQUETA_MODO_ESPERANDO[modo].cuando)}</span>
                 </span>
               </button>
             );

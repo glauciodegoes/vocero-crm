@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { OAuthApps } from "./oauth-apps";
+import { useT } from "@/i18n/context";
 
 type Scope = "read" | "operate" | "send" | "configure";
 type Llave = {
@@ -22,17 +23,17 @@ type Llave = {
 };
 
 const PERMISOS: { scope: Scope; titulo: string; detalle: string }[] = [
-  { scope: "read", titulo: "Leer", detalle: "Contactos, conversaciones, embudo y citas." },
-  { scope: "operate", titulo: "Operar", detalle: "Crear y editar contactos, mover leads, notas y citas." },
+  { scope: "read", titulo: "api.escopo.ler", detalle: "api.perm.ler" },
+  { scope: "operate", titulo: "api.escopo.operar", detalle: "api.perm.operar" },
   {
     scope: "send",
-    titulo: "Mandar mensajes",
+    titulo: "api.escopo.mensagens",
     detalle:
       "Escribirle a tus clientes por WhatsApp. Pausa la IA de esa conversación, igual que contestar desde la Bandeja.",
   },
   {
     scope: "configure",
-    titulo: "Configurar el agente",
+    titulo: "api.escopo.configurar",
     detalle:
       "Instrucciones, conocimiento, agenda, etapas, respuestas rápidas y la llave de la IA. Cambia cómo le contesta el agente a todos tus clientes: dáselo solo a quien configura (por ejemplo, Claude con el MCP).",
   },
@@ -48,6 +49,7 @@ function fecha(iso: string | null) {
  * hablan a este CRM. El valor completo se ve UNA vez, al crearla.
  */
 export function ApiKeysClient({ origen }: { origen: string }) {
+  const t = useT();
   const [lista, setLista] = useState<Llave[] | null>(null);
   const [max, setMax] = useState(10);
   const [creando, setCreando] = useState(false);
@@ -172,7 +174,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
                       {l.prefix}…{l.last4}
                     </p>
                     <p className="text-xs text-text-3">
-                      {l.scopes.map((s) => PERMISOS.find((p) => p.scope === s)?.titulo ?? s).join(" · ")} —
+                      {l.scopes.map((s) => { const pt = PERMISOS.find((p) => p.scope === s)?.titulo; return pt ? t(pt) : s; }).join(" · ")} —
                       último uso: {fecha(l.lastUsedAt)} · {l.requestCount} peticiones
                     </p>
                   </div>
@@ -193,7 +195,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
                 setError(null);
               }}
             >
-              <Plus className="h-4 w-4" /> Nueva llave
+              <Plus className="h-4 w-4" /> {t("api.nova_chave")}
             </Button>
           )}
 
@@ -222,8 +224,8 @@ export function ApiKeysClient({ origen }: { origen: string }) {
                       onChange={() => alternar(p.scope)}
                     />
                     <span>
-                      <span className="font-semibold">{p.titulo}</span>
-                      <span className="block text-xs text-text-3">{p.detalle}</span>
+                      <span className="font-semibold">{t(p.titulo)}</span>
+                      <span className="block text-xs text-text-3">{t(p.detalle)}</span>
                     </span>
                   </label>
                 ))}

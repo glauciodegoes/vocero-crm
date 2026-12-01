@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { GUIA_DEL_PAR_URL } from "@/lib/guia-del-par";
+import { useT } from "@/i18n/context";
 
 type Run = {
   id: string;
@@ -60,6 +61,7 @@ const TIPO_LABELS: Record<Hallazgo["tipo"], string> = {
 };
 
 export function LabClient() {
+  const t = useT();
   const [runs, setRuns] = useState<Run[]>([]);
   const [aiConfigured, setAiConfigured] = useState(true);
   // 036 — El Laboratorio prueba al agente conectado; sin él no hay a quién.
@@ -181,12 +183,9 @@ export function LabClient() {
         >
           <Cable aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-text-3" strokeWidth={1.7} />
           <div className="min-w-0 text-sm">
-            <p className="font-semibold">Sin agente conectado</p>
+            <p className="font-semibold">{t("lab.sem_agente")}</p>
             <p className="mt-0.5 leading-relaxed text-text-2">
-              El Laboratorio prueba al agente que contesta a tus clientes:
-              clientes simulados conversan con él y un juez califica cada
-              conversación. Vocero no trae agente propio, y esta instancia aún
-              no tiene uno conectado.{" "}
+              {t("lab.explica")}{" "}
               <a
                 href={GUIA_DEL_PAR_URL}
                 target="_blank"

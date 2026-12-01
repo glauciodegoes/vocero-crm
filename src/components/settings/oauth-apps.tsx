@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/i18n/context";
 import { useCallback, useEffect, useState } from "react";
 import { Copy, PlugZap, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,7 @@ type App = {
 const TITULOS: Record<App["scopes"][number], string> = {
   read: "Leer",
   operate: "Operar",
-  configure: "Configurar el agente",
+  configure: "api.escopo.configurar",
 };
 
 function fecha(iso: string | null) {
@@ -32,6 +33,7 @@ function fecha(iso: string | null) {
  * llave). Cada una actúa como quien la autorizó; desconectarla es inmediato.
  */
 export function OAuthApps({ origen }: { origen: string }) {
+  const t = useT();
   const [apps, setApps] = useState<App[] | null>(null);
   const mcp = `${origen}/api/v1/mcp`;
   const [copiado, setCopiado] = useState(false);
@@ -95,7 +97,7 @@ export function OAuthApps({ origen }: { origen: string }) {
                     Conectada por {a.user.name || a.user.email} ({a.user.email}) el {fecha(a.createdAt)}
                   </p>
                   <p className="text-xs text-text-3">
-                    {a.scopes.map((s) => TITULOS[s]).join(" · ")} — último uso: {fecha(a.lastUsedAt)} · {a.requestCount}{" "}
+                    {a.scopes.map((s) => t(TITULOS[s])).join(" · ")} — último uso: {fecha(a.lastUsedAt)} · {a.requestCount}{" "}
                     peticiones
                   </p>
                 </div>

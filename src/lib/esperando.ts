@@ -177,11 +177,11 @@ export const ETIQUETA_MODO_ESPERANDO: Record<ModoEsperando, { titulo: string; cu
   },
   solo_aviso: {
     titulo: "Solo el aviso de los 15 min",
-    cuando: "Sin cintillo: solo te avisamos cuando un cliente pasa de 15 minutos esperando.",
+    cuando: "esperando.cintillo_aviso",
   },
   nada: {
     titulo: "Nada",
-    cuando: "Ni cintillo ni aviso. Quién espera sigue en la pestaña «Esperando» de la Bandeja.",
+    cuando: "esperando.nada",
   },
 };
 
