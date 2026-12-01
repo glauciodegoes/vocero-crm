@@ -201,4 +201,8 @@ export const EN = {
   "comum.fechar_curto": "Close",
   "comum.salvando": "Saving…",
   "branding.salvar_marca": "Save brand",
+  "inbox.aguardando": "Waiting for service",
+  "inbox.atendimento_humano": "Human support",
+  "inbox.ia_pausada": "AI is paused in this conversation.",
+  "inbox.reativar_ia": "Reactivate AI",
 };

@@ -201,4 +201,8 @@ export const PT = {
   "comum.fechar_curto": "Fechar",
   "comum.salvando": "Salvando…",
   "branding.salvar_marca": "Salvar marca",
+  "inbox.aguardando": "Aguardando atendimento",
+  "inbox.atendimento_humano": "Atendimento humano",
+  "inbox.ia_pausada": "A IA está pausada nesta conversa.",
+  "inbox.reativar_ia": "Reativar IA",
 };

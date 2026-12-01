@@ -1,6 +1,7 @@
 "use client";
 
 import { HANDOFF_LABELS } from "@/lib/eventos-hilo";
+import { useT } from "@/i18n/context";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -73,6 +74,7 @@ export function ContactPanel({
   onDeleteConversation?: (alsoContact: boolean) => Promise<string | null>;
   onClose: () => void;
 }) {
+  const t = useT();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   // 076 — Al apagar la IA se pregunta por cuánto tiempo.
   const [eligiendoPausa, setEligiendoPausa] = useState(false);
@@ -237,11 +239,11 @@ export function ContactPanel({
           {conversation.handoffAt && (
             <div className="mt-3 rounded-md border border-warning-soft bg-warning-tint p-3">
               <p className="flex items-center gap-1.5 text-[13px] font-medium text-warning-text">
-                <UserRound className="h-4 w-4" strokeWidth={1.7} /> Atención humana
+                <UserRound className="h-4 w-4" strokeWidth={1.7} /> {conversation.channel === "formulario" ? t("inbox.aguardando") : t("inbox.atendimento_humano")}
               </p>
               <p className="mt-1 text-xs text-warning-text opacity-80">
                 {HANDOFF_LABELS[conversation.handoffReason ?? ""] ??
-                  "La IA está en pausa en esta conversación."}
+                  t("inbox.ia_pausada")}
               </p>
               <Button
                 size="sm"
@@ -249,7 +251,7 @@ export function ContactPanel({
                 className="mt-2 w-full"
                 onClick={() => void onPatchConversation({ reactivate: true })}
               >
-                Reactivar IA
+                {t("inbox.reativar_ia")}
               </Button>
             </div>
           )}
