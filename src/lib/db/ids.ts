@@ -7,6 +7,8 @@ const prefixes = {
   organization: "org",
   member: "mem",
   contact: "ct",
+  leadsub: "lsub",
+  webchatsess: "wcs",
   conversation: "cv",
   message: "msg",
   lead: "ld",

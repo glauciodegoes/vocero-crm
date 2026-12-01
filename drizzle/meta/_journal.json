@@ -232,6 +232,20 @@
       "when": 1795545644836,
       "tag": "0032_la_ia_vuelve_sola",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1795632044836,
+      "tag": "0033_formulario_atribucion",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1795718444836,
+      "tag": "0034_webchat_session",
+      "breakpoints": true
     }
   ]
 }

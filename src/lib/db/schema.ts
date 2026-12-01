@@ -129,7 +129,7 @@ export const contact = pgTable(
      * 014: canal por el que vive este contacto. Aditivo y con default: toda
      * fila existente sigue significando exactamente lo mismo.
      */
-    channel: text("channel", { enum: ["whatsapp", "instagram", "messenger", "tiktok"] })
+    channel: text("channel", { enum: ["whatsapp", "instagram", "messenger", "tiktok", "webchat"] })
       .notNull()
       .default("whatsapp"),
     /**
@@ -142,6 +142,8 @@ export const contact = pgTable(
     waIdentity: text("wa_identity").notNull(),
     /** Teléfono como ATRIBUTO opcional (003): falta en contactos BSUID. */
     phone: text("phone"),
+    /** Correo electrónico (formulario de diagnóstico). Opcional y aditivo. */
+    email: text("email"),
     /** Business-Scoped User ID si se conoce (003). */
     waUserId: text("wa_user_id"),
     name: text("name").notNull(),
@@ -364,7 +366,7 @@ export const conversation = pgTable(
      * 014: canal de la conversacion. Denormalizado del contacto a proposito:
      * el ruteo de salida y el filtro de la bandeja lo leen en cada mensaje.
      */
-    channel: text("channel", { enum: ["whatsapp", "instagram", "messenger", "tiktok"] })
+    channel: text("channel", { enum: ["whatsapp", "instagram", "messenger", "tiktok", "webchat"] })
       .notNull()
       .default("whatsapp"),
     /**
@@ -1672,3 +1674,64 @@ export const messageReaction = pgTable(
     index("message_reaction_conv_idx").on(t.organizationId, t.conversationId),
   ]
 );
+
+/**
+ * Submisiones de formulario (diagnóstico del sitio). Una fila por
+ * `submission_id` y organización: reenviar el mismo id no crea un segundo
+ * contacto ni un segundo lead (idempotencia). Guarda la atribución comercial
+ * (UTMs, GCLID, FBCLID, página y origen) y el consentimiento LGPD tal como se
+ * recibió, sin inferir nada.
+ */
+export const leadSubmission = pgTable(
+  "lead_submission",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    submissionId: text("submission_id").notNull(),
+    contactId: text("contact_id").references(() => contact.id, { onDelete: "set null" }),
+    leadId: text("lead_id"),
+    source: jsonb("source").$type<Record<string, unknown>>().notNull(),
+    consent: jsonb("consent").$type<Record<string, unknown>>().notNull(),
+    answers: jsonb("answers").$type<Record<string, unknown>>().notNull(),
+    receivedAt: timestamp("received_at").defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("lead_submission_org_submission_uq").on(t.organizationId, t.submissionId),
+    index("lead_submission_contact_idx").on(t.contactId),
+  ]
+);
+
+/**
+ * Sesiones del webchat del sitio (gd5.com.br). El navegador guarda un token
+ * aleatorio; aquí solo se guarda su hash SHA-256. La sesión identifica al
+ * visitante (identidad `wc:<id>`) sin cuenta ni contraseña. Expira sola.
+ */
+export const webchatSession = pgTable(
+  "webchat_session",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    identity: text("identity").notNull(),
+    contactId: text("contact_id"),
+    conversationId: text("conversation_id"),
+    origin: text("origin"),
+    ipHash: text("ip_hash"),
+    source: jsonb("source").$type<Record<string, unknown>>(),
+    consent: jsonb("consent").$type<Record<string, unknown>>(),
+    messagesCount: integer("messages_count").notNull().default(0),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    lastSeenAt: timestamp("last_seen_at").notNull().defaultNow(),
+    expiresAt: timestamp("expires_at").notNull(),
+  },
+  (t) => [
+    uniqueIndex("webchat_session_token_uq").on(t.tokenHash),
+    uniqueIndex("webchat_session_identity_uq").on(t.organizationId, t.identity),
+    index("webchat_session_org_created_idx").on(t.organizationId, t.createdAt),
+  ]
+);
+

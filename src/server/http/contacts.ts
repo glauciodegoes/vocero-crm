@@ -1,5 +1,5 @@
 import { conSesion } from "@/server/http/compartido";
-import { desc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { apiError, parseBody } from "@/lib/api";
 import { getDb, schema } from "@/lib/db";
@@ -117,6 +117,45 @@ const createSchema = z.object({
   source: z.enum(["anuncio", "organico", "referido", "conocido", "otro"]).optional(),
   /** Etapa inicial del lead; si no viene, la primera abierta del tablero. */
   stageId: z.string().min(1).optional(),
+  /** Correo del prospecto (formulario). Opcional. */
+  email: z.string().trim().email().max(254).optional(),
+  /** Empresa del prospecto; se guarda al inicio de las notas. */
+  company: z.string().trim().max(160).optional(),
+  /**
+   * Identificador único de la submisión (UUID o similar). Reenviar el mismo id
+   * devuelve el resultado anterior y no crea otro contacto ni otro lead.
+   */
+  submissionId: z.string().trim().regex(/^[A-Za-z0-9-]{8,64}$/, "submissionId inválido").optional(),
+  /** Atribución comercial tal como llegó (UTMs, GCLID, FBCLID, página, origen). */
+  attribution: z
+    .object({
+      utm_source: z.string().max(200).optional(),
+      utm_medium: z.string().max(200).optional(),
+      utm_campaign: z.string().max(300).optional(),
+      utm_content: z.string().max(300).optional(),
+      utm_term: z.string().max(300).optional(),
+      gclid: z.string().max(300).optional(),
+      gbraid: z.string().max(300).optional(),
+      wbraid: z.string().max(300).optional(),
+      fbclid: z.string().max(300).optional(),
+      form_id: z.string().max(120).optional(),
+      landing_page_id: z.string().max(120).optional(),
+      page_path: z.string().max(500).optional(),
+      page_url: z.string().max(1000).optional(),
+      entry_page_path: z.string().max(500).optional(),
+    })
+    .strict()
+    .optional(),
+  /** Consentimiento LGPD tal como lo aceptó la persona. */
+  consent: z
+    .object({
+      privacy_acknowledged: z.literal(true),
+      privacy_version: z.string().max(60),
+      campaigns: z.boolean(),
+      promotional: z.boolean(),
+    })
+    .strict()
+    .optional(),
 });
 
 export const POST = conSesion(async (session, req: Request) => {
@@ -124,17 +163,44 @@ export const POST = conSesion(async (session, req: Request) => {
   if (!body.ok) return body.response;
 
   const db = getDb();
+  const orgId = session.organizationId;
+
+  // Idempotencia: un submissionId ya recibido devuelve el resultado anterior.
+  if (body.data.submissionId) {
+    const previa = await db
+      .select({ contactId: schema.leadSubmission.contactId, leadId: schema.leadSubmission.leadId })
+      .from(schema.leadSubmission)
+      .where(
+        and(
+          eq(schema.leadSubmission.organizationId, orgId),
+          eq(schema.leadSubmission.submissionId, body.data.submissionId)
+        )
+      )
+      .limit(1);
+    if (previa[0]) {
+      return Response.json(
+        { code: "already_received", contact: { id: previa[0].contactId }, lead: { id: previa[0].leadId } },
+        { status: 200 }
+      );
+    }
+  }
+
   // 003: la identidad WhatsApp se deriva del teléfono normalizado.
   const phone = normalizeMx(body.data.phone);
+  const notasBase = body.data.notes ?? "";
+  const notas = body.data.company
+    ? `Empresa: ${body.data.company}${notasBase ? "\n" + notasBase : ""}`
+    : notasBase || null;
   const inserted = await db
     .insert(schema.contact)
     .values({
       id: newId("contact"),
-      organizationId: session.organizationId,
+      organizationId: orgId,
       name: body.data.name,
       phone,
       waIdentity: phone,
-      notes: body.data.notes ?? null,
+      email: body.data.email ?? null,
+      notes: notas,
       source: body.data.source ?? null,
     })
     // El canal entra en el target porque entra en el índice único desde 014
@@ -169,6 +235,24 @@ export const POST = conSesion(async (session, req: Request) => {
       "no_stage",
       "El tablero no tiene etapas abiertas donde colocar al prospecto"
     );
+  }
+
+  if (body.data.submissionId) {
+    try {
+      await db.insert(schema.leadSubmission).values({
+        id: newId("leadsub"),
+        organizationId: orgId,
+        submissionId: body.data.submissionId,
+        contactId: inserted[0].id,
+        leadId: lead.id,
+        source: (body.data.attribution ?? {}) as Record<string, unknown>,
+        consent: (body.data.consent ?? {}) as Record<string, unknown>,
+        answers: { name: body.data.name, company: body.data.company ?? null, email: body.data.email ?? null, phone },
+      });
+    } catch (err) {
+      // Carrera con el mismo submissionId: otra petición ganó la inserción.
+      if (!String((err as { code?: string })?.code ?? "").startsWith("23505")) throw err;
+    }
   }
 
   return Response.json(
