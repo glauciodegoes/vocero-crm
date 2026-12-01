@@ -13,6 +13,7 @@ import type {
 import { formatMoneyCents, parseMoneyToCents } from "@/lib/money";
 import { cn, formatPhone } from "@/lib/utils";
 import { AnuncioOrigen } from "@/components/anuncio-origen";
+import { useT } from "@/i18n/context";
 import { ContactAvatar } from "@/components/avatar";
 import { FichaPanel } from "@/components/ficha-panel";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,8 @@ export function LeadDrawer({
   const [anuncio, setAnuncio] = useState<AnuncioDto | null>(null);
   const [monto, setMonto] = useState("");
   const [editandoMonto, setEditandoMonto] = useState(false);
+  const [arquivando, setArquivando] = useState(false);
+  const t = useT();
 
   const contactId = lead.contact.id;
   const moneda = lead.currency ?? currency;
@@ -105,6 +108,24 @@ export function LeadDrawer({
     void cargarFicha();
   }
 
+  async function arquivar() {
+    if (!window.confirm(t("trato.arquivar_confirma"))) return;
+    setArquivando(true);
+    const ok = await fetch(`/api/contacts/${contactId}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ archived: true }),
+    })
+      .then((r) => r.ok)
+      .catch(() => false);
+    if (!ok) {
+      setArquivando(false);
+      window.alert(t("trato.arquivar_erro"));
+      return;
+    }
+    window.location.reload();
+  }
+
   const montoParseado = monto.trim() ? parseMoneyToCents(monto) : null;
   const montoInvalido = monto.trim().length > 0 && montoParseado === null;
 
@@ -112,7 +133,7 @@ export function LeadDrawer({
     <>
       {/* Velo: cerrar tocando fuera es lo que uno intenta primero. */}
       <button
-        aria-label="Cerrar el trato"
+        aria-label={t("trato.fechar_velo")}
         tabIndex={-1}
         onClick={onClose}
         className="fixed inset-0 z-40 bg-overlay"
@@ -121,16 +142,16 @@ export function LeadDrawer({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={`Trato de ${lead.contact.name}`}
+        aria-label={t("trato.dialogo", { nome: lead.contact.name })}
         className="fixed inset-y-0 right-0 z-50 flex w-[min(360px,92vw)] flex-col border-l bg-popover shadow-pop"
       >
         <header className="flex items-center justify-between border-b px-4 py-3">
           <h3 className="kicker text-text-2">
-            Trato
+            {t("trato.titulo")}
           </h3>
           <button
             onClick={onClose}
-            aria-label="Cerrar el panel del trato"
+            aria-label={t("trato.fechar_painel")}
             className="rounded p-1 text-text-3 hover:bg-accent hover:text-foreground"
           >
             <X className="h-4 w-4" strokeWidth={1.7} />
@@ -159,11 +180,11 @@ export function LeadDrawer({
                 href={`/inbox?contact=${lead.contact.id}`}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-md border bg-secondary px-3 py-2 text-sm font-medium hover:bg-accent"
               >
-                <MessageSquareText className="h-4 w-4" /> Abrir conversación
+                <MessageSquareText className="h-4 w-4" /> {t("trato.abrir_conversa")}
               </Link>
             ) : (
               <p className="mt-3 text-xs text-text-3">
-                Todavía no hay conversación con este contacto.
+                {t("trato.sem_conversa")}
               </p>
             )}
 
@@ -177,7 +198,7 @@ export function LeadDrawer({
           {/* Cuánto */}
           <section className="border-b p-4">
             <p className="mb-2 kicker">
-              Monto ({moneda})
+              {t("trato.monto", { moeda: moneda ?? "" })}
             </p>
             {editandoMonto ? (
               <>
@@ -193,15 +214,15 @@ export function LeadDrawer({
                     if (e.key === "Escape") setEditandoMonto(false);
                   }}
                   placeholder="12,500"
-                  aria-label="Monto del trato"
+                  aria-label={t("trato.monto_aria")}
                   className="h-8 text-sm"
                 />
                 <p className="mt-1 text-xs text-text-3">
                   {montoInvalido
-                    ? "No se entiende ese importe."
+                    ? t("trato.importe_invalido")
                     : montoParseado === null
-                      ? "Déjalo vacío para quitar el monto."
-                      : `Se guardará como ${formatMoneyCents(montoParseado, moneda)}`}
+                      ? t("trato.monto_vazio")
+                      : t("trato.monto_sera", { valor: formatMoneyCents(montoParseado, moneda ?? "") ?? "" })}
                 </p>
                 <div className="mt-2 flex gap-1.5">
                   <Button
@@ -212,21 +233,21 @@ export function LeadDrawer({
                       onAmount(montoParseado);
                     }}
                   >
-                    Guardar
+                    {t("comum.salvar")}
                   </Button>
                   <Button
                     size="sm"
                     variant="ghost"
                     onClick={() => setEditandoMonto(false)}
                   >
-                    Cancelar
+                    {t("comum.cancelar")}
                   </Button>
                 </div>
               </>
             ) : (
               <button
                 onClick={() => setEditandoMonto(true)}
-                aria-label="Editar el monto"
+                aria-label={t("trato.editar_monto")}
                 className={cn(
                   "w-full rounded px-1 py-1 text-left text-sm tabular-nums hover:bg-accent",
                   lead.amountCents === null
@@ -235,7 +256,7 @@ export function LeadDrawer({
                 )}
               >
                 {lead.amountCents === null
-                  ? "Sin monto — captúralo"
+                  ? t("trato.sem_monto")
                   : formatMoneyCents(lead.amountCents, moneda)}
               </button>
             )}
@@ -244,7 +265,7 @@ export function LeadDrawer({
           {/* A quién llamar primero */}
           <section className="border-b p-4">
             <p className="mb-2 kicker">
-              Prioridad
+              {t("trato.prioridade")}
             </p>
             <PriorityPicker value={lead.priority} onChange={onPriority} />
           </section>
@@ -252,7 +273,7 @@ export function LeadDrawer({
           {/* Dónde va */}
           <section className="border-b p-4">
             <p className="mb-2 kicker">
-              Etapa
+              {t("trato.etapa")}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {stages.map((s) => {
@@ -262,7 +283,7 @@ export function LeadDrawer({
                     key={s.id}
                     onClick={() => !actual && onMoveStage(s.id)}
                     aria-pressed={actual}
-                    aria-label={`Mover a ${s.name}`}
+                    aria-label={t("trato.mover_para", { etapa: s.name })}
                     className={cn(
                       "rounded-full border px-2.5 py-1 text-xs transition-colors",
                       actual
@@ -279,7 +300,7 @@ export function LeadDrawer({
 
           {/* Solicitações comerciais registradas (histórico preservado, sem alterar o estágio) */}
           <section className="border-b p-4" aria-label="Solicitações comerciais">
-            <h3 className="mb-2 text-sm font-semibold">Solicitações comerciais</h3>
+            <h3 className="mb-2 text-sm font-semibold">{t("trato.solicitacoes")}</h3>
             {solicitacoes.length === 0 ? (
               <p className="text-xs text-muted-foreground">Nenhuma solicitação adicional registrada.</p>
             ) : (
@@ -301,6 +322,19 @@ export function LeadDrawer({
 
           {/* Qué se sabe */}
           <FichaPanel ficha={ficha} onSave={guardarFicha} />
+
+          {/* Arquivar: reversível e sem apagar o histórico (regra do projeto: não excluir registros comerciais) */}
+          <section className="p-4">
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={arquivando}
+              onClick={() => void arquivar()}
+              className="w-full text-text-2"
+            >
+              {t("trato.arquivar")}
+            </Button>
+          </section>
         </div>
       </aside>
     </>

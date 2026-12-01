@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useT } from "@/i18n/context";
 import Link from "next/link";
 import {
   DndContext,
@@ -39,6 +40,7 @@ export type BoardLead = {
 };
 
 export function PipelineClient() {
+  const t = useT();
   const [stages, setStages] = useState<StageDto[]>([]);
   const [currency, setCurrency] = useState("MXN");
   const [leads, setLeads] = useState<BoardLead[]>([]);
@@ -175,7 +177,7 @@ export function PipelineClient() {
       <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6 sm:py-4">
         <h2 className="text-[17px] font-bold tracking-tight">Pipeline</h2>
         <Button variant="outline" size="sm" onClick={() => setManaging(true)}>
-          <Settings2 className="h-4 w-4" /> Gestionar etapas
+          <Settings2 className="h-4 w-4" /> {t("pipeline.gerenciar_etapas")}
         </Button>
       </header>
 
@@ -341,6 +343,7 @@ function StageColumn({
 
 /** Cuánto dinero hay en esta etapa, y qué quedó fuera de la cuenta. */
 function StageFooter({ leads, currency }: { leads: BoardLead[]; currency: string }) {
+  const t = useT();
   const { totalCents, sinMonto, otraMoneda } = totalesDeEtapa(leads, currency);
   const conMonto = leads.length - sinMonto - otraMoneda;
 
@@ -348,11 +351,11 @@ function StageFooter({ leads, currency }: { leads: BoardLead[]; currency: string
     <div className="border-t px-3 py-2 text-[11px]">
       {conMonto === 0 ? (
         // Un "$0.00" aquí se lee como un error del sistema, no como un dato.
-        <p className="text-muted-foreground">Sin montos capturados</p>
+        <p className="text-muted-foreground">{t("pipeline.sem_valores")}</p>
       ) : (
         <div className="flex items-baseline justify-between gap-2">
           <span className="text-muted-foreground">
-            Total{sinMonto > 0 ? ` · ${sinMonto} sin monto` : ""}
+            {t("pipeline.total")}{sinMonto > 0 ? ` · ${t("pipeline.sem_valor", { n: sinMonto })}` : ""}
           </span>
           <span className="font-semibold tabular-nums">
             {formatMoneyCents(totalCents, currency)}
@@ -384,6 +387,7 @@ function DraggableLead({
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: lead.id,
   });
+  const t = useT();
   return (
     <div
       ref={setNodeRef}
@@ -403,7 +407,7 @@ function DraggableLead({
           onOpen(lead);
         }
       }}
-      aria-label={`Abrir el trato de ${lead.contact.name}`}
+      aria-label={t("pipeline.abrir_trato", { nome: lead.contact.name })}
       className={cn(isDragging && "opacity-40")}
     >
       <LeadCard lead={lead} currency={currency} onEditAmount={onEditAmount} />
@@ -422,6 +426,7 @@ function LeadCard({
   overlay?: boolean;
   onEditAmount?: (lead: BoardLead) => void;
 }) {
+  const t = useT();
   return (
     <div
       className={cn(
@@ -438,8 +443,8 @@ function LeadCard({
           </div>
           <p className="text-[11px] text-muted-foreground">
             {lead.lastActivityAt
-              ? `Actividad: ${formatTime(lead.lastActivityAt)}`
-              : "Sin actividad"}
+              ? t("pipeline.atividade", { hora: formatTime(lead.lastActivityAt) })
+              : t("pipeline.sem_atividade")}
           </p>
         </div>
         {lead.conversationId && (
@@ -447,7 +452,7 @@ function LeadCard({
             href={`/inbox?contact=${lead.contact.id}`}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
-            aria-label="Abrir conversación"
+            aria-label={t("trato.abrir_conversa")}
             className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <MessageSquareText className="h-4 w-4" />
@@ -473,7 +478,7 @@ function LeadCard({
           )}
         >
           {lead.amountCents === null
-            ? "+ monto"
+            ? t("pipeline.mais_valor")
             : formatMoneyCents(lead.amountCents, lead.currency ?? currency)}
         </button>
       )}

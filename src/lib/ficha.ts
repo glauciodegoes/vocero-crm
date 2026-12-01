@@ -9,8 +9,22 @@ import type { FichaDto, FichaValue } from "./types";
  * que la busca por su nombre exacto.
  */
 
+/** Rótulos conhecidos da ficha do diagnóstico (só exibição; a chave guardada não muda). */
+const ROTULOS_CONHECIDOS: Record<string, string> = {
+  diagnostico_anuncios: "Anúncios",
+  diagnostico_cidade: "Cidade",
+  diagnostico_locais: "Locais de atendimento",
+  diagnostico_orcamento: "Orçamento",
+  diagnostico_prazo: "Prazo para começar",
+  diagnostico_regiao: "Região",
+  diagnostico_segmento: "Segmento",
+  diagnostico_servico: "Serviço",
+  diagnostico_submissao: "Identificador da solicitação",
+};
+
 /** `dolor_principal` → `Dolor principal`. No modifica el dato, solo cómo se ve. */
 export function fichaLabel(key: string): string {
+  if (ROTULOS_CONHECIDOS[key]) return ROTULOS_CONHECIDOS[key];
   const palabras = key
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/[_-]+/g, " ")
@@ -22,7 +36,7 @@ export function fichaLabel(key: string): string {
 
 /** Cómo se muestra un valor. Los booleanos en Sí/No: nadie califica en `true`. */
 export function fichaValueText(value: FichaValue): string {
-  if (typeof value === "boolean") return value ? "Sí" : "No";
+  if (typeof value === "boolean") return value ? "Sim" : "Não";
   if (typeof value === "number") return String(value);
   return value ?? "";
 }
