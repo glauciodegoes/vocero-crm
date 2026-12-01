@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useT } from "@/i18n/context";
 import { ArrowRight, ArrowUpRight, Check, Inbox, Power } from "lucide-react";
 import type { Guide, GuideStep } from "@/server/onboarding/guide";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,7 @@ export function OnboardingClient({
   agentName: string | null;
 }) {
   const router = useRouter();
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const total = guide.steps.length;
@@ -40,7 +42,7 @@ export function OnboardingClient({
   // Antes del paso 1 el nombre es el de fábrica («Asistente») y se lee como
   // una palabra suelta, no como el nombre de alguien: se dice «tu agente».
   const agentReady = guide.steps.find((s) => s.key === "agent")?.done ?? false;
-  const agente = (agentReady && agentName) || "tu agente";
+  const agente = (agentReady && agentName) || t("onb.agente_padrao");
 
   async function encender() {
     setBusy(true);
@@ -55,7 +57,7 @@ export function OnboardingClient({
         error?: { message?: string };
       } | null;
       setError(
-        data?.error?.message ?? "No pudimos encender el agente. Inténtalo de nuevo."
+        data?.error?.message ?? t("onb.error_encender")
       );
       setBusy(false);
       return;
@@ -69,23 +71,22 @@ export function OnboardingClient({
       <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-8">
         <header>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Guía de inicio
+            {t("onb.label")}
           </p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-            Deja listo tu CRM en {total} pasos
+            {t("onb.titulo", { total })}
           </h1>
           <p className="mt-2 text-muted-foreground">
-            Hazlos en orden: cada botón te lleva a la pantalla que toca. Al
-            volver aquí verás tu avance.
+            {t("onb.intro")}
           </p>
         </header>
 
-        <div aria-label="Avance">
+        <div aria-label={t("onb.avance")}>
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium">
-              {done} de {total} listos
+              {t("onb.listos", { done, total })}
             </span>
-            {guide.complete && <span className="text-success-text">¡Completo!</span>}
+            {guide.complete && <span className="text-success-text">{t("onb.completo")}</span>}
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
             <div
@@ -123,11 +124,11 @@ export function OnboardingClient({
                 </span>
                 <div className="min-w-0 flex-1">
                   <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
-                    {step.title}
-                    {step.optional && <Badge variant="secondary">Opcional</Badge>}
-                    <span className="sr-only">{step.done ? " (listo)" : " (pendiente)"}</span>
+                    {t(step.titleKey)}
+                    {step.optional && <Badge variant="secondary">{t("onb.opcional")}</Badge>}
+                    <span className="sr-only">{step.done ? t("onb.listo_sr") : t("onb.pendiente_sr")}</span>
                   </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{t(step.descriptionKey)}</p>
                   {!step.done && step.hint && (
                     // Un paso opcional no es una falta: su pista va en gris.
                     <p
@@ -160,27 +161,25 @@ export function OnboardingClient({
             <>
               <h2 className="font-semibold">
                 {agentReady && agentName
-                  ? `${agentName} ya está contestando`
-                  : "Tu agente ya está contestando"}
+                  ? t("onb.ya_contestando", { agente: agentName })
+                  : t("onb.tu_ya")}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                El agente está encendido y atiende a tus clientes. Puedes
-                apagarlo cuando quieras desde Agente.
+                {t("onb.ya_desc")}
               </p>
               <Link href="/inbox" className={cn(buttonVariants({ size: "sm" }), "mt-3")}>
-                Ir a la Bandeja <ArrowRight className="h-4 w-4" />
+                {t("onb.ir_bandeja")} <ArrowRight className="h-4 w-4" />
               </Link>
             </>
           ) : guide.complete && guide.brainConnected ? (
             <>
-              <h2 className="font-semibold">¡Todo listo! Enciende a {agente}</h2>
+              <h2 className="font-semibold">{t("onb.todo_listo", { agente })}</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Desde ese momento contestará a tus clientes. Puedes apagarlo
-                cuando quieras desde Agente.
+                {t("onb.todo_desc")}
               </p>
               <Button className="mt-3" disabled={busy} onClick={() => void encender()}>
                 <Power className="h-4 w-4" />
-                {busy ? "Encendiendo…" : `Encender a ${agente}`}
+                {busy ? t("onb.encendiendo") : t("onb.encender_a", { agente })}
               </Button>
               {error && (
                 <p role="alert" className="mt-2 text-sm text-destructive">
@@ -192,15 +191,14 @@ export function OnboardingClient({
             <>
               <h2 className="flex items-center gap-2 font-semibold">
                 <Inbox className="h-4 w-4 text-muted-foreground" />
-                Listo: Vocero funciona como bandeja manual
+                {t("onb.bandeja_manual")}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Los mensajes llegan a la Bandeja y contestas tú. Para que un
-                agente conteste, conéctalo: después lo enciendes aquí.
+                {t("onb.bandeja_desc")}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Link href="/inbox" className={buttonVariants({ size: "sm" })}>
-                  Ir a la Bandeja <ArrowRight className="h-4 w-4" />
+                  {t("onb.ir_bandeja")} <ArrowRight className="h-4 w-4" />
                 </Link>
                 {guiaDelPar && (
                   <a
@@ -209,7 +207,7 @@ export function OnboardingClient({
                     rel="noreferrer"
                     className={buttonVariants({ size: "sm", variant: "outline" })}
                   >
-                    Cómo conectar tu agente <ArrowUpRight className="h-4 w-4" />
+                    {t("onb.como_conectar")} <ArrowUpRight className="h-4 w-4" />
                   </a>
                 )}
               </div>
@@ -218,13 +216,10 @@ export function OnboardingClient({
             <>
               <h2 className="flex items-center gap-2 font-semibold">
                 <Power className="h-4 w-4 text-muted-foreground" />
-                Al final: encender a {agente}
+                {t("onb.al_final", { agente })}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Tu agente empieza apagado: mientras no lo enciendas no le
-                contesta a nadie y los mensajes que lleguen los atiendes tú desde
-                la Bandeja. Con los pasos listos y tu agente conectado, aquí
-                aparece el botón para encenderlo.
+                {t("onb.al_final_desc")}
               </p>
             </>
           )}
@@ -237,15 +232,16 @@ export function OnboardingClient({
 /** El botón de cada paso. «Conecta tu agente» lleva a una guía externa: se
  *  abre en otra pestaña para no sacar a nadie de su CRM. */
 function StepLink({ step, isCurrent }: { step: GuideStep; isCurrent: boolean }) {
+  const t = useT();
   const external = /^https?:\/\//.test(step.href);
   const className = step.done
     ? "text-sm text-muted-foreground underline underline-offset-2"
     : buttonVariants({ size: "sm", variant: isCurrent ? "default" : "outline" });
   const children = step.done ? (
-    "Listo · revisar"
+    t("onb.listo_revisar")
   ) : (
     <>
-      {step.cta}
+      {t(step.ctaKey)}
       {external ? <ArrowUpRight className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
     </>
   );

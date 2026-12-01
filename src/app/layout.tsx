@@ -11,6 +11,7 @@ import { getBranding } from "@/server/branding";
 import { enabledChannels } from "@/server/channels/enabled";
 import { productName } from "@/lib/channels";
 import { esIdioma, IDIOMA_COOKIE, IDIOMA_PADRAO } from "@/lib/idioma";
+import { ProveedorIdioma } from "@/i18n/context";
 import "./globals.css";
 
 // Las voces de la marca, dentro del repo (`./fonts`, subconjunto latino de
@@ -120,7 +121,7 @@ export default async function RootLayout({
         />
       </head>
       <body className="font-sans">
-        {children}
+        <ProveedorIdioma idioma={idiomaDoCookie}>{children}</ProveedorIdioma>
         <RegistrarServiceWorker />
       </body>
     </html>

@@ -10,11 +10,10 @@ export type Chave = keyof Mensagens;
 const DICIONARIOS: Record<Idioma, Partial<Mensagens>> = { "pt-BR": PT, "es-ES": ES, "en-US": EN };
 
 /** Traduz una clave; si falta en el idioma, cae al pt-BR y luego a la clave. */
-export function t(chave: Chave, idioma: Idioma = IDIOMA_PADRAO): string {
-  return DICIONARIOS[idioma][chave] ?? PT[chave] ?? String(chave);
+export function t(chave: string, idioma: Idioma = IDIOMA_PADRAO, vars?: Record<string, string | number>): string {
+  const texto = (DICIONARIOS[idioma] as Record<string, string>)[chave] ?? (PT as Record<string, string>)[chave] ?? chave;
+  if (!vars) return texto;
+  return texto.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 }
 
 /** Vista de todas las mensajes de un idioma, para componentes cliente. */
-export function mensagens(idioma: Idioma): Mensagens {
-  return new Proxy({} as Mensagens, { get: (_, k: string) => t(k as Chave, idioma) });
-}

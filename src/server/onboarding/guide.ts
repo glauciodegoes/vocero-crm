@@ -24,6 +24,10 @@ export type GuideStep = {
   key: "agent" | "ai" | "whatsapp" | "brain" | "calendar";
   title: string;
   description: string;
+  /** Claves de traducción (src/i18n) para título, descripción y botón. */
+  titleKey: string;
+  descriptionKey: string;
+  ctaKey: string;
   done: boolean;
   /** 036 — En «Conecta tu agente» es externo (la receta del par): se hace en
    *  el entorno, no en una pantalla. */
@@ -64,6 +68,9 @@ export function guideFrom(status: OnboardingStatus): Guide {
   const steps: GuideStep[] = [
     {
       key: "agent",
+      titleKey: "onb.agent.titulo",
+      descriptionKey: "onb.agent.descricao",
+      ctaKey: "onb.agent.cta",
       title: "Configura tu agente",
       description:
         "Ponle nombre y cuéntale a qué se dedica tu negocio. Si quieres ver un ejemplo primero, carga la demo desde la Bandeja y cámbiala por tus datos.",
@@ -74,6 +81,9 @@ export function guideFrom(status: OnboardingStatus): Guide {
     },
     {
       key: "ai",
+      titleKey: "onb.ai.titulo",
+      descriptionKey: "onb.ai.descricao",
+      ctaKey: "onb.ai.cta",
       title: "Vincula tu proveedor de IA",
       description:
         "Es la cuenta con la que tu agente piensa: OpenRouter o cualquier proveedor compatible con la API de OpenAI. La creas y la pagas tú; aquí solo pegas la llave y eliges el modelo.",
@@ -84,6 +94,9 @@ export function guideFrom(status: OnboardingStatus): Guide {
     },
     {
       key: "whatsapp",
+      titleKey: "onb.whatsapp.titulo",
+      descriptionKey: "onb.whatsapp.descricao",
+      ctaKey: "onb.whatsapp.cta",
       title: "Vincula tu número de WhatsApp",
       description:
         "Conecta el número donde te escriben tus clientes. El CRM registra el webhook en Meta por ti al guardar.",
@@ -94,6 +107,9 @@ export function guideFrom(status: OnboardingStatus): Guide {
     },
     {
       key: "brain",
+      titleKey: "onb.brain.titulo",
+      descriptionKey: "onb.brain.descricao",
+      ctaKey: "onb.brain.cta",
       title: "Conecta tu agente",
       description:
         "Vocero no trae agente: contesta el que conectas al lado (Nea, o el tuyo). Sin agente, Vocero funciona como bandeja manual y contestas tú.",
@@ -109,6 +125,9 @@ export function guideFrom(status: OnboardingStatus): Guide {
   if (calendar && calendar.status !== "not_applicable") {
     steps.push({
       key: "calendar",
+      titleKey: "onb.calendar.titulo",
+      descriptionKey: "onb.calendar.descricao",
+      ctaKey: "onb.calendar.cta",
       title: "Configura tu agenda",
       description:
         "Define tus horarios y cómo se entrega la reunión para que tu agente pueda agendar por ti.",
