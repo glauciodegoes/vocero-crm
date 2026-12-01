@@ -373,4 +373,5 @@ export const ES = {
   "api.perm.operar": "Crear y editar contactos, mover leads, notas y citas.",
   "api.requisicoes": "peticiones",
   "api.conectada_por": "Conectada por {nome} ({email}) el {data}",
+  "contatos.sem_agente": "Sin agente",
 };

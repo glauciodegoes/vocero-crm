@@ -373,4 +373,5 @@ export const EN = {
   "api.perm.operar": "Create and edit contacts, move leads, notes and appointments.",
   "api.requisicoes": "requests",
   "api.conectada_por": "Connected by {nome} ({email}) on {data}",
+  "contatos.sem_agente": "No agent",
 };

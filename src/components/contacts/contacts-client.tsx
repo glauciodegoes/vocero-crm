@@ -197,7 +197,7 @@ export function ContactsClient() {
                         title="El agente no le responde a este contacto: lo atiendes tú"
                       >
                         <BotOff className="mr-1 h-3 w-3" strokeWidth={1.8} />
-                        Sin agente
+                        {t("contatos.sem_agente")}
                       </Badge>
                     )}
                     {/* Solo la fuente que alguien capturó: presentar una
