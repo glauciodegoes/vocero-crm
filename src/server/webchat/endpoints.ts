@@ -2,6 +2,12 @@ import { and, asc, eq, gt } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
 import { ingestInboundMessage } from "@/server/inbox/ingest";
+import { and as andSql, count as countSql, eq as eqSql, gte as gteSql } from "drizzle-orm";
+import {
+  intervaloSuficiente,
+  cotaIAEsgotada,
+  COTA_IA_DIA,
+} from "@/server/webchat/protecoes";
 import {
   TEXTO_DEVOLUCAO,
   TEXTO_FALLBACK,
@@ -168,6 +174,30 @@ export async function handleMessage(req: Request): Promise<Response> {
     const datos = await cuerpo(req, mensajeSchema);
     if (!datos) return respuesta(req, 422, { code: "validacion" });
 
+    // Intervalo mínimo entre mensagens do mesmo visitante (anti-abuso).
+    const convAtual = await conversacionDeSesion(org, sesion.id, sesion.identity);
+    if (convAtual) {
+      const { ultimaEntrada } = await ultimosInstantes(org, convAtual.id);
+      if (!intervaloSuficiente(ultimaEntrada, new Date())) {
+        return respuesta(req, 429, { code: "muito_rapido" });
+      }
+    }
+
+    // Cota global diária de respostas da IA (todos os canais). Ao esgotar, a IA
+    // não é acionada: a conversa vai para atendimento humano com aviso ao visitante.
+    const desde = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const [linhaCota] = await getDb()
+      .select({ usadas: countSql() })
+      .from(schema.message)
+      .where(andSql(eqSql(schema.message.organizationId, org), eqSql(schema.message.aiGenerated, true), gteSql(schema.message.createdAt, desde)));
+    const cotaEsgotada = cotaIAEsgotada(Number(linhaCota?.usadas ?? 0), COTA_IA_DIA);
+    if (cotaEsgotada && convAtual) {
+      await getDb()
+        .update(schema.conversation)
+        .set({ aiEnabled: false, handoffAt: new Date(), handoffReason: "error", updatedAt: new Date() })
+        .where(eqSql(schema.conversation.id, convAtual.id));
+    }
+
     // Idempotencia: el mismo clientMessageId no crea otro mensaje (waMessageId único).
     await ingestInboundMessage({
       organizationId: org,
@@ -178,6 +208,17 @@ export async function handleMessage(req: Request): Promise<Response> {
       timestamp: new Date().toISOString(),
       threadRef: null,
     });
+
+    if (cotaEsgotada) {
+      const conv = convAtual ?? (await conversacionDeSesion(org, sesion.id, sesion.identity));
+      if (conv) {
+        await getDb()
+          .update(schema.conversation)
+          .set({ aiEnabled: false, handoffAt: new Date(), handoffReason: "error", updatedAt: new Date() })
+          .where(eqSql(schema.conversation.id, conv.id));
+        await registrarAvisoWebchat({ organizationId: org, conversationId: conv.id, texto: TEXTO_FALLBACK, pausar: false });
+      }
+    }
 
     await getDb()
       .update(schema.webchatSession)
