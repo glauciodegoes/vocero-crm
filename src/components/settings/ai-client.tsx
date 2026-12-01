@@ -254,10 +254,7 @@ export function AiClient() {
         <CardHeader>
           <CardTitle>Provedor de IA</CardTitle>
           <CardDescription>
-            Con esta llave piensa tu agente (a través del CRM: no hace falta
-            copiarla a tu agente) y el juez del Laboratorio. Aquí eliges el
-            proveedor, el modelo y la llave que paga el consumo. La llave se
-            guarda cifrada y no vuelve a mostrarse completa.
+            {t("ia.llave_piensa")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -268,7 +265,7 @@ export function AiClient() {
           ) : vista.respaldoEntorno ? (
             <div className="rounded-md border p-3 text-sm">
               <p>
-                Hoy el agente usa las variables del entorno de la instancia:{" "}
+                {t("ia.hoje_variaveis")}{" "}
                 <code className="font-mono">{vista.respaldoEntorno.modelo || "sin modelo"}</code>{" "}
                 con la llave{" "}
                 <code className="font-mono">••••{vista.respaldoEntorno.tokenLast4}</code>.
@@ -358,8 +355,7 @@ export function AiClient() {
                 </datalist>
               )}
               <p className="text-xs text-muted-foreground">
-                Tu agente lo usa a través del CRM para conversar con tus
-                clientes, y el juez del Laboratorio para calificar.
+                {t("ia.agente_usa_crm")}
               </p>
             </div>
 

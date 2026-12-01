@@ -184,7 +184,7 @@ export function TemplatesClient() {
             {!creating && (
               <Button size="sm" onClick={() => setCreating(true)}>
                 <Plus className="h-4 w-4" />
-                Nueva plantilla
+                {t("modelos.nova")}
               </Button>
             )}
           </div>

@@ -175,6 +175,7 @@ export function WhatsappWizard() {
  * bandeja, y el aviso lo dice: sin eso, nadie se atreve a tocarlo.
  */
 function Desconectar({ onHecho }: { onHecho: () => void }) {
+  const t = useT();
   const [confirmando, setConfirmando] = useState(false);
   const [yendo, setYendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -194,7 +195,7 @@ function Desconectar({ onHecho }: { onHecho: () => void }) {
         setError(data?.error?.message ?? "No se pudo desconectar el número.");
       }
     } catch {
-      setError("Sin conexión con el servidor.");
+      setError(t("wa.sem_conexao_servidor"));
     } finally {
       setYendo(false);
     }
@@ -248,6 +249,7 @@ function ConnectForm({
   onRegistration: (result: WebhookRegistration | null) => void;
   onSaved: () => void;
 }) {
+  const t = useT();
   const [wabaId, setWabaId] = useState(existing?.wabaId ?? "");
   const [messagingAccountId, setMessagingAccountId] = useState(
     existing?.messagingAccountId ?? ""
@@ -277,7 +279,7 @@ function ConnectForm({
     }).catch(() => null);
     setTesting(false);
     if (!res) {
-      setTestResult({ ok: false, message: "Sin conexión con el servidor" });
+      setTestResult({ ok: false, message: t("wa.sem_conexao_servidor2") });
       return;
     }
     const data = (await res.json().catch(() => null)) as {
@@ -336,9 +338,7 @@ function ConnectForm({
           {existing ? "Reconectar / actualizar el número" : "Conectar tu número de WhatsApp"}
         </CardTitle>
         <CardDescription>
-          Pega las credenciales de WhatsApp Cloud API. El token se valida
-          contra Meta ANTES de guardarse y se almacena cifrado. Al guardar, el
-          webhook se registra en Meta por ti.
+          {t("wa.cole_credenciais")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -442,13 +442,13 @@ function ConnectForm({
             disabled={!canTest || testing}
             onClick={() => void test()}
           >
-            {testing ? "Probando…" : "Probar conexión"}
+            {testing ? t("wa.probando") : t("wa.probar")}
           </Button>
           <Button
             disabled={!testResult?.ok || saving}
             onClick={() => void save()}
           >
-            {saving ? "Guardando…" : "Guardar conexión"}
+            {saving ? t("wa.guardando") : t("wa.guardar_conexao")}
           </Button>
         </div>
       </CardContent>
@@ -526,6 +526,7 @@ function RegistrationNotice({
 
 /** 065 — Cómo quedó el webhook en la Cuenta de mensajes del split de 2026. */
 function MessagingAccountNotice({ result }: { result: MessagingAccountRegistration }) {
+  const t = useT();
   if (result.ok && result.skipped) {
     return (
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -549,8 +550,7 @@ function MessagingAccountNotice({ result }: { result: MessagingAccountRegistrati
     <p className="flex items-start gap-2 rounded-md border border-warning-soft bg-warning-tint p-3 text-xs text-warning-text">
       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
       <span>
-        {result.message} Sin esto, en las cuentas de Meta ya separadas los
-        mensajes entrantes pueden no llegar.
+        {result.message} {t("wa.sem_isso_contas")}
       </span>
     </p>
   );
@@ -567,6 +567,7 @@ function WebhookCard({
   registration: WebhookRegistration | null;
   onRegistration: (result: WebhookRegistration | null) => void;
 }) {
+  const t = useT();
   const [copied, setCopied] = useState<string | null>(null);
   const [registering, setRegistering] = useState(false);
   const canRegister = connection?.status === "connected";
@@ -596,7 +597,7 @@ function WebhookCard({
     } else {
       onRegistration({
         ok: false,
-        message: data?.error?.message ?? "Sin conexión con el servidor.",
+        message: data?.error?.message ?? t("wa.sem_conexao_servidor"),
       });
     }
   }
@@ -702,10 +703,7 @@ function WebhookCard({
           </p>
         ) : (
           <p className="flex items-start gap-2 text-xs text-muted-foreground">
-            <Info className="mt-0.5 h-4 w-4 shrink-0" /> Sin App Secret
-            configurado: el webhook queda protegido por la URL secreta (normal
-            en modo agencia). Para la capa extra de firma, agrega
-            META_APP_SECRET a la instancia.
+            <Info className="mt-0.5 h-4 w-4 shrink-0" /> {t("wa.sem_app_secret")}
           </p>
         )}
       </CardContent>

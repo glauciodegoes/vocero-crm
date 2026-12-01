@@ -158,7 +158,7 @@ export function AgentClient() {
         <div className="flex items-center gap-3">
           {saved && <span className="text-xs text-primary">Guardado ✓</span>}
           <span className="text-sm text-muted-foreground">
-            {profile.enabled ? "Encendido" : "Apagado"}
+            {profile.enabled ? t("agente.ligado") : t("agente.desligado")}
           </span>
           {/* El interruptor compartido (#53): el pomo propio de aquí era
               `absolute` sin `left`, arrancaba del centro de la pista y
@@ -202,7 +202,7 @@ export function AgentClient() {
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
             {aiMensaje ??
               t("agente.pensa_crm")}{" "}
-            (Si tu agente usa su propia llave, puedes ignorar este aviso.)
+            {t("agente.se_llave_propria")}
           </p>
           <Link
             href="/settings/ai"
@@ -388,7 +388,7 @@ function ProfileSection({
             <span>horas</span>
           </div>
           <p className="text-[12px] text-text-3">
-            Vacío = nunca: la conversación sigue con tu equipo hasta que reactives la IA a mano.
+            {t("agente.vazio_nunca")}
           </p>
         </div>
         <Button
@@ -408,7 +408,7 @@ function ProfileSection({
             });
           }}
         >
-          Guardar comportamiento
+          {t("agente.salvar_comportamento")}
         </Button>
       </CardContent>
     </Card>
@@ -542,7 +542,7 @@ function KbSection({
           ))}
           {entries.length === 0 && (
             <p className="py-2 text-center text-xs text-muted-foreground">
-              Sin entradas todavía: agrega lo que el agente debe saber.
+              {t("agente.sem_entradas")}
             </p>
           )}
         </ul>
