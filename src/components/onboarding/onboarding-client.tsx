@@ -137,7 +137,7 @@ export function OnboardingClient({
                         step.optional ? "text-text-2" : "text-warning-text"
                       )}
                     >
-                      {step.hint}
+                      {step.hintKey ? t(step.hintKey, step.hintVars) : step.hint}
                     </p>
                   )}
                   <div className="mt-3">

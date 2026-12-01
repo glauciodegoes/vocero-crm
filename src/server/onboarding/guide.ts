@@ -35,6 +35,9 @@ export type GuideStep = {
   cta: string;
   /** Lo que falta, cuando no es lo obvio del paso. */
   hint: string | null;
+  /** Chave e variáveis do texto de `hint` (a tela traduz; `hint` segue como fallback). */
+  hintKey?: string;
+  hintVars?: Record<string, string>;
   /** 036 — No cuenta para `complete`: sin cerebro, Vocero es una bandeja
    *  manual, y eso es un producto válido. */
   optional?: boolean;
@@ -78,6 +81,8 @@ export function guideFrom(status: OnboardingStatus): Guide {
       href: "/agent",
       cta: "Ir a Agente",
       hint: ready(profile) ? null : (profile?.nextAction ?? null),
+      hintKey: ready(profile) ? undefined : profile?.keys?.nextAction?.key,
+      hintVars: profile?.keys?.nextAction?.vars,
     },
     {
       key: "ai",
@@ -91,6 +96,8 @@ export function guideFrom(status: OnboardingStatus): Guide {
       href: "/settings/ai",
       cta: "Vincular proveedor",
       hint: ai?.problem ?? null,
+      hintKey: ai?.keys?.problem?.key,
+      hintVars: ai?.keys?.problem?.vars,
     },
     {
       key: "whatsapp",
@@ -104,6 +111,8 @@ export function guideFrom(status: OnboardingStatus): Guide {
       href: "/settings/whatsapp",
       cta: "Conectar WhatsApp",
       hint: whatsapp?.problem ?? null,
+      hintKey: whatsapp?.keys?.problem?.key,
+      hintVars: whatsapp?.keys?.problem?.vars,
     },
     {
       key: "brain",
@@ -117,6 +126,8 @@ export function guideFrom(status: OnboardingStatus): Guide {
       href: GUIA_DEL_PAR,
       cta: "Cómo conectarlo",
       hint: ready(brain) ? null : (brain?.problem ?? brain?.nextAction ?? null),
+      hintKey: ready(brain) ? undefined : brain?.problem ? brain.keys?.problem?.key : brain?.keys?.nextAction?.key,
+      hintVars: ready(brain) ? undefined : brain?.problem ? brain.keys?.problem?.vars : brain?.keys?.nextAction?.vars,
       optional: true,
     },
   ];
@@ -135,6 +146,8 @@ export function guideFrom(status: OnboardingStatus): Guide {
       href: "/settings/calendar",
       cta: "Configurar agenda",
       hint: calendar.problem,
+      hintKey: calendar.keys?.problem?.key,
+      hintVars: calendar.keys?.problem?.vars,
     });
   }
   return {

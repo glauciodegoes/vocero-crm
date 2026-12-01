@@ -1,6 +1,6 @@
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
-import { estadoIaDe, mensajeDeEstado } from "@/lib/ai/provider";
+import { claveMensajeEstado, estadoIaDe, mensajeDeEstado } from "@/lib/ai/provider";
 import { agendaEnabled } from "@/server/agenda/flag";
 import { verifyCalendar } from "./calendar-verifiers";
 import { leerConfigDespacho, urlSaludCerebro } from "@/server/brains/config";
@@ -28,6 +28,9 @@ export type ReadinessStatus =
 
 export type ReadinessKey = "profile" | "ai" | "whatsapp" | "brain" | "calendar";
 
+/** Chave de tradução do texto do passo, com as variáveis (a API continua com o texto). */
+export type TextoClave = { key: string; vars?: Record<string, string> };
+
 export type ReadinessStep = {
   key: ReadinessKey;
   label: string;
@@ -41,6 +44,8 @@ export type ReadinessStep = {
    * guía lo pinta en ámbar debajo del paso.
    */
   problem: string | null;
+  /** Chaves de tradução de nextAction/problem, para a tela exibir no idioma do usuário. */
+  keys?: { nextAction?: TextoClave; problem?: TextoClave };
 };
 
 export type OnboardingStatus = {
@@ -94,6 +99,10 @@ export async function onboardingStatus(
         !ia.activa && ia.motivo !== "sin_configurar"
           ? mensajeDeEstado(ia)
           : null,
+      keys:
+        !ia.activa && ia.motivo !== "sin_configurar" && claveMensajeEstado(ia)
+          ? { problem: { key: claveMensajeEstado(ia) as string } }
+          : undefined,
     },
     {
       key: "whatsapp",
@@ -110,6 +119,10 @@ export async function onboardingStatus(
         channel?.status === "reconnect_required"
           ? "Meta dejó de aceptar el token de WhatsApp: vuelve a conectar el número."
           : null,
+      keys:
+        channel?.status === "reconnect_required"
+          ? { problem: { key: "onb.hint.wa_token" } }
+          : undefined,
     },
     await pasoCerebro(),
   ];
@@ -158,6 +171,15 @@ async function pasoCerebro(): Promise<ReadinessStep> {
           : despacho.problem === "sin_llave"
             ? "Falta BOT_API_KEY (16 caracteres o más): sin ella no se firma el despacho."
             : null,
+      keys: {
+        nextAction: { key: "onb.hint.cerebro_levantar" },
+        problem:
+          despacho.problem === "url"
+            ? { key: "onb.hint.cerebro_url" }
+            : despacho.problem === "sin_llave"
+              ? { key: "onb.hint.cerebro_sem_chave" }
+              : undefined,
+      },
     };
   }
   const salud = await getBrainHealth(urlSaludCerebro() ?? undefined);
@@ -167,6 +189,10 @@ async function pasoCerebro(): Promise<ReadinessStep> {
       status: "pending",
       nextAction: `Tu agente (${despacho.host}) está configurado pero no contesta`,
       problem: `El /health de ${salud.host || despacho.host} no responde: revisa que el servicio esté corriendo.`,
+      keys: {
+        nextAction: { key: "onb.hint.cerebro_sem_resposta", vars: { host: String(despacho.host ?? "") } },
+        problem: { key: "onb.hint.cerebro_health", vars: { host: String(salud.host || despacho.host || "") } },
+      },
     };
   }
   return {
@@ -197,6 +223,7 @@ function pasoPerfil(profile: Perfil | undefined, hayConocimiento: boolean): Read
       : "Dale un nombre y escribe sus instrucciones o carga conocimiento del negocio",
     href: "/agent",
     problem: null,
+    keys: listo ? undefined : { nextAction: { key: "onb.hint.perfil" } },
   };
 }
 
@@ -226,14 +253,19 @@ async function pasoAgenda(organizationId: string, db: Db): Promise<ReadinessStep
   });
 
   let problem: string | null = null;
+  let problemKey: TextoClave | undefined;
   if (status === "unsupported") {
     problem = `El conector «${settings?.connector}» no existe en esta instancia: elige otro en Ajustes → Agenda.`;
+    problemKey = { key: "onb.hint.agenda_conector_inexistente", vars: { conector: String(settings?.connector) } };
   } else if (status === "pending" && settings && settings.connector !== "enlace-fijo") {
     const nombre = settings.connector === "zoom" ? "Zoom" : "Google";
     const cred = settings.connector === "zoom" ? zoom : google;
     problem = cred
       ? `${nombre} rechazó la credencial guardada: vuelve a conectarlo en Ajustes → Agenda.`
       : `Elegiste ${nombre} pero no está conectado: pega sus credenciales en Ajustes → Agenda.`;
+    problemKey = cred
+      ? { key: "onb.hint.agenda_rejeitada", vars: { nombre } }
+      : { key: "onb.hint.agenda_sem_credencial", vars: { nombre } };
   }
 
   return {
@@ -246,5 +278,6 @@ async function pasoAgenda(organizationId: string, db: Db): Promise<ReadinessStep
         : "Guarda tus horarios y cómo se entrega la reunión en Ajustes → Agenda",
     href: "/settings/calendar",
     problem,
+    keys: problemKey ? { problem: problemKey } : undefined,
   };
 }
