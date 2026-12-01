@@ -50,9 +50,7 @@ export function BrainStatusCard({
       <CardHeader className="pb-4">
         <CardTitle>Quem responde aos seus clientes</CardTitle>
         <CardDescription>
-          Vocero no trae agente: contesta el que conectas al lado (Nea, o el
-          tuyo), y solo con el interruptor de arriba encendido. Sin agente,
-          contestas tú desde la bandeja.
+          {t("agente.brain_desc")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

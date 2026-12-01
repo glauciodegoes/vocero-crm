@@ -331,10 +331,10 @@ function HowItWorks({ defaultOpen }: { defaultOpen: boolean }) {
           </details>
           <p className="flex flex-wrap gap-4 text-xs">
             <Link className="inline-flex items-center gap-1 underline" href="/inbox">
-              <Inbox className="h-3.5 w-3.5" /> Ir a la Bandeja
+              <Inbox className="h-3.5 w-3.5" /> {t("modelos.ir_caixa")}
             </Link>
             <Link className="inline-flex items-center gap-1 underline" href="/contacts">
-              <Send className="h-3.5 w-3.5" /> Ir a Contactos
+              <Send className="h-3.5 w-3.5" /> {t("modelos.ir_contatos")}
             </Link>
           </p>
         </div>

@@ -99,7 +99,7 @@ export function ContactsClient() {
           <h2 className="text-[17px] font-bold tracking-tight">Contatos</h2>
           <Button size="sm" onClick={() => setCreando(true)}>
             <UserPlus className="mr-1.5 h-4 w-4" strokeWidth={1.8} />
-            Nuevo contacto
+            {t("contatos.novo_contato")}
           </Button>
           <Button size="sm" variant="secondary" onClick={() => setImportando(true)}>
             <Upload className="mr-1.5 h-4 w-4" strokeWidth={1.8} />

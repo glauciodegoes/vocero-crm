@@ -427,11 +427,12 @@ export function AiClient() {
 }
 
 function EstadoGuardado({ cred, vista }: { cred: Credencial; vista: Vista }) {
+  const t = useT();
   return (
     <div className="rounded-md border p-3 text-sm" data-ai-estado={cred.estado}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span>
-          Llave conectada: <code className="font-mono">••••{cred.tokenLast4}</code>
+          {t("ia.chave_conectada")} <code className="font-mono">••••{cred.tokenLast4}</code>
           {" · "}
           {AI_PROVIDER_PRESETS[cred.proveedor].label}
           {" · "}

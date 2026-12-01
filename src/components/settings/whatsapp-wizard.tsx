@@ -335,7 +335,7 @@ function ConnectForm({
     <Card>
       <CardHeader>
         <CardTitle>
-          {existing ? "Reconectar / actualizar el número" : "Conectar tu número de WhatsApp"}
+          {existing ? "Reconectar / actualizar el número" : t("wa.conectar_numero")}
         </CardTitle>
         <CardDescription>
           {t("wa.cole_credenciais")}

@@ -12,7 +12,7 @@ import {
   nuevasParaAvisar,
   pedirVerEsperando,
   textoAviso,
-  textoCintillo,
+  textoMinutos,
   URL_AJUSTE_ESPERANDO,
   URL_ESPERANDO,
   type AvisoEsperandoDto,
@@ -28,6 +28,7 @@ import {
   reproducirAvisoEspera,
 } from "@/components/avisos-de-mensajes";
 import { guardarAvisoEsperando, useCambiosDeAjuste, useEsperas } from "./estado";
+import { useT } from "@/i18n/context";
 
 /** Los tres colores de la espera, con los tokens del tema (claro y oscuro). */
 export const COLOR_NIVEL: Record<NivelEspera, string> = {
@@ -62,6 +63,7 @@ export function AvisoEsperando({
   /** Qué eligió ver esta persona, resuelto en el servidor (sin parpadeo). */
   inicial: AvisoEsperandoDto;
 }) {
+  const t = useT();
   const router = useRouter();
   const esperas = useEsperas();
   const [ajuste, setAjuste] = useState<AvisoEsperandoDto>(inicial);
@@ -139,14 +141,14 @@ export function AvisoEsperando({
           )}
         >
           <Hourglass className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden />
-          <span className="min-w-0 flex-1 font-medium">{textoCintillo(esperas.length, masAntigua.minutos)}</span>
+          <span className="min-w-0 flex-1 font-medium">{esperas.length === 1 ? t("esperando.cintillo_um", { lleva: textoMinutos(masAntigua.minutos) }) : t("esperando.cintillo_varios", { total: esperas.length, lleva: textoMinutos(masAntigua.minutos) })}</span>
           <Link
             href={URL_ESPERANDO}
             onClick={() => pedirVerEsperando()}
             data-esperando-ver
             className="shrink-0 rounded-md px-2 py-0.5 font-semibold underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            Ver quién espera
+            {t("esperando.ver")}
           </Link>
           {botonSonido}
           <button

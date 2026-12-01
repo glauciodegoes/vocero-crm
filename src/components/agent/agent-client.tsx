@@ -241,6 +241,7 @@ function RolSection({
   onTools: (tools: ClaveHerramienta[]) => void;
   onPreset: () => void;
 }) {
+  const t = useT();
   const rol = ROLES[profile.role as keyof typeof ROLES] ?? ROLES.calificador;
   const visibles = HERRAMIENTAS.filter((h) => !h.agenda || agendaEnabled);
   const encendida = (clave: ClaveHerramienta) => profile.tools.includes(clave);
@@ -259,7 +260,7 @@ function RolSection({
             <CardTitle>
               Rol: {rol.etiqueta}
             </CardTitle>
-            <CardDescription>{rol.descripcion}</CardDescription>
+            <CardDescription>{t(rol.descripcion)}</CardDescription>
           </div>
           <Button variant="outline" size="sm" onClick={onPreset}>
             Cargar el rol {rol.etiqueta}
@@ -360,9 +361,7 @@ function ProfileSection({
         <div className="space-y-1.5">
           <Label htmlFor="agent-reactivate">Cuándo vuelve la IA</Label>
           <p className="text-[12px] text-text-3">
-            Cuando tu equipo contesta o el agente pasa la conversación a una persona, la IA se
-            pausa en ese chat. Si el cliente vuelve a escribir y nadie del equipo le ha escrito en
-            estas horas, la IA retoma sola.
+            {t("agente.reativar_detalhe")}
           </p>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span>{t("agente.devolver_ia")}</span>

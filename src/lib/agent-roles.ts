@@ -43,7 +43,7 @@ export const HERRAMIENTAS: readonly Herramienta[] = [
     clave: "etapa",
     etiqueta: "Mover de etapa",
     descripcion:
-      "Avanza al lead en el pipeline cuando la conversación lo amerita. Nunca lo da por ganado ni por perdido.",
+      "agente.papel_etapa_desc",
   },
   {
     clave: "agendar",
