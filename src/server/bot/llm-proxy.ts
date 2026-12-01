@@ -1,6 +1,13 @@
 import { apiRoot } from "@/lib/ai/presets";
 import { resolveAiProvider } from "@/lib/ai/provider";
 import { marcarEstadoPorRespuesta } from "@/server/ai/credentials";
+import {
+  bloqueioActivo,
+  bloqueioDesde,
+  bloqueioVigente,
+  registrarBloqueo,
+  segundosHasta,
+} from "@/server/bot/limite-gate";
 
 /**
  * 036 — El CRM piensa por el cerebro (`POST /api/bot/llm/{ruta}`).
@@ -85,6 +92,23 @@ export async function pensarPorElCerebro(input: {
   }
   const { provider } = r;
 
+  // Freio: cota comprovadamente esgotada ou Retry-After vigente → não chama o provedor.
+  const ahoraFreno = Date.now();
+  const freno = bloqueioActivo(input.organizationId, ahoraFreno);
+  if (bloqueioVigente(freno, ahoraFreno) && freno) {
+    console.warn(JSON.stringify({ evento: "llm_proveedor_bloqueado_local", categoria: freno.categoria, reintentarTras: segundosHasta(freno, ahoraFreno) }));
+    return {
+      ok: true,
+      status: 429,
+      cuerpo: JSON.stringify({ error: { message: "Límite del proveedor vigente; no se llamó al proveedor.", type: "rate_limit_error", code: 429 } }),
+      contentType: "application/json",
+      cabeceras: {
+        "X-GD5-Limite": freno.categoria,
+        "Retry-After": String(segundosHasta(freno, ahoraFreno)),
+      },
+    };
+  }
+
   const inicio = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), LLM_PROXY_TIMEOUT_MS);
@@ -111,10 +135,17 @@ export async function pensarPorElCerebro(input: {
     }
 
     const cabeceras: Record<string, string> = {};
+    if (res.ok) {
+      // Resposta real do provedor: a cota voltou a responder; libera o freio.
+      registrarBloqueo(input.organizationId, null);
+    }
     if (!res.ok) {
       const lim = clasificarLimiteProveedor(res.status, cuerpo, res.headers.get("retry-after"));
+      const bloqueio = bloqueioDesde(lim, Date.now(), res.headers.get("x-ratelimit-reset"));
+      registrarBloqueo(input.organizationId, bloqueio);
       cabeceras["X-GD5-Limite"] = lim.categoria;
       if (lim.reintentarTrasSegundos !== null) cabeceras["Retry-After"] = String(lim.reintentarTrasSegundos);
+      if (bloqueio) cabeceras["Retry-After"] = String(segundosHasta(bloqueio, Date.now()));
       // Registro técnico sanitizado: sin cuerpo, sin llave, sin contenido de la conversación.
       console.warn(
         JSON.stringify({ evento: "llm_proveedor_error", http: res.status, categoria: lim.categoria, reintentarTras: lim.reintentarTrasSegundos, ms: Date.now() - inicio })
