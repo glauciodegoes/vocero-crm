@@ -1,6 +1,6 @@
 "use client";
 
-import { useT } from "@/i18n/context";
+import { useIdioma, useT } from "@/i18n/context";
 import { useCallback, useEffect, useState } from "react";
 import { Copy, PlugZap, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -23,9 +23,9 @@ const TITULOS: Record<App["scopes"][number], string> = {
   configure: "api.escopo.configurar",
 };
 
-function fecha(iso: string | null) {
+function fecha(iso: string | null, idioma: string) {
   if (!iso) return "nunca";
-  return new Date(iso).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
+  return new Date(iso).toLocaleString(idioma, { dateStyle: "medium", timeStyle: "short" });
 }
 
 /**
@@ -34,6 +34,7 @@ function fecha(iso: string | null) {
  */
 export function OAuthApps({ origen }: { origen: string }) {
   const t = useT();
+  const idioma = useIdioma();
   const [apps, setApps] = useState<App[] | null>(null);
   const mcp = `${origen}/api/v1/mcp`;
   const [copiado, setCopiado] = useState(false);
@@ -94,11 +95,11 @@ export function OAuthApps({ origen }: { origen: string }) {
                     {a.clientName} <span className="font-mono text-xs font-normal text-text-3">{a.redirectHost}</span>
                   </p>
                   <p className="text-xs text-text-2">
-                    Conectada por {a.user.name || a.user.email} ({a.user.email}) el {fecha(a.createdAt)}
+                    {t("api.conectada_por", { nome: a.user.name || a.user.email, email: a.user.email, data: fecha(a.createdAt, idioma) })}
                   </p>
                   <p className="text-xs text-text-3">
-                    {a.scopes.map((s) => t(TITULOS[s])).join(" · ")} — último uso: {fecha(a.lastUsedAt)} · {a.requestCount}{" "}
-                    peticiones
+                    {a.scopes.map((s) => t(TITULOS[s])).join(" · ")} — último uso: {fecha(a.lastUsedAt, idioma)} · {a.requestCount}{" "}
+                    {t("api.requisicoes")}
                   </p>
                 </div>
                 <Button variant="ghost" size="icon" aria-label={`Desconectar ${a.clientName}`} onClick={() => void desconectar(a)}>

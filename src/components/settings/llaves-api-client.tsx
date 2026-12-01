@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { OAuthApps } from "./oauth-apps";
-import { useT } from "@/i18n/context";
+import { useIdioma, useT } from "@/i18n/context";
 
 type Scope = "read" | "operate" | "send" | "configure";
 type Llave = {
@@ -39,9 +39,9 @@ const PERMISOS: { scope: Scope; titulo: string; detalle: string }[] = [
   },
 ];
 
-function fecha(iso: string | null) {
+function fecha(iso: string | null, idioma: string) {
   if (!iso) return "nunca";
-  return new Date(iso).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
+  return new Date(iso).toLocaleString(idioma, { dateStyle: "medium", timeStyle: "short" });
 }
 
 /**
@@ -50,6 +50,7 @@ function fecha(iso: string | null) {
  */
 export function ApiKeysClient({ origen }: { origen: string }) {
   const t = useT();
+  const idioma = useIdioma();
   const [lista, setLista] = useState<Llave[] | null>(null);
   const [max, setMax] = useState(10);
   const [creando, setCreando] = useState(false);
@@ -175,7 +176,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
                     </p>
                     <p className="text-xs text-text-3">
                       {l.scopes.map((s) => { const pt = PERMISOS.find((p) => p.scope === s)?.titulo; return pt ? t(pt) : s; }).join(" · ")} —
-                      último uso: {fecha(l.lastUsedAt)} · {l.requestCount} peticiones
+                      último uso: {fecha(l.lastUsedAt, idioma)} · {l.requestCount} {t("api.requisicoes")}
                     </p>
                   </div>
                   <Button variant="ghost" size="icon" aria-label={`Revocar ${l.name}`} onClick={() => void revocar(l)}>

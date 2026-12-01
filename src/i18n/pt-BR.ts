@@ -371,4 +371,6 @@ export const PT = {
   "api.escopo.mensagens": "Enviar mensagens",
   "api.perm.ler": "Contatos, conversas, funil e citas.",
   "api.perm.operar": "Criar e editar contatos, mover leads, notas e citas.",
+  "api.requisicoes": "requisições",
+  "api.conectada_por": "Conectada por {nome} ({email}) em {data}",
 };
