@@ -252,6 +252,92 @@
         }
       }
     },
+    "/contacts/{id}/activities": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/id"
+        }
+      ],
+      "get": {
+        "summary": "Atividades comerciais de un contacto",
+        "description": "Permiso: read. Solo atividades de la organización. No cambia el estado comercial.",
+        "responses": {
+          "200": {
+            "description": "Atividades del contacto"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "summary": "Registrar una nueva solicitud como atividad del contacto",
+        "description": "Permiso: operate. Idempotente por submissionId en la organización: 201 si se registra, 200 si ya existía. No reabre oportunidades ni cambia el estado. Tipo válido: nova_solicitacao.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "submissionId"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "nova_solicitacao"
+                    ]
+                  },
+                  "submissionId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9-]{8,64}$"
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "anuncio",
+                      "organico",
+                      "referido",
+                      "conocido",
+                      "otro"
+                    ]
+                  },
+                  "channelLabel": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "attribution": {
+                    "type": "object",
+                    "additionalProperties": false
+                  },
+                  "data": {
+                    "type": "object",
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ya registrada (duplicada)"
+          },
+          "201": {
+            "description": "Atividad registrada"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/conversations": {
       "get": {
         "summary": "Listar conversaciones",
@@ -271,7 +357,9 @@
             "description": "`esperando`: solo los clientes que esperan a una persona. Otro valor responde 422.",
             "schema": {
               "type": "string",
-              "enum": ["esperando"]
+              "enum": [
+                "esperando"
+              ]
             }
           }
         ],
