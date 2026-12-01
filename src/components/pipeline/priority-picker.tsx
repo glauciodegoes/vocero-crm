@@ -2,7 +2,10 @@
 
 import { cn } from "@/lib/utils";
 import type { PriorityValue } from "@/lib/types";
-import { PRIORITY_LABELS, PRIORITY_VALUES } from "@/server/leads/priority";
+import { PRIORITY_VALUES } from "@/server/leads/priority";
+import { useT } from "@/i18n/context";
+
+const CHAVE_PRIORIDADE = { alta: "trato.prio_alta", media: "trato.prio_media", baja: "trato.prio_baixa" } as const;
 
 const TONO: Record<PriorityValue, string> = {
   alta: "border-danger-soft bg-danger-tint text-danger-text",
@@ -12,6 +15,7 @@ const TONO: Record<PriorityValue, string> = {
 
 /** Etiqueta de prioridad. Solo se pinta cuando alguien la fijó. */
 export function PriorityBadge({ value }: { value: PriorityValue }) {
+  const t = useT();
   return (
     <span
       className={cn(
@@ -19,7 +23,7 @@ export function PriorityBadge({ value }: { value: PriorityValue }) {
         TONO[value]
       )}
     >
-      {PRIORITY_LABELS[value]}
+      {CHAVE_PRIORIDADE[value] ? t(CHAVE_PRIORIDADE[value]) : t("trato.prio_nenhuma")}
     </span>
   );
 }
@@ -36,6 +40,7 @@ export function PriorityPicker({
   value: PriorityValue | null;
   onChange: (value: PriorityValue | null) => void;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {PRIORITY_VALUES.map((p) => (
@@ -48,7 +53,7 @@ export function PriorityPicker({
             value === p ? TONO[p] : "text-text-2 hover:bg-accent"
           )}
         >
-          {PRIORITY_LABELS[p]}
+          {t(CHAVE_PRIORIDADE[p])}
         </button>
       ))}
       <button
@@ -61,7 +66,7 @@ export function PriorityPicker({
             : "text-text-3 hover:bg-accent"
         )}
       >
-        Sin prioridad
+        {t("trato.prio_nenhuma")}
       </button>
     </div>
   );

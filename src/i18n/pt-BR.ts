@@ -128,4 +128,9 @@ export const PT = {
   "pipeline.sem_valores": "Sem valores informados",
   "pipeline.total": "Total",
   "pipeline.etapas_titulo": "Etapas do pipeline",
+  "ficha.vazia": "Ainda vazia. Aqui aparece o que o agente descobre sobre o lead durante a conversa — e você também pode escrever.",
+  "trato.prio_alta": "Alta",
+  "trato.prio_media": "Média",
+  "trato.prio_baixa": "Baixa",
+  "trato.prio_nenhuma": "Sem prioridade",
 };

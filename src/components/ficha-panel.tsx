@@ -83,8 +83,7 @@ export function FichaPanel({
 
       {entradas.length === 0 && !agregando && (
         <p className="text-xs leading-relaxed text-text-3">
-          Todavía vacía. Aquí aparece lo que tu agente va averiguando del lead
-          mientras conversa — y puedes escribirlo tú.
+          {t("ficha.vazia")}
         </p>
       )}
 

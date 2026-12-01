@@ -128,4 +128,9 @@ export const EN = {
   "pipeline.sem_valores": "No amounts recorded",
   "pipeline.total": "Total",
   "pipeline.etapas_titulo": "Pipeline stages",
+  "ficha.vazia": "Still empty. Here you see what the agent learns about the lead during the conversation — and you can write it yourself.",
+  "trato.prio_alta": "High",
+  "trato.prio_media": "Medium",
+  "trato.prio_baixa": "Low",
+  "trato.prio_nenhuma": "No priority",
 };
