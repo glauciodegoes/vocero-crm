@@ -253,6 +253,13 @@
       "when": 1795800000000,
       "tag": "0035_atividades_comerciais",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796135886529,
+      "tag": "0036_ia_reativada_em",
+      "breakpoints": true
     }
   ]
 }

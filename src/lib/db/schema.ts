@@ -376,6 +376,8 @@ export const conversation = pgTable(
      */
     channelThreadRef: text("channel_thread_ref"),
     aiEnabled: boolean("ai_enabled").notNull().default(true),
+    /** 0036 — Quando a IA foi reativada pelo visitante. Mensagens anteriores não disparam aviso de espera. */
+    iaReativadaEm: timestamp("ia_reativada_em"),
     handoffAt: timestamp("handoff_at"),
     handoffReason: text("handoff_reason", {
       // 008: manual_reply = una persona del negocio respondió (068: desde el

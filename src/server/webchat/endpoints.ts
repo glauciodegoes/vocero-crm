@@ -241,12 +241,19 @@ export async function handleMessages(req: Request): Promise<Response> {
     if (!conv) return respuesta(req, 200, { mensajes: [], ia: null });
     // Fallback independiente de la IA: si el agente no contesta a tiempo, avisa al visitante y lo pasa a una persona.
     const [estadoPrevio] = await getDb()
-      .select({ aiEnabled: schema.conversation.aiEnabled })
+      .select({ aiEnabled: schema.conversation.aiEnabled, iaReativadaEm: schema.conversation.iaReativadaEm })
       .from(schema.conversation)
       .where(eq(schema.conversation.id, conv.id))
       .limit(1);
     const instantes = await ultimosInstantes(org, conv.id);
-    if (precisaFallbackPorEspera({ ...instantes, aiEnabled: estadoPrevio?.aiEnabled ?? false, agora: new Date() })) {
+    if (
+      precisaFallbackPorEspera({
+        ...instantes,
+        aiEnabled: estadoPrevio?.aiEnabled ?? false,
+        iaReativadaEm: estadoPrevio?.iaReativadaEm ?? null,
+        agora: new Date(),
+      })
+    ) {
       await registrarAvisoWebchat({ organizationId: org, conversationId: conv.id, texto: TEXTO_FALLBACK, pausar: true, motivo: "error" });
     }
     const url = new URL(req.url);
@@ -348,7 +355,7 @@ export async function handleHandoff(req: Request, devolver: boolean): Promise<Re
       }
       await getDb()
         .update(schema.conversation)
-        .set({ aiEnabled: true, handoffAt: null, handoffReason: null, aiPausedUntil: null, updatedAt: ahora })
+        .set({ aiEnabled: true, handoffAt: null, handoffReason: null, aiPausedUntil: null, iaReativadaEm: ahora, updatedAt: ahora })
         .where(and(eq(schema.conversation.id, conv.id), eq(schema.conversation.organizationId, org)));
       return respuesta(req, 200, { ok: true, ia: "activa" });
     }

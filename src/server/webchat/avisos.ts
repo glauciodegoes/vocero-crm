@@ -70,8 +70,11 @@ export function precisaFallbackPorEspera(p: {
   aiEnabled: boolean;
   agora: Date;
   esperaMs?: number;
+  /** Quando a IA foi reativada: mensagens anteriores a isso ficaram sem IA e não contam como espera. */
+  iaReativadaEm?: Date | null;
 }): boolean {
   if (!p.aiEnabled || !p.ultimaEntrada) return false;
+  if (p.iaReativadaEm && p.ultimaEntrada.getTime() <= p.iaReativadaEm.getTime()) return false;
   if (p.ultimaSaida && p.ultimaSaida.getTime() >= p.ultimaEntrada.getTime()) return false;
   return p.agora.getTime() - p.ultimaEntrada.getTime() >= (p.esperaMs ?? ESPERA_IA_MS);
 }

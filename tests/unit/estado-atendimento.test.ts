@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   COOLDOWN_PROVEDOR_MS,
   estadoAtendimento,
+  precisaFallbackPorEspera,
   marcaErroProveedor,
   podeDevolverSophia,
 } from "@/server/webchat/avisos";
@@ -55,5 +56,19 @@ describe("podeDevolverSophia", () => {
 
   it("permite a devolução quando o traspaso não foi por falha", () => {
     expect(podeDevolverSophia({ aiPausedUntil: null, handoffReason: "cliente", agora: t(0) })).toBe(true);
+  });
+});
+
+describe("precisaFallbackPorEspera após reativação da IA", () => {
+  it("ignora entrada anterior à reativação (sem aviso imediato)", () => {
+    expect(
+      precisaFallbackPorEspera({ ultimaEntrada: t(0), ultimaSaida: null, aiEnabled: true, agora: t(200_000), iaReativadaEm: t(100_000) })
+    ).toBe(false);
+  });
+
+  it("conta entrada posterior à reativação quando a espera passa", () => {
+    expect(
+      precisaFallbackPorEspera({ ultimaEntrada: t(150_000), ultimaSaida: null, aiEnabled: true, agora: t(150_000 + 90_000), iaReativadaEm: t(100_000) })
+    ).toBe(true);
   });
 });
