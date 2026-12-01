@@ -5,6 +5,7 @@ import { apiError, parseBody } from "@/lib/api";
 import { requireBotKey, resolveInstanceOrg } from "@/server/bot/auth";
 import { publish } from "@/server/events/bus";
 import { toHandoffReason } from "@/server/bot/handoff";
+import { TEXTO_FALLBACK, TEXTO_TRANSFERENCIA, registrarAvisoWebchat } from "@/server/webchat/avisos";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +68,14 @@ export async function POST(req: Request) {
     publish(organizationId, {
       type: "conversation.updated",
       data: { conversation: { id: conv.id } },
+    });
+    // Webchat: el visitante ve el aviso (fallback si fue error, transferencia si no).
+    const esError = /error|429|indispon|vacia|vac[ií]a/i.test(body.data.reason ?? "");
+    await registrarAvisoWebchat({
+      organizationId,
+      conversationId: conv.id,
+      texto: esError ? TEXTO_FALLBACK : TEXTO_TRANSFERENCIA,
+      pausar: false,
     });
   }
   return Response.json({ ok: true });

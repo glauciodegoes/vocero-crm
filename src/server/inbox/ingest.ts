@@ -600,6 +600,8 @@ export async function ingestInboundMessage(input: {
       text: input.text,
       status: "delivered",
       replyToWaMessageId: input.replyToWaMessageId ?? null,
+      // Webchat: el visitante escribe desde el sitio, no es un operador.
+      ...(contact.channel === "webchat" ? { origin: "visitor" as const } : {}),
       waTimestamp,
     })
     .onConflictDoNothing({ target: [schema.message.waMessageId] })
