@@ -47,16 +47,14 @@ export function SeletorIdioma({ className }: { className?: string }) {
         aria-controls={menuId}
         aria-label={`${IDIOMAS_INFO[atual].etiquetas.abrir}: ${info.nome}`}
         onClick={() => setAberto((v) => !v)}
-        className="flex flex-col items-center gap-0.5 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2 text-[12px] font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span className="flex items-center gap-1">
-          <BandeiraIdioma idioma={atual} className="h-4 w-6 overflow-visible rounded-[3px] shadow-sm" />
-          <ChevronDown
-            aria-hidden="true"
-            className={cn("h-3 w-3 text-text-3 transition-transform duration-200 ease-out", aberto && "rotate-180")}
-          />
-        </span>
-        <span aria-hidden="true">{info.sigla}</span>
+        <BandeiraIdioma idioma={atual} className="h-3.5 w-5 shrink-0 overflow-visible rounded-[2px]" />
+        <span aria-hidden="true" className="leading-none">{info.sigla}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("h-3 w-3 shrink-0 text-text-3 transition-transform duration-200 ease-out", aberto && "rotate-180")}
+        />
       </button>
 
       <div
@@ -64,7 +62,7 @@ export function SeletorIdioma({ className }: { className?: string }) {
         role="listbox"
         aria-label={info.etiquetas.seletor}
         className={cn(
-          "absolute right-0 top-full z-50 mt-2 w-64 origin-top-right rounded-xl border border-border bg-card p-1.5 shadow-lg",
+          "absolute right-0 top-full z-50 mt-1.5 w-56 origin-top-right rounded-xl border border-border bg-card p-1.5 shadow-lg",
           "transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none",
           aberto ? "pointer-events-auto scale-100 opacity-100" : "pointer-events-none scale-95 opacity-0"
         )}
@@ -80,15 +78,14 @@ export function SeletorIdioma({ className }: { className?: string }) {
               aria-label={`${i.nome} (${i.sigla})${selecionado ? ", " + IDIOMAS_INFO[id].etiquetas.selecionado : ""}`}
               onClick={() => escolher(id)}
               className={cn(
-                "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 selecionado && "bg-accent font-semibold"
               )}
             >
-              <BandeiraIdioma idioma={id} className="h-4 w-6 shrink-0 overflow-visible rounded-[3px] shadow-sm" />
+              <BandeiraIdioma idioma={id} className="h-3.5 w-5 shrink-0 overflow-visible rounded-[2px]" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate">{i.nome}</span>
-                <span className="block text-[11px] text-text-3">{i.sigla} · {id}</span>
-              </span>
+                              </span>
               {selecionado && <Check aria-hidden="true" className="h-4 w-4 shrink-0 text-brand" />}
             </button>
           );
