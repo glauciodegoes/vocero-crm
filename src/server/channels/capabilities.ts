@@ -148,6 +148,21 @@ export const CHANNEL_CAPABILITIES: Record<Channel, ChannelCapabilities> = {
     deliveryReceipts: false,
     quoteReplies: false,
   },
+  // Lead do formulário: a conversa só registra a captação. Não há envio por este canal.
+  formulario: {
+    label: CHANNEL_LABEL.formulario,
+    windowMs: null,
+    outsideWindow: "none",
+    humanAgentWindowMs: null,
+    textFormat: "plain",
+    maxTextBytes: null,
+    maxTextChars: 2000,
+    maxOutboundPerWindow: 0,
+    outboundMedia: false,
+    structuredMessages: false,
+    deliveryReceipts: false,
+    quoteReplies: false,
+  },
   webchat: {
     label: CHANNEL_LABEL.webchat,
     // Sin ventana de Meta: la conversación del sitio sigue abierta mientras la

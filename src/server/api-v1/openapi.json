@@ -261,6 +261,14 @@
         "responses": { "200": { "description": "Complemento gravado na atividade" }, "404": { "$ref": "#/components/responses/Error" } }
       }
     },
+    "/contacts/{id}/conversa-formulario": {
+      "parameters": [{ "$ref": "#/components/parameters/id" }],
+      "post": {
+        "summary": "Garantir a conversa do lead do formulário",
+        "description": "Permiso: operate. Cria, uma única vez, a conversa do canal Formulário do site para o contacto (sem mensagens, IA desligada, sem envio). Idempotente: 201 se criou, 200 se já existia.",
+        "responses": { "200": { "description": "Conversa já existente" }, "201": { "description": "Conversa criada" }, "404": { "$ref": "#/components/responses/Error" } }
+      }
+    },
     "/contacts/{id}/activities": {
       "parameters": [
         {

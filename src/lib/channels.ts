@@ -9,7 +9,8 @@
  * mintiendo.
  */
 
-export type Channel = "whatsapp" | "instagram" | "messenger" | "tiktok" | "webchat";
+/** "formulario": lead captado pelo formulário do site. Sem envio: o contato é atendido pela equipe fora do CRM. */
+export type Channel = "whatsapp" | "instagram" | "messenger" | "tiktok" | "webchat" | "formulario";
 
 /**
  * Orden en que los canales se presentan al operador. WhatsApp primero: es el
@@ -33,6 +34,7 @@ export const CHANNEL_LABEL: Record<Channel, string> = {
   tiktok: "TikTok",
   // Chat del sitio gd5.com.br (widget). Sin proveedor: el mensaje vive en el CRM.
   webchat: "Site GD5 — Webchat",
+  formulario: "Formulário do site",
 };
 
 /**

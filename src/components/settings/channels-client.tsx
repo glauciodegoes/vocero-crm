@@ -44,6 +44,7 @@ type Row = {
 };
 
 const SETTINGS_HREF: Record<Channel, string> = {
+  formulario: "/inbox",
   whatsapp: "/settings/whatsapp",
   instagram: "/settings/instagram",
   messenger: "/settings/messenger",

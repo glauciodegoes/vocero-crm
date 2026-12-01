@@ -593,6 +593,14 @@ export function InboxClient({
                 </button>
               )}
             </header>
+            {selected.channel === "formulario" ? (
+              <div className="border-t border-border px-4 py-3 text-sm text-text-2" role="status">
+                <p className="font-semibold text-foreground">Lead do formulário do site</p>
+                <p className="mt-0.5 text-xs text-text-3">
+                  Aguardando atendimento. Esta conversa registra a captação; não há envio pelo CRM. Entre em contato pelo telefone do cliente.
+                </p>
+              </div>
+            ) : (
             <Composer
               // 028: uno por conversación. Sin la llave, el borrador, el adjunto
               // elegido y el panel abierto pasaban a la siguiente conversación.
@@ -671,6 +679,7 @@ export function InboxClient({
                 }}
               />
             </Composer>
+            )}
           </>
         ) : (
           <div className="thread-bg flex flex-1 flex-col items-center justify-center gap-2 bg-chat px-6 text-center lg:tarjeta">

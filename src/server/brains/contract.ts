@@ -17,7 +17,7 @@ import { sourceUrlOf } from "@/server/inbox/remote-media";
  * ediciones. La única diferencia está en `mediaId`, y se explica abajo.
  */
 
-export type CanalDelEvento = "whatsapp" | "instagram" | "messenger" | "tiktok" | "webchat";
+export type CanalDelEvento = "whatsapp" | "instagram" | "messenger" | "tiktok" | "webchat" | "formulario";
 
 export type MensajeDelEvento = {
   id: string;

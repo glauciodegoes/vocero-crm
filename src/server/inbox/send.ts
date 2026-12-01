@@ -71,7 +71,9 @@ export class SendError extends Error {
     | "meta_unavailable"
     | "upload_failed"
     /** 039: el mensaje a citar no es de aquí, no salió a la plataforma, o el canal no cita. */
-    | "reply_unavailable";
+    | "reply_unavailable"
+    /** Lead do formulário do site: a conversa só registra a captação; nada sai por este canal. */
+    | "channel_no_send";
   /** 008: presente cuando el fallo ocurrió TRAS persistir el mensaje (failed). */
   messageId?: string;
   /** 068: código numérico de Meta (`errors[0].code`) cuando el rechazo vino de Graph. */
@@ -170,6 +172,14 @@ async function prepareSend(
     throw new SendError(
       "sandbox_violation",
       "Conversación de prueba del Laboratorio: el envío real está prohibido"
+    );
+  }
+
+  // Lead do formulário: nunca há envio por este canal (nem WhatsApp para o telefone do contato).
+  if (row.conversation.channel === "formulario") {
+    throw new SendError(
+      "channel_no_send",
+      "Este lead veio do formulário do site. Não há envio pelo CRM: entre em contato pelo telefone do cliente."
     );
   }
 
