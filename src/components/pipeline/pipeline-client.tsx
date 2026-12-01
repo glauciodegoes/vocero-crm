@@ -179,6 +179,7 @@ export function PipelineClient() {
         <Button variant="outline" size="sm" onClick={() => setManaging(true)}>
           <Settings2 className="h-4 w-4" /> {t("pipeline.gerenciar_etapas")}
         </Button>
+        <Link href="/pipeline/arquivados" className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent">{t("pipeline.ver_arquivados")}</Link>
       </header>
 
       {/* El tablero se arrastra en horizontal; en el teléfono cada columna

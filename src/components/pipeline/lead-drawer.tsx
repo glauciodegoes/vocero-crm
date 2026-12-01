@@ -3,32 +3,84 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { MessageSquareText, X } from "lucide-react";
-import type {
-  AnuncioDto,
-  FichaDto,
-  FichaValue,
-  PriorityValue,
-  StageDto,
-} from "@/lib/types";
+import type { AnuncioDto, FichaDto, FichaValue, PriorityValue, StageDto } from "@/lib/types";
 import { formatMoneyCents, parseMoneyToCents } from "@/lib/money";
 import { cn, formatPhone } from "@/lib/utils";
 import { AnuncioOrigen } from "@/components/anuncio-origen";
-import { useT } from "@/i18n/context";
 import { ContactAvatar } from "@/components/avatar";
 import { FichaPanel } from "@/components/ficha-panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useT } from "@/i18n/context";
 import { PriorityPicker } from "./priority-picker";
 import type { BoardLead } from "./pipeline-client";
 
-/**
- * El trato, abierto, sin salir del tablero.
- *
- * Antes el clic en una tarjeta no hacía nada: para ver de quién era había que
- * irse a la bandeja y volver, y revisando una columna de quince eso son treinta
- * viajes. El cajón contesta la pregunta "¿quién es y cómo va?" en el sitio
- * donde uno la hace.
- */
+type Detalhe = {
+  identificacao: { nome: string; empresa: string | null; telefone: string | null; email: string | null; cidade: string | null };
+  qualificacao: { respostas: { chave: string; valor: string }[] };
+  gestao: {
+    etapa: { id: string; nome: string } | null;
+    responsavel: string | null;
+    prioridade: string | null;
+    valorCentavos: number | null;
+    moeda: string | null;
+    proximaAcao: { tipo: "agendamento"; quando: string } | null;
+    agendamentos: { quando: string; status: string }[];
+  };
+  origem: { canal: string | null; paginaOrigem: string | null; campanha: string | null; parametros: { chave: string; valor: string }[]; dataEntrada: string };
+  historico: { solicitacoes: { quando: string; canal: string | null }[]; mudancasEtapa: { quando: string; de: string | null; para: string | null }[]; anotacoes: string | null };
+  arquivado: boolean;
+};
+
+/** Rótulos das respostas do formulário (a chave técnica nunca aparece ao usuário). */
+const CHAVE_RESPOSTA: Record<string, string> = {
+  goal: "card.r.objetivo",
+  segment: "card.r.segmento",
+  service: "card.r.servico",
+  ads: "card.r.anuncios",
+  timing: "card.r.prazo",
+  budget: "card.r.orcamento",
+  region: "card.r.regiao",
+  locations: "card.r.locais",
+  city: "card.r.cidade",
+};
+
+function rotuloResposta(chave: string, t: (k: string) => string): string {
+  const k = CHAVE_RESPOSTA[chave];
+  return k ? t(k) : chave;
+}
+
+/** Data e hora no padrão brasileiro: DD/MM/AAAA HH:mm (24 h, horário de Brasília). */
+export function fmtDataHora(iso: string): string {
+  return new Date(iso).toLocaleString("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
+function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <section className="border-b p-4">
+      <p className="mb-3 kicker">{titulo}</p>
+      <div className="space-y-2.5">{children}</div>
+    </section>
+  );
+}
+
+function Linha({ rotulo, children }: { rotulo: string; children: React.ReactNode }) {
+  return (
+    <div className="grid grid-cols-[96px_1fr] gap-2 text-sm">
+      <span className="text-xs text-text-3">{rotulo}</span>
+      <span className="min-w-0 break-words">{children}</span>
+    </div>
+  );
+}
+
 export function LeadDrawer({
   lead,
   stages,
@@ -40,39 +92,35 @@ export function LeadDrawer({
 }: {
   lead: BoardLead;
   stages: StageDto[];
-  /** Moneda del negocio, para el lead que aún no tiene la suya. */
+  /** Moeda do negócio, para o lead que ainda não tem a sua. */
   currency: string;
   onClose: () => void;
-  /** Pasa por el mismo camino que el arrastre: perder exige motivo. */
+  /** Passa pelo mesmo caminho do arraste: perder exige motivo. */
   onMoveStage: (stageId: string) => void;
   onAmount: (cents: number | null) => void;
   onPriority: (value: PriorityValue | null) => void;
 }) {
+  const t = useT();
   const [ficha, setFicha] = useState<FichaDto>({});
-  const [solicitacoes, setSolicitacoes] = useState<{ id: string; occurredAt: string; source: string | null; channelLabel: string | null; teamNotifiedAt: string | null }[]>([]);
-  // 018: de qué anuncio llegó; null si escribió por su cuenta.
+  const [detalhe, setDetalhe] = useState<Detalhe | null>(null);
   const [anuncio, setAnuncio] = useState<AnuncioDto | null>(null);
   const [monto, setMonto] = useState("");
   const [editandoMonto, setEditandoMonto] = useState(false);
   const [arquivando, setArquivando] = useState(false);
-  const t = useT();
 
   const contactId = lead.contact.id;
   const moneda = lead.currency ?? currency;
 
   const cargarFicha = useCallback(async () => {
-    const detail = await fetch(`/api/contacts/${contactId}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null);
+    const [detail, det] = await Promise.all([
+      fetch(`/api/contacts/${contactId}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(`/api/contacts/${contactId}/detalhe`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
     setFicha(detail?.contact?.ficha ?? {});
     setAnuncio(detail?.anuncio ?? null);
-    const acts = await fetch(`/api/contacts/${contactId}/activities`)
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null);
-    setSolicitacoes(acts?.activities ?? []);
+    setDetalhe(det ?? null);
   }, [contactId]);
 
-  // Al abrir otro trato no puede asomarse el anuncio del anterior.
   useEffect(() => setAnuncio(null), [contactId]);
 
   useEffect(() => {
@@ -81,8 +129,6 @@ export function LeadDrawer({
     void cargarFicha();
   }, [cargarFicha, lead.amountCents]);
 
-  // Escape cierra: un cajón que solo se cierra con el ratón estorba a quien
-  // revisa el tablero con el teclado.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -128,210 +174,190 @@ export function LeadDrawer({
 
   const montoParseado = monto.trim() ? parseMoneyToCents(monto) : null;
   const montoInvalido = monto.trim().length > 0 && montoParseado === null;
+  const nenhuma = t("card.nenhuma");
+  // Dados do diagnóstico já aparecem em "Qualificação"; a ficha editável mostra só o restante (sem duplicar).
+  const fichaExtra: FichaDto = Object.fromEntries(Object.entries(ficha).filter(([k]) => !k.startsWith("diagnostico_")));
 
   return (
     <>
-      {/* Velo: cerrar tocando fuera es lo que uno intenta primero. */}
-      <button
-        aria-label={t("trato.fechar_velo")}
-        tabIndex={-1}
-        onClick={onClose}
-        className="fixed inset-0 z-40 bg-overlay"
-      />
+      <button aria-label={t("trato.fechar_velo")} tabIndex={-1} onClick={onClose} className="fixed inset-0 z-40 bg-overlay" />
 
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={t("trato.dialogo", { nome: lead.contact.name })}
-        className="fixed inset-y-0 right-0 z-50 flex w-[min(360px,92vw)] flex-col border-l bg-popover shadow-pop"
+        className="fixed inset-y-0 right-0 z-50 flex w-[min(380px,92vw)] flex-col border-l bg-popover shadow-pop"
       >
         <header className="flex items-center justify-between border-b px-4 py-3">
-          <h3 className="kicker text-text-2">
-            {t("trato.titulo")}
-          </h3>
-          <button
-            onClick={onClose}
-            aria-label={t("trato.fechar_painel")}
-            className="rounded p-1 text-text-3 hover:bg-accent hover:text-foreground"
-          >
+          <h3 className="kicker text-text-2">{t("trato.titulo")}</h3>
+          <button onClick={onClose} aria-label={t("trato.fechar_painel")} className="rounded p-1 text-text-3 hover:bg-accent hover:text-foreground">
             <X className="h-4 w-4" strokeWidth={1.7} />
           </button>
         </header>
 
         <div className="flex-1 overflow-y-auto">
-          {/* Quién */}
-          <section className="border-b p-4">
+          <Grupo titulo={t("card.grupo.identificacao")}>
             <div className="flex items-center gap-3">
-              <ContactAvatar
-                name={lead.contact.name}
-                seed={lead.contact.id}
-                size="md"
-              />
+              <ContactAvatar name={lead.contact.name} seed={lead.contact.id} size="md" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-[650]">{lead.contact.name}</p>
-                <p className="text-xs text-text-3">
-                  {formatPhone(lead.contact.phone)}
-                </p>
+                <p className="text-xs text-text-3">{formatPhone(lead.contact.phone)}</p>
               </div>
             </div>
-
+            <Linha rotulo={t("card.empresa")}>{detalhe?.identificacao.empresa ?? t("card.nao_informado")}</Linha>
+            <Linha rotulo={t("card.telefone")}>{detalhe?.identificacao.telefone ?? formatPhone(lead.contact.phone)}</Linha>
+            <Linha rotulo={t("card.email")}>{detalhe?.identificacao.email ?? t("card.nao_informado")}</Linha>
+            <Linha rotulo={t("card.cidade")}>{detalhe?.identificacao.cidade ?? t("card.nao_informado")}</Linha>
             {lead.conversationId ? (
-              <Link
-                href={`/inbox?contact=${lead.contact.id}`}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-md border bg-secondary px-3 py-2 text-sm font-medium hover:bg-accent"
-              >
+              <Link href={`/inbox?contact=${lead.contact.id}`} className="mt-1 flex w-full items-center justify-center gap-2 rounded-md border bg-secondary px-3 py-2 text-sm font-medium hover:bg-accent">
                 <MessageSquareText className="h-4 w-4" /> {t("trato.abrir_conversa")}
               </Link>
             ) : (
-              <p className="mt-3 text-xs text-text-3">
-                {t("trato.sem_conversa")}
-              </p>
+              <p className="text-xs text-text-3">{t("trato.sem_conversa")}</p>
             )}
-
             {anuncio && (
-              <div className="mt-3">
+              <div className="mt-1">
                 <AnuncioOrigen anuncio={anuncio} />
               </div>
             )}
-          </section>
+          </Grupo>
 
-          {/* Cuánto */}
-          <section className="border-b p-4">
-            <p className="mb-2 kicker">
-              {t("trato.monto", { moeda: moneda ?? "" })}
-            </p>
-            {editandoMonto ? (
-              <>
-                <Input
-                  autoFocus
-                  value={monto}
-                  onChange={(e) => setMonto(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !montoInvalido) {
-                      setEditandoMonto(false);
-                      onAmount(montoParseado);
-                    }
-                    if (e.key === "Escape") setEditandoMonto(false);
-                  }}
-                  placeholder="12,500"
-                  aria-label={t("trato.monto_aria")}
-                  className="h-8 text-sm"
-                />
-                <p className="mt-1 text-xs text-text-3">
-                  {montoInvalido
-                    ? t("trato.importe_invalido")
-                    : montoParseado === null
-                      ? t("trato.monto_vazio")
-                      : t("trato.monto_sera", { valor: formatMoneyCents(montoParseado, moneda ?? "") ?? "" })}
-                </p>
-                <div className="mt-2 flex gap-1.5">
-                  <Button
-                    size="sm"
-                    disabled={montoInvalido}
-                    onClick={() => {
-                      setEditandoMonto(false);
-                      onAmount(montoParseado);
-                    }}
-                  >
-                    {t("comum.salvar")}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setEditandoMonto(false)}
-                  >
-                    {t("comum.cancelar")}
-                  </Button>
-                </div>
-              </>
+          <Grupo titulo={t("card.grupo.qualificacao")}>
+            {(detalhe?.qualificacao.respostas ?? []).length === 0 ? (
+              <p className="text-xs text-text-3">{t("card.sem_respostas")}</p>
             ) : (
-              <button
-                onClick={() => setEditandoMonto(true)}
-                aria-label={t("trato.editar_monto")}
-                className={cn(
-                  "w-full rounded px-1 py-1 text-left text-sm tabular-nums hover:bg-accent",
-                  lead.amountCents === null
-                    ? "text-text-3"
-                    : "font-semibold text-foreground"
-                )}
-              >
-                {lead.amountCents === null
-                  ? t("trato.sem_monto")
-                  : formatMoneyCents(lead.amountCents, moneda)}
-              </button>
+              detalhe!.qualificacao.respostas.map((r) => (
+                <Linha key={r.chave} rotulo={rotuloResposta(r.chave, t)}>
+                  {r.valor}
+                </Linha>
+              ))
             )}
-          </section>
-
-          {/* A quién llamar primero */}
-          <section className="border-b p-4">
-            <p className="mb-2 kicker">
-              {t("trato.prioridade")}
-            </p>
-            <PriorityPicker value={lead.priority} onChange={onPriority} />
-          </section>
-
-          {/* Dónde va */}
-          <section className="border-b p-4">
-            <p className="mb-2 kicker">
-              {t("trato.etapa")}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {stages.map((s) => {
-                const actual = s.id === lead.stageId;
-                return (
-                  <button
-                    key={s.id}
-                    onClick={() => !actual && onMoveStage(s.id)}
-                    aria-pressed={actual}
-                    aria-label={t("trato.mover_para", { etapa: s.name })}
-                    className={cn(
-                      "rounded-full border px-2.5 py-1 text-xs transition-colors",
-                      actual
-                        ? "border-brand bg-brand-tint font-semibold text-brand-text"
-                        : "border-border text-text-2 hover:bg-accent"
-                    )}
-                  >
-                    {s.name}
-                  </button>
-                );
-              })}
+            <div className="pt-2">
+              <p className="mb-1.5 text-xs text-text-3">{t("card.ficha_extra")}</p>
+              <FichaPanel ficha={fichaExtra} onSave={guardarFicha} />
             </div>
-          </section>
+          </Grupo>
 
-          {/* Solicitações comerciais registradas (histórico preservado, sem alterar o estágio) */}
-          <section className="border-b p-4" aria-label="Solicitações comerciais">
-            <h3 className="mb-2 text-sm font-semibold">{t("trato.solicitacoes")}</h3>
-            {solicitacoes.length === 0 ? (
-              <p className="text-xs text-muted-foreground">Nenhuma solicitação adicional registrada.</p>
-            ) : (
-              <ul className="space-y-2">
-                {solicitacoes.map((a) => (
-                  <li key={a.id} className="rounded-md border p-2 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium">Nova solicitação</span>
-                      {a.teamNotifiedAt === null ? <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-900">não sinalizada</span> : null}
-                    </div>
-                    <div className="text-muted-foreground">
-                      {new Date(a.occurredAt).toLocaleString("pt-BR")} · {a.channelLabel ?? "canal não informado"}
-                    </div>
-                  </li>
+          <Grupo titulo={t("card.grupo.gestao")}>
+            <Linha rotulo={t("card.etapa_atual")}>{detalhe?.gestao.etapa?.nome ?? t("card.sem_etapa")}</Linha>
+            <Linha rotulo={t("card.responsavel")}>{t("card.nao_atribuido")}</Linha>
+            <div className="grid grid-cols-[96px_1fr] gap-2 text-sm">
+              <span className="text-xs text-text-3">{t("trato.prioridade")}</span>
+              <PriorityPicker value={lead.priority} onChange={onPriority} />
+            </div>
+            <div className="grid grid-cols-[96px_1fr] gap-2 text-sm">
+              <span className="text-xs text-text-3">{t("card.valor")}</span>
+              {editandoMonto ? (
+                <div>
+                  <Input
+                    autoFocus
+                    value={monto}
+                    onChange={(e) => setMonto(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !montoInvalido) {
+                        setEditandoMonto(false);
+                        onAmount(montoParseado);
+                      }
+                      if (e.key === "Escape") setEditandoMonto(false);
+                    }}
+                    placeholder="12,500"
+                    aria-label={t("trato.monto_aria")}
+                    className="h-8 text-sm"
+                  />
+                  <p className="mt-1 text-xs text-text-3">
+                    {montoInvalido ? t("trato.importe_invalido") : montoParseado === null ? t("trato.monto_vazio") : t("trato.monto_sera", { valor: formatMoneyCents(montoParseado, moneda ?? "") ?? "" })}
+                  </p>
+                  <div className="mt-2 flex gap-1.5">
+                    <Button size="sm" disabled={montoInvalido} onClick={() => { setEditandoMonto(false); onAmount(montoParseado); }}>
+                      {t("comum.salvar")}
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => setEditandoMonto(false)}>
+                      {t("comum.cancelar")}
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <button onClick={() => setEditandoMonto(true)} aria-label={t("trato.editar_monto")} className={cn("w-full rounded px-1 py-0.5 text-left tabular-nums hover:bg-accent", lead.amountCents === null ? "text-text-3" : "font-semibold text-foreground")}>
+                  {lead.amountCents === null ? t("trato.sem_monto") : formatMoneyCents(lead.amountCents, moneda ?? "")}
+                </button>
+              )}
+            </div>
+            <Linha rotulo={t("card.proxima_acao")}>
+              {detalhe?.gestao.proximaAcao ? `${t("card.agendamento")} · ${fmtDataHora(detalhe.gestao.proximaAcao.quando)}` : t("card.nenhum_agendamento")}
+            </Linha>
+            {(detalhe?.gestao.agendamentos ?? []).length > 0 && (
+              <ul className="space-y-1 text-xs text-text-2">
+                {detalhe!.gestao.agendamentos.map((a, i) => (
+                  <li key={i}>{fmtDataHora(a.quando)} · {a.status}</li>
                 ))}
               </ul>
             )}
-          </section>
+            <div className="pt-1">
+              <p className="mb-1.5 text-xs text-text-3">{t("trato.etapa")}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {stages.map((s) => {
+                  const actual = s.id === lead.stageId;
+                  return (
+                    <button key={s.id} onClick={() => !actual && onMoveStage(s.id)} aria-pressed={actual} aria-label={t("trato.mover_para", { etapa: s.name })} className={cn("rounded-full border px-2.5 py-1 text-xs transition-colors", actual ? "border-brand bg-brand-tint font-semibold text-brand-text" : "border-border text-text-2 hover:bg-accent")}>
+                      {s.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </Grupo>
 
-          {/* Qué se sabe */}
-          <FichaPanel ficha={ficha} onSave={guardarFicha} />
+          <Grupo titulo={t("card.grupo.origem")}>
+            <Linha rotulo={t("card.canal")}>{detalhe?.origem.canal ?? t("card.nao_informado")}</Linha>
+            <Linha rotulo={t("card.pagina")}>{detalhe?.origem.paginaOrigem ?? t("card.nao_informado")}</Linha>
+            <Linha rotulo={t("card.campanha")}>{detalhe?.origem.campanha ?? t("card.nao_informado")}</Linha>
+            <Linha rotulo={t("card.data_entrada")}>{detalhe ? fmtDataHora(detalhe.origem.dataEntrada) : "—"}</Linha>
+            {(detalhe?.origem.parametros ?? []).length > 0 && (
+              <div>
+                <p className="mb-1 text-xs text-text-3">{t("card.parametros")}</p>
+                <ul className="space-y-0.5 text-xs text-text-2">
+                  {detalhe!.origem.parametros.map((p) => (
+                    <li key={p.chave} className="break-all">{p.chave}: {p.valor}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Grupo>
 
-          {/* Arquivar: reversível e sem apagar o histórico (regra do projeto: não excluir registros comerciais) */}
+          <Grupo titulo={t("card.grupo.historico")}>
+            <div>
+              <p className="mb-1 text-xs text-text-3">{t("trato.solicitacoes")}</p>
+              {(detalhe?.historico.solicitacoes ?? []).length === 0 ? (
+                <p className="text-xs text-text-3">{nenhuma}</p>
+              ) : (
+                <ul className="space-y-1 text-xs">
+                  {detalhe!.historico.solicitacoes.map((s, i) => (
+                    <li key={i}>{fmtDataHora(s.quando)} · {s.canal ?? t("card.nao_informado")}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div>
+              <p className="mb-1 text-xs text-text-3">{t("card.mudancas_etapa")}</p>
+              {(detalhe?.historico.mudancasEtapa ?? []).length === 0 ? (
+                <p className="text-xs text-text-3">{nenhuma}</p>
+              ) : (
+                <ul className="space-y-1 text-xs">
+                  {detalhe!.historico.mudancasEtapa.map((m, i) => (
+                    <li key={i}>{fmtDataHora(m.quando)} · {t("card.de_para", { de: m.de ?? "—", para: m.para ?? "—" })}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div>
+              <p className="mb-1 text-xs text-text-3">{t("card.anotacoes")}</p>
+              <p className="whitespace-pre-line text-xs">{detalhe?.historico.anotacoes ?? nenhuma}</p>
+            </div>
+            <p className="text-[11px] text-text-3">{t("card.sem_historico_cadastral")}</p>
+          </Grupo>
+
           <section className="p-4">
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={arquivando}
-              onClick={() => void arquivar()}
-              className="w-full text-text-2"
-            >
+            <Button size="sm" variant="ghost" disabled={arquivando} onClick={() => void arquivar()} className="w-full text-text-2">
               {t("trato.arquivar")}
             </Button>
           </section>
