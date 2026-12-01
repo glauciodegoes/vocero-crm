@@ -344,4 +344,5 @@ export const PT = {
   "onb.hint.agenda_conector_inexistente": "O conector «{conector}» não existe nesta instância: escolha outro em Configurações → Agenda.",
   "onb.hint.agenda_rejeitada": "{nombre} recusou a credencial salva: conecte-o novamente em Configurações → Agenda.",
   "onb.hint.agenda_sem_credencial": "Você escolheu {nombre}, mas não está conectado: cole as credenciais em Configurações → Agenda.",
+  "auth.tagline": "{produto} com agente de IA",
 };

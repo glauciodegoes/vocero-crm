@@ -1,6 +1,7 @@
 "use client";
 
 import { SeletorIdioma } from "@/components/seletor-idioma";
+import { useT } from "@/i18n/context";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
+  const t = useT();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -79,12 +81,12 @@ export default function LoginPage() {
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Entrando…" : "Entrar"}
+            {loading ? t("auth.entrando") : t("auth.entrar")}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
-            ¿Primera vez aquí?{" "}
+            {t("auth.primeira_vez")}{" "}
             <Link href="/register" className="text-primary hover:underline">
-              Crear la cuenta inicial
+              {t("auth.criar_inicial")}
             </Link>
           </p>
         </form>

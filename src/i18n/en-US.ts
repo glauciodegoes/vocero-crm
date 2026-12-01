@@ -344,4 +344,5 @@ export const EN = {
   "onb.hint.agenda_conector_inexistente": "The connector «{conector}» does not exist on this instance: choose another in Settings → Calendar.",
   "onb.hint.agenda_rejeitada": "{nombre} rejected the saved credential: reconnect it in Settings → Calendar.",
   "onb.hint.agenda_sem_credencial": "You chose {nombre} but it is not connected: paste its credentials in Settings → Calendar.",
+  "auth.tagline": "{produto} with AI agent",
 };
