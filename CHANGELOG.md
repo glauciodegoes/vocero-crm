@@ -5,6 +5,15 @@ sigue el SemVer del [README](README.md#versiones): una menor trae funciones
 nuevas y actualizar es redesplegar. Desde 1.4.0, cada tag `vX.Y.Z` publica la
 imagen `ghcr.io/kevinrivm/vocero-crm:X.Y.Z`.
 
+## 2.12.16 — 2026-12-02
+
+Interface em português brasileiro: Caixa de entrada, detalhes da conversa,
+pipeline, campo de resposta, agenda, configurações de agenda, conexões de
+canais, WhatsApp, TikTok, Zoom e Google Calendar, Resultados, Laboratório e
+mensagens de erro. Os horários oferecidos ao cliente saem em pt-BR («hoje»,
+«amanhã», dias da semana e meses em português). Sem migração nem variáveis
+novas. Atualizar é redeployar com a etiqueta `2.12.16`.
+
 ## 2.12.1 — 2026-11-29
 
 Ajustes → API ya no muestra «Application error» en las instancias con
