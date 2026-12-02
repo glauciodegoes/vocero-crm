@@ -41,6 +41,28 @@ type KbEntry = {
   content: string | null;
 };
 
+
+/** Textos dos papéis e ferramentas (dados em espanhol) traduzidos na tela. */
+const TRAD_PAPEL: Record<string, string> = {
+  "Llenar la ficha": "agente.ferr.ficha.nome",
+  "Anota lo que aprende del cliente en su ficha del CRM.": "agente.ferr.ficha.desc",
+  "Mover de etapa": "agente.ferr.etapa.nome",
+  "Agendar citas": "agente.ferr.agendar.nome",
+  "Ofrece horarios reales de la agenda y reserva el que elija el cliente.": "agente.ferr.agendar.desc",
+  "Reprogramar citas": "agente.ferr.reagendar.nome",
+  "Mueve una cita ya reservada a otro horario ofrecido.": "agente.ferr.reagendar.desc",
+  "Salida digna": "agente.ferr.saida.nome",
+  "Despide con amabilidad a quien no califica, con recursos si los hay.": "agente.ferr.saida.desc",
+  "Pasar a una persona": "agente.ferr.escalar.nome",
+  "Cuando el cliente lo pide, ante hostilidad o lo que no sabe. Siempre encendida.": "agente.ferr.escalar.desc",
+  "Calificador": "agente.papel.calificador.nome",
+  "Atiende a quien escribe, entiende qué necesita, lo califica y agenda con el equipo cuando corresponde.": "agente.papel.calificador.desc",
+};
+function trad(t: (k: string, v?: Record<string, string | number>) => string, texto: string): string {
+  const k = TRAD_PAPEL[texto];
+  return k ? t(k) : texto;
+}
+
 export function AgentClient() {
   const t = useT();
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -100,7 +122,7 @@ export function AgentClient() {
 
   async function cargarPreset() {
     const ok = window.confirm(
-      `Cargar el rol «${ROLES.calificador.etiqueta}» reemplaza las instrucciones y las reglas de escalado, y enciende todas sus herramientas. ¿Continuar?`
+      t("agente.papel.confirma", { papel: trad(t, ROLES.calificador.etiqueta) })
     );
     if (!ok) return;
     await fetch("/api/agent/profile/preset", {
@@ -258,12 +280,12 @@ function RolSection({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <CardTitle>
-              Rol: {rol.etiqueta}
+              {t("agente.papel.titulo", { papel: trad(t, rol.etiqueta) })}
             </CardTitle>
-            <CardDescription>{t(rol.descripcion)}</CardDescription>
+            <CardDescription>{trad(t, rol.descripcion)}</CardDescription>
           </div>
           <Button variant="outline" size="sm" onClick={onPreset}>
-            Cargar el rol {rol.etiqueta}
+            {t("agente.papel.carregar", { papel: trad(t, rol.etiqueta) })}
           </Button>
         </div>
       </CardHeader>
@@ -272,20 +294,20 @@ function RolSection({
           {visibles.map((h) => (
             <li key={h.clave} className="flex items-start justify-between gap-3 rounded-md border p-3">
               <div>
-                <p className="text-sm font-medium">{h.etiqueta}</p>
-                <p className="text-xs text-muted-foreground">{t(h.descripcion)}</p>
+                <p className="text-sm font-medium">{trad(t, h.etiqueta)}</p>
+                <p className="text-xs text-muted-foreground">{trad(t, h.descripcion)}</p>
               </div>
               <Switch
                 checked={h.fija ? true : encendida(h.clave)}
                 disabled={h.fija === true}
-                label={h.etiqueta}
+                label={trad(t, h.etiqueta)}
                 onCheckedChange={(on) => cambiar(h.clave, on)}
               />
             </li>
           ))}
         </ul>
         <p className="text-xs text-muted-foreground">
-          El agente toma los cambios en unos minutos, sin redesplegar nada.
+          {t("agente.ajuste_minutos")}
         </p>
       </CardContent>
     </Card>
@@ -306,14 +328,14 @@ function ProfileSection({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Comportamiento</CardTitle>
+        <CardTitle>{t("agente.comportamento.titulo")}</CardTitle>
         <CardDescription>
-          Cómo se presenta y actúa el agente al responder a tus clientes.
+          {t("agente.comportamento.desc")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="agent-name">Nombre del agente</Label>
+          <Label htmlFor="agent-name">{t("agente.campo.nome")}</Label>
           <Input
             id="agent-name"
             value={form.name}
@@ -321,7 +343,7 @@ function ProfileSection({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-tone">Tono</Label>
+          <Label htmlFor="agent-tone">{t("agente.campo.tom")}</Label>
           <Input
             id="agent-tone"
             placeholder="p. ej. cercano y directo, con usted"
@@ -330,7 +352,7 @@ function ProfileSection({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-instructions">Instrucciones</Label>
+          <Label htmlFor="agent-instructions">{t("agente.campo.instrucoes")}</Label>
           <Textarea
             id="agent-instructions"
             rows={5}
@@ -340,7 +362,7 @@ function ProfileSection({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-escalation">Regras de escalonamento</Label>
+          <Label htmlFor="agent-escalation">{t("agente.campo.escalonamento")}</Label>
           <Textarea
             id="agent-escalation"
             rows={3}
@@ -350,16 +372,16 @@ function ProfileSection({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-greeting">Saludo</Label>
+          <Label htmlFor="agent-greeting">{t("agente.campo.saudacao")}</Label>
           <Input
             id="agent-greeting"
-            placeholder="Saludo para conversaciones nuevas"
+            placeholder={t("agente.campo.saudacao_placeholder")}
             value={form.greeting ?? ""}
             onChange={(e) => setForm({ ...form, greeting: e.target.value })}
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-reactivate">Cuándo vuelve la IA</Label>
+          <Label htmlFor="agent-reactivate">{t("agente.reativar.rotulo")}</Label>
           <p className="text-[12px] text-text-3">
             {t("agente.reativar_detalhe")}
           </p>
@@ -462,8 +484,7 @@ function KbSection({
           <div>
             <CardTitle>Knowledge base</CardTitle>
             <CardDescription>
-              La única fuente de verdad del agente: lo que no está aquí, no lo
-              afirma.
+              {t("agente.kb.desc")}
             </CardDescription>
           </div>
           {kbSize && (
@@ -483,12 +504,12 @@ function KbSection({
         <div className="space-y-2 rounded-md border p-3">
           <p className="text-sm font-medium">{t("agente.nova_pergunta")}</p>
           <Input
-            placeholder="Pregunta (p. ej. ¿Hacen envíos?)"
+            placeholder={t("agente.kb.pergunta_placeholder")}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
           />
           <Textarea
-            placeholder="Respuesta"
+            placeholder={t("agente.kb.resposta_placeholder")}
             rows={2}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
@@ -498,20 +519,20 @@ function KbSection({
             onClick={() => void addQa()}
             disabled={!question.trim() || !answer.trim()}
           >
-            <Plus className="h-4 w-4" /> Agregar P/R
+            <Plus className="h-4 w-4" /> {t("agente.kb.adicionar_pr")}
           </Button>
         </div>
 
         <div className="space-y-2 rounded-md border p-3">
           <p className="text-sm font-medium">{t("agente.novo_bloco")}</p>
           <Textarea
-            placeholder="Horarios, direcciones, políticas…"
+            placeholder={t("agente.kb.bloco_placeholder")}
             rows={3}
             value={block}
             onChange={(e) => setBlock(e.target.value)}
           />
           <Button size="sm" onClick={() => void addBlock()} disabled={!block.trim()}>
-            <Plus className="h-4 w-4" /> Agregar bloque
+            <Plus className="h-4 w-4" /> {t("agente.kb.adicionar_bloco")}
           </Button>
         </div>
 

@@ -56,10 +56,7 @@ export function BrainStatusCard({
       <CardContent className="space-y-3">
         {status.warning === "sin_cerebro" && (
           <Callout tone="info" icon={Info} title={t("agente.sem_agente")}>
-            Vocero funciona como bandeja manual: tus clientes reciben lo que
-            contestes tú. Para que un agente conteste, levántalo al lado del CRM
-            y pon <Env>BRAIN_DISPATCH_URL</Env> y <Env>BOT_API_KEY</Env> en el
-            entorno.{" "}
+            {t("agente.sem_cerebro.a")} <Env>BRAIN_DISPATCH_URL</Env> {t("agente.sem_cerebro.b")} <Env>BOT_API_KEY</Env> {t("agente.sem_cerebro.c")}{" "}
             <a
               href={GUIA_DEL_PAR_URL}
               target="_blank"
