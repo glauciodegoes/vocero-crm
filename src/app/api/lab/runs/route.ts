@@ -5,6 +5,7 @@ import { scoped } from "@/lib/db/tenant";
 import { isAiConfiguredFor } from "@/lib/ai/provider";
 import { leerConfigDespacho } from "@/server/brains/config";
 import { RunConflictError, startRun } from "@/server/lab/runner";
+import { laboratorioSuspenso } from "@/server/lab/suspensao";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,10 @@ export const GET = withAuth(async (session) => {
 });
 
 export const POST = withAuth(async (session) => {
+  // Suspensão temporária (LAB_SUSPENSO=1): não consome a cota compartilhada com a Sophia.
+  if (laboratorioSuspenso()) {
+    return apiError(409, "lab_suspenso", "O Laboratório está suspenso temporariamente para preservar o atendimento da Sophia.");
+  }
   // 036 — El Laboratorio prueba al cerebro conectado: sin él no hay a quién.
   if (!leerConfigDespacho().active) {
     return apiError(
