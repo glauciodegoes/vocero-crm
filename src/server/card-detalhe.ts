@@ -90,7 +90,6 @@ export async function getCardDetalhe(organizationId: string, contactId: string):
     .from(schema.leadSubmission)
     .where(and(eq(schema.leadSubmission.organizationId, organizationId), eq(schema.leadSubmission.contactId, contactId)))
     .orderBy(asc(schema.leadSubmission.receivedAt));
-  const primeira = submissoes[0];
   const ultima = submissoes[submissoes.length - 1];
   const respostasUltima = (ultima?.answers ?? {}) as Record<string, unknown>;
 
@@ -129,8 +128,18 @@ export async function getCardDetalhe(organizationId: string, contactId: string):
   const primeiraAtrib = atribuicoes[0];
   // Origem inicial: a primeira submissão do contato (não é sobrescrita por retornos).
   // Os UTMs do formulário são a base; a atribuição de anúncio (ad_attribution), quando existe, prevalece.
-  const origemInicial = (primeira?.source ?? {}) as Record<string, unknown>;
-  const origemRecente = (ultima?.source ?? {}) as Record<string, unknown>;
+  // Toques de origem: submissões do formulário e interações de retorno com atribuição (commercialActivity).
+  // Ordenados por tempo: o primeiro é a origem inicial; o último, a origem mais recente.
+  const toques: { quando: number; id: string; origem: Record<string, unknown> }[] = [
+    ...submissoes.map((s) => ({ quando: s.receivedAt.getTime(), id: `sub:${s.id}`, origem: (s.source ?? {}) as Record<string, unknown> })),
+    ...atividades
+      .filter((a) => a.attribution && typeof a.attribution === "object")
+      .map((a) => ({ quando: a.occurredAt.getTime(), id: `act:${a.id}`, origem: a.attribution as Record<string, unknown> })),
+  ].sort((a, b) => a.quando - b.quando);
+  const primeiroToque = toques[0];
+  const ultimoToque = toques[toques.length - 1];
+  const origemInicial = (primeiroToque?.origem ?? {}) as Record<string, unknown>;
+  const origemRecente = (ultimoToque?.origem ?? {}) as Record<string, unknown>;
   const rastro: Record<string, unknown> = {
     ...formularioUtm(origemInicial),
     ...((primeiraAtrib?.raw ?? {}) as Record<string, unknown>),
@@ -170,7 +179,7 @@ export async function getCardDetalhe(organizationId: string, contactId: string):
       termo: texto(rastro.utm_term),
       // Última interação, só quando difere da origem inicial (não substitui a origem).
       ultimaOrigem:
-        ultima && primeira && ultima.id !== primeira.id
+        ultimoToque && primeiroToque && ultimoToque.id !== primeiroToque.id
           ? { canal: canalDoFormulario(origemRecente), campanha: texto(origemRecente.utm_campaign) }
           : null,
       parametros: Object.entries(rastro)
