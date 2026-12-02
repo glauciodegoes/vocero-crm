@@ -311,6 +311,16 @@ export async function getOrCreateConversation(
       .where(eq(schema.conversation.id, existing.id));
     existing.channelThreadRef = opts.threadRef;
   }
+  // Una conversación por contacto. Si el contacto de WhatsApp llenó el formulario
+  // primero, su conversación es de "formulario" (sin envío). Cuando escribe por
+  // WhatsApp, esa conversación pasa a WhatsApp para que la respuesta salga por el canal.
+  if ((opts?.channel ?? "whatsapp") === "whatsapp" && existing.channel === "formulario") {
+    await db
+      .update(schema.conversation)
+      .set({ channel: "whatsapp", updatedAt: new Date() })
+      .where(eq(schema.conversation.id, existing.id));
+    existing.channel = "whatsapp";
+  }
   return existing;
 }
 
