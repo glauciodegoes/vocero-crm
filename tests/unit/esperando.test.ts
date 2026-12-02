@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { t as traducir } from "@/i18n";
 import {
   avisoEsperandoDeCookie,
   claveDeEspera,
@@ -162,8 +163,8 @@ describe("lib/esperando", () => {
     expect(nuevasParaAvisar(esperas, vistas)).toEqual([]);
     const otraVez = esperasDe([conv("a", 2)], min(20).getTime());
     expect(nuevasParaAvisar(otraVez, vistas).map((e) => e.id)).toEqual(["a"]);
-    expect(textoAviso(nuevas)).toBe("Cliente a lleva 20 min esperando a una persona");
-    expect(textoAviso([...nuevas, ...nuevas])).toBe("2 clientes llevan más de 15 min esperando a una persona");
+    expect(textoAviso(nuevas, (c, v) => traducir(c, "es-ES", v))).toBe("Cliente a lleva 20 min esperando a una persona");
+    expect(textoAviso([...nuevas, ...nuevas], (c, v) => traducir(c, "es-ES", v))).toBe("2 clientes llevan más de 15 min esperando a una persona");
   });
 });
 

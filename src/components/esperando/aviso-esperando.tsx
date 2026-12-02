@@ -94,7 +94,7 @@ export function AvisoEsperando({
     if (document.visibilityState !== "visible" && permisoAvisos() === "granted") {
       void mostrarAvisoSistema({
         titulo: "Esperando a una persona",
-        cuerpo: textoAviso(nuevas),
+        cuerpo: textoAviso(nuevas, t),
         tag: "esperando",
         url: urlParaAtender(nuevas),
         alAbrir: (url) => abrirConversacionDeAviso(url, (u) => router.push(u)),
@@ -181,7 +181,7 @@ export function AvisoEsperando({
             </span>
             <div className="min-w-0 flex-1">
               <p id="esperando-aviso-titulo" className="text-[14px] font-semibold leading-snug">
-                {textoAviso(mostrarAviso)}
+                {textoAviso(mostrarAviso, t)}
               </p>
               {mostrarAviso.length > 1 && (
                 <p className="mt-1 truncate text-[12.5px] text-text-3">
@@ -192,7 +192,7 @@ export function AvisoEsperando({
             <button
               type="button"
               onClick={() => setAviso(null)}
-              aria-label="Cerrar el aviso"
+              aria-label={t("esperando.aviso_fechar_aviso")}
               className="shrink-0 rounded-md p-1 text-text-3 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <X className="h-4 w-4" strokeWidth={2} />
@@ -210,17 +210,17 @@ export function AvisoEsperando({
               }}
               className="rounded-md bg-brand px-3 py-1.5 text-[13px] font-semibold text-brand-fg hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Atender
+              {t("esperando.aviso_atender")}
             </button>
             <button
               type="button"
               onClick={() => setAviso(null)}
               className="rounded-md px-3 py-1.5 text-[13px] font-semibold text-text-2 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Cerrar
+              {t("esperando.aviso_fechar")}
             </button>
             <span className="ml-auto flex items-center gap-1 text-[12px] text-text-3">
-              {sonido ? "Con sonido" : "Sin sonido"}
+              {sonido ? t("esperando.aviso_com_som") : t("esperando.aviso_sem_som")}
               {botonSonido}
             </span>
           </div>

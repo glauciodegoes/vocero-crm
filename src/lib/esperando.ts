@@ -124,12 +124,16 @@ export function nuevasParaAvisar(
 }
 
 /** «Ana lleva 16 min esperando a una persona» o «3 clientes llevan más de 15 min…». */
-export function textoAviso(nuevas: readonly Espera[], umbral = UMBRAL_AVISO_MIN): string {
+export function textoAviso(
+  nuevas: readonly Espera[],
+  t: (clave: string, params?: Record<string, string | number>) => string,
+  umbral = UMBRAL_AVISO_MIN
+): string {
   if (nuevas.length === 1) {
     const e = nuevas[0]!;
-    return `${e.nombre} lleva ${textoMinutos(e.minutos)} esperando a una persona`;
+    return t("esperando.aviso_um", { nome: e.nombre, lleva: textoMinutos(e.minutos) });
   }
-  return `${nuevas.length} clientes llevan más de ${umbral} min esperando a una persona`;
+  return t("esperando.aviso_varios", { total: nuevas.length, umbral });
 }
 
 /* ---- Lo que ya se le avisó a cada persona, en este navegador ---- */
