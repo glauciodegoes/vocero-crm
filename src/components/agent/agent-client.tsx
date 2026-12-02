@@ -273,7 +273,7 @@ function RolSection({
             <li key={h.clave} className="flex items-start justify-between gap-3 rounded-md border p-3">
               <div>
                 <p className="text-sm font-medium">{h.etiqueta}</p>
-                <p className="text-xs text-muted-foreground">{h.descripcion}</p>
+                <p className="text-xs text-muted-foreground">{t(h.descripcion)}</p>
               </div>
               <Switch
                 checked={h.fija ? true : encendida(h.clave)}

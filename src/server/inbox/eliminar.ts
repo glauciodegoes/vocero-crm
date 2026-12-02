@@ -163,6 +163,17 @@ export async function eliminarConversacion(
     ];
 
     if (todoElContacto) {
+      // Atividades comerciais prendem o contato (RESTRICT). Quando a persona inteira sai,
+      // suas atividades saem junto, na mesma transação.
+      await tx
+        .delete(schema.commercialActivity)
+        .where(
+          scoped(
+            schema.commercialActivity.organizationId,
+            organizationId,
+            eq(schema.commercialActivity.contactId, contact.id)
+          )
+        );
       await tx
         .delete(schema.contact)
         .where(
