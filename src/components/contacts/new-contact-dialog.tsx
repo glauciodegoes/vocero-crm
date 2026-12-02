@@ -119,7 +119,7 @@ export function NewContactDialog({
               id="nc-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ferretería La Central"
+              placeholder="Ferragens Central"
             />
           </div>
 
@@ -187,7 +187,7 @@ export function NewContactDialog({
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Me lo pasó Juan; tiene taller de motos…"
+              placeholder="Me passou o João; tem oficina de motos…"
             />
           </div>
         </div>

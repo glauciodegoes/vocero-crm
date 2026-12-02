@@ -108,7 +108,7 @@ export function TeamClient() {
                 id="team-password"
                 value={tempPassword}
                 onChange={(e) => setTempPassword(e.target.value)}
-                placeholder="mínimo 8 caracteres"
+                placeholder="mínimo de 8 caracteres"
               />
               <Button variant="outline" onClick={generatePassword}>
                 Generar

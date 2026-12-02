@@ -132,7 +132,7 @@ export function QuickRepliesClient() {
                   id="qr-atajo"
                   value={atajo}
                   onChange={(e) => setAtajo(e.target.value)}
-                  placeholder="horario"
+                  placeholder="funcionamento"
                   maxLength={40}
                   autoFocus
                 />
@@ -149,7 +149,7 @@ export function QuickRepliesClient() {
                   onChange={(e) => setTexto(e.target.value)}
                   rows={4}
                   maxLength={TEXTO_MAX}
-                  placeholder="Abrimos de lunes a sábado de 8:00 a 19:00."
+                  placeholder="Atendemos de segunda a sábado, das 8h às 19h."
                 />
               </div>
               {error && (

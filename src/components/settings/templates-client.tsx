@@ -441,7 +441,7 @@ function CreateForm({
             <Label htmlFor="tpl-name">Nombre interno</Label>
             <Input
               id="tpl-name"
-              placeholder="seguimiento_cotizacion"
+              placeholder="acompanhamento_orcamento"
               value={name}
               onChange={(e) => setName(normalizeName(e.target.value))}
               maxLength={60}

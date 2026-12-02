@@ -208,7 +208,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
                   id="ak-nombre"
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
-                  placeholder="n8n de seguimiento"
+                  placeholder="n8n de acompanhamento"
                   maxLength={80}
                   autoFocus
                 />

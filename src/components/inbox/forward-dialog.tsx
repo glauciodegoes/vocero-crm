@@ -146,7 +146,7 @@ export function ForwardDialog({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             disabled={sending}
-            placeholder="Nombre o teléfono"
+            placeholder="Nome ou telefone"
             className="mt-1"
           />
         </label>
