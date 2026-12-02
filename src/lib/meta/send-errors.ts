@@ -16,7 +16,7 @@ const DESCRIPTIONS: Record<number, string> = {
   131047:
     "Pasaron más de 24 h desde el último mensaje del cliente: solo se puede reabrir con una plantilla aprobada.",
   131048:
-    "Meta frenó el envío por límite de spam en tu número. Baja el ritmo de envíos y revisa la calidad del número.",
+    "A Meta bloqueou o envio por limite de spam no seu número. Reduza o ritmo de envios e verifique a qualidade do número.",
   131026:
     "El destinatario no puede recibir mensajes de WhatsApp (número inexistente, sin cuenta o que no acepta mensajes de empresas).",
   131031:
@@ -54,6 +54,6 @@ export function describeSendError(
   const known = code != null ? DESCRIPTIONS[code] : undefined;
   // `||` y no `??`: Meta a veces manda el texto vacío o en blanco, y un
   // mensaje de error vacío es tan inútil como el triángulo mudo.
-  const base = known || detail?.trim() || "Meta rechazó el envío";
+  const base = known || detail?.trim() || "A Meta recusou o envio";
   return code != null ? `${base} (Meta ${code})` : base;
 }

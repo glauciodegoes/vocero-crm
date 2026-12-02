@@ -477,4 +477,6 @@ export const ES = {
   "agente.sem_cerebro.a": "Vocero funciona como bandeja manual: tus clientes reciben lo que contestes tú. Para que un agente conteste, levántalo al lado del CRM y pon",
   "agente.sem_cerebro.b": "y",
   "agente.sem_cerebro.c": "en el entorno.",
+  "agente.apagado_detalhe": "Enciéndelo con el interruptor de arriba para que conteste. Mientras tanto nadie contesta en automático: los mensajes esperan en la bandeja.",
+  "agente.ultima_chamada_nota": "La última llamada de tu agente se cuenta desde el último arranque del CRM.",
 };

@@ -120,7 +120,7 @@ export function AdsClient() {
       const body = (await res?.json().catch(() => null)) as
         | { error?: { message?: string } }
         | null;
-      setError(body?.error?.message ?? "No se pudo guardar");
+      setError(body?.error?.message ?? "Não foi possível salvar");
       return;
     }
     setToken("");
@@ -167,7 +167,7 @@ export function AdsClient() {
           ) : null}
 
           <div className="space-y-1.5">
-            <Label htmlFor="capi-dataset">ID del dataset</Label>
+            <Label htmlFor="capi-dataset">ID do dataset</Label>
             <Input
               id="capi-dataset"
               value={datasetId}
@@ -186,7 +186,7 @@ export function AdsClient() {
               id="capi-token"
               value={token}
               onChange={(e) => setToken(e.target.value)}
-              placeholder="Déjalo vacío para reusar el de WhatsApp"
+              placeholder="Deixe vazio para reutilizar o do WhatsApp"
               autoComplete="off"
             />
             <p className="text-xs text-muted-foreground">
@@ -196,7 +196,7 @@ export function AdsClient() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="capi-stage">¿Qué etapa es un lead calificado?</Label>
+            <Label htmlFor="capi-stage">Qual etapa é um lead qualificado?</Label>
             <select
               id="capi-stage"
               value={qualifiedStageId}

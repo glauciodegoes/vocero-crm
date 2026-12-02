@@ -49,14 +49,14 @@ export const POST = withAuth(async (session) => {
     return apiError(
       409,
       "sin_cerebro",
-      "Conecta tu agente para correr el Laboratorio: prueba al cerebro que contesta a tus clientes"
+      "Conecte seu agente para rodar o Laboratório: teste o cérebro que responde aos seus clientes"
     );
   }
   if (!(await isAiConfiguredFor(session.organizationId))) {
     return apiError(
       409,
       "ai_not_configured",
-      "Configura tu proveedor de IA en Ajustes → IA para correr el Laboratorio"
+      "Configure seu provedor de IA em Configurações → IA para rodar o Laboratório"
     );
   }
   try {

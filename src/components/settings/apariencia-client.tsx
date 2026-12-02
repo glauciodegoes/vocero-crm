@@ -76,7 +76,7 @@ export function AparienciaClient({
 
   function usarLaDelNegocio() {
     guardarAparienciaPropia(null);
-    setAviso("Ahora ves la apariencia del equipo.");
+    setAviso("Agora você vê a aparência da equipe.");
     router.refresh();
     setTimeout(() => window.location.reload(), 50);
   }
@@ -94,10 +94,10 @@ export function AparienciaClient({
     setGuardando(false);
     if (!res?.ok) {
       const d = (await res?.json().catch(() => null)) as { error?: { message?: string } } | null;
-      setError(d?.error?.message ?? "No se pudo guardar. Revisa la conexión.");
+      setError(d?.error?.message ?? "Não foi possível salvar. Verifique a conexão.");
       return;
     }
-    setAviso("Aplicada a todo el equipo: la ve quien no eligió la suya.");
+    setAviso("Aplicada a toda a equipe: quem não escolheu a sua a vê.");
     router.refresh();
   }
 
@@ -137,7 +137,7 @@ export function AparienciaClient({
                     {activo && <Check className="h-4 w-4 shrink-0 text-brand-ink" strokeWidth={2.2} aria-hidden />}
                   </span>
                   <span className="block px-1 pb-0.5 text-[11.5px] leading-snug text-text-3">
-                    {id === "propio" ? "Tus tres colores." : TEMAS[id].descripcion}
+                    {id === "propio" ? "Suas três cores." : TEMAS[id].descripcion}
                   </span>
                 </button>
               );
@@ -187,7 +187,7 @@ export function AparienciaClient({
       <Card>
         <CardHeader>
           <CardTitle>Letra, tamaño y densidad</CardTitle>
-          <CardDescription>Para ver mejor o para ver más a la vez.</CardDescription>
+          <CardDescription>Para ver melhor ou para ver mais coisas ao mesmo tempo.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <fieldset>
@@ -231,16 +231,16 @@ export function AparienciaClient({
       <div className="space-y-3">
         <p className="text-[13px] text-text-3">
           {propia
-            ? "Tus cambios se guardan solos, solo para ti y en este equipo."
+            ? "Suas mudanças são salvas sozinhas, só para você e neste equipamento."
             : delNegocio
-              ? "Estás viendo la apariencia del equipo. Lo que cambies se guarda solo para ti."
-              : "Estás viendo la apariencia de siempre de Vocero. Lo que cambies se guarda solo para ti."}
+              ? "Você está vendo a aparência da equipe. O que mudar fica salvo só para você."
+              : "Você está vendo a aparência padrão do Vocero. O que mudar fica salvo só para você."}
         </p>
         <div className="flex flex-wrap gap-2">
           {/* Solo dueño y administradores: lo ven todos los que no eligieron la suya. */}
           {puedeConfigurar && (
             <Button onClick={() => void guardarDelNegocio()} disabled={guardando || (a.tema === "propio" && !propio.ok)}>
-              {guardando ? "Aplicando…" : "Aplicar a todo el equipo"}
+              {guardando ? "Aplicando…" : "Aplicar a toda a equipe"}
             </Button>
           )}
           {propia && (

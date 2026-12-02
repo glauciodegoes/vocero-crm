@@ -77,7 +77,7 @@ export function ResultadosMensajes({
   }, [q]);
 
   return (
-    <section aria-label="Mensajes encontrados" data-resultados-mensajes>
+    <section aria-label="Mensagens encontradas" data-resultados-mensajes>
       <TituloSeccion>Mensajes</TituloSeccion>
       {estado.fase === "cargando" ? (
         <p className="px-4 py-3 text-xs text-text-3">Buscando nas mensagens…</p>

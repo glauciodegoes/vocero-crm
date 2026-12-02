@@ -25,8 +25,8 @@ describe("describeSendError (fallo real del 2026-08-05)", () => {
   });
 
   it("sin código ni texto → mensaje honesto, nunca vacío", () => {
-    expect(describeSendError(null)).toBe("Meta rechazó el envío");
-    expect(describeSendError(undefined, "   ")).toBe("Meta rechazó el envío");
+    expect(describeSendError(null)).toBe("A Meta recusou o envio");
+    expect(describeSendError(undefined, "   ")).toBe("A Meta recusou o envio");
   });
 
   it("sin código pero con texto → usa el texto tal cual", () => {

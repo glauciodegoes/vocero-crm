@@ -57,7 +57,7 @@ export function BlockDialog({
     // sobre un datetime-local bloqueaba la hora del reloj de quien miraba).
     const startUtc = blockStartUtc(day, time, timezone);
     if (!startUtc) {
-      setError("Esa hora no existe en la zona del negocio");
+      setError("Esse horário não existe no fuso do negócio");
       return;
     }
     setBusy(true);
@@ -143,7 +143,7 @@ export function BlockDialog({
             id="bloqueo-nota"
             value={notes}
             maxLength={120}
-            placeholder="Comida con proveedor"
+            placeholder="Almoço com fornecedor"
             onChange={(e) => setNotes(e.target.value)}
           />
         </div>

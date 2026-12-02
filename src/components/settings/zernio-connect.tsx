@@ -71,7 +71,7 @@ export function ZernioConnect({
         error?: { message?: string; details?: { accounts?: Candidate[] } };
       } | null;
       setCandidates(data?.error?.details?.accounts ?? []);
-      setError(data?.error?.message ?? "No se pudo conectar. Intenta de nuevo.");
+      setError(data?.error?.message ?? "Não foi possível conectar. Tente de novo.");
       return;
     }
     const data = (await res.json().catch(() => ({}))) as Saved;
@@ -169,14 +169,14 @@ export function ZernioConnect({
           {saved.webhook?.ok && (
             <p className="text-success-text opacity-80">
               {saved.webhook.created
-                ? "Vocero dio de alta su webhook en tu Zernio, limitado a tus cuentas conectadas."
-                : "El webhook de tu Zernio quedó actualizado y limitado a tus cuentas conectadas."}
+                ? "O Vocero cadastrou o webhook no seu Zernio, limitado às suas contas conectadas."
+                : "O webhook do seu Zernio foi atualizado e limitado às suas contas conectadas."}
             </p>
           )}
           {saved.health && saved.health.level !== "ok" && <Aviso>{saved.health.message}</Aviso>}
           {saved.webhook && !saved.webhook.ok && (
             <Aviso>
-              {saved.webhook.message ?? "No se pudo dar de alta el webhook en Zernio."}{" "}
+              {saved.webhook.message ?? "Não foi possível cadastrar o webhook no Zernio."}{" "}
               <Link href="/settings/channels" className="font-semibold underline">
                 Ver el estado de los canales
               </Link>

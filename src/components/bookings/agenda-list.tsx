@@ -102,7 +102,7 @@ export function AgendaList({
                     </span>
                   </span>
                   {hasDeliveryIssue(b) && (
-                    <AlertTriangle aria-label="Sin enlace de la reunión" className="h-4 w-4 shrink-0 text-warning-text" />
+                    <AlertTriangle aria-label="Sem link da reunião" className="h-4 w-4 shrink-0 text-warning-text" />
                   )}
                   {b.meetingLink && b.status === "agendada" && (
                     <Video aria-label="Tiene enlace de reunión" className="hidden h-4 w-4 shrink-0 text-text-3 sm:block" />

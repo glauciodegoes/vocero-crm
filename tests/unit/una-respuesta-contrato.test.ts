@@ -132,7 +132,7 @@ describe("el traspaso sin_respuesta", () => {
   });
 
   it("tiene etiqueta en el hilo y en Resultados", () => {
-    expect(textoTraspaso("sin_respuesta")).toMatch(/no logró contestar/);
+    expect(textoTraspaso("sin_respuesta")).toMatch(/não conseguiu responder/);
     expect(HANDOFF_LABEL.sin_respuesta).toBeTruthy();
   });
 });

@@ -40,10 +40,10 @@ const PASOS = [
 ];
 
 const REGLAS = [
-  "La cuenta tiene que ser TikTok Business, registrada fuera de la Unión Europea, Suiza y Reino Unido, y con los mensajes directos abiertos.",
-  "Tú no puedes iniciar una conversación: solo contestar a quien te escribió.",
-  "Después del último mensaje del cliente puedes mandar hasta 10 mensajes, durante 48 horas. Para seguir, el cliente tiene que volver a escribir.",
-  "Cada mensaje es texto, de hasta 6,000 caracteres. Todavía no se envían imágenes desde aquí.",
+  "A conta precisa ser TikTok Business, registrada fora da União Europeia, Suíça e Reino Unido, com as mensagens diretas abertas.",
+  "Você não pode iniciar uma conversa: só responder a quem escreveu.",
+  "Depois da última mensagem do cliente você pode enviar até 10 mensagens, durante 48 horas. Para continuar, o cliente precisa escrever de novo.",
+  "Cada mensagem é texto, de até 6.000 caracteres. Ainda não se enviam imagens daqui.",
 ];
 
 export function TiktokClient() {
@@ -92,7 +92,7 @@ export function TiktokClient() {
             <p className="text-success-text opacity-80">
               Cuenta {connection.accountRef} · llave que termina en ····
               {connection.tokenLast4}
-              {connection.hasWebhookSecret ? " · firma del webhook activa" : ""}
+              {connection.hasWebhookSecret ? " · assinatura do webhook ativa" : ""}
             </p>
           </div>
           <Badge variant="success">TikTok activo</Badge>
@@ -101,7 +101,7 @@ export function TiktokClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Antes de conectar: lo que TikTok exige</CardTitle>
+          <CardTitle>Antes de conectar: o que o TikTok exige</CardTitle>
           <CardDescription>
             No son límites de este CRM: los pone TikTok a los mensajes directos
             de una cuenta de negocio.
@@ -134,7 +134,7 @@ export function TiktokClient() {
 
           <ZernioConnect
             endpoint="/api/settings/tiktok"
-            what="tu cuenta de TikTok"
+            what="sua conta do TikTok"
             idPrefix="tt"
             onSaved={() => void refetch()}
           />

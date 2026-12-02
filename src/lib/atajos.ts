@@ -16,11 +16,11 @@ type Tecla = {
 export const ATAJOS: { teclas: string[]; que: string; donde: "Cualquier pantalla" | "Bandeja" }[] = [
   { teclas: ["Ctrl", "K"], que: "Buscar una pantalla o una conversación", donde: "Cualquier pantalla" },
   { teclas: ["?"], que: "Ver estos atajos", donde: "Cualquier pantalla" },
-  { teclas: ["Alt", "J"], que: "Siguiente conversación de la lista", donde: "Bandeja" },
-  { teclas: ["Alt", "K"], que: "Conversación anterior", donde: "Bandeja" },
-  { teclas: ["/"], que: "Ir al buscador de la Bandeja", donde: "Bandeja" },
-  { teclas: ["Alt", "R"], que: "Escribir una respuesta", donde: "Bandeja" },
-  { teclas: ["Alt", "N"], que: "Escribir una nota interna", donde: "Bandeja" },
+  { teclas: ["Alt", "J"], que: "Próxima conversa da lista", donde: "Bandeja" },
+  { teclas: ["Alt", "K"], que: "Conversa anterior", donde: "Bandeja" },
+  { teclas: ["/"], que: "Ir à busca da Caixa de entrada", donde: "Bandeja" },
+  { teclas: ["Alt", "R"], que: "Escrever uma resposta", donde: "Bandeja" },
+  { teclas: ["Alt", "N"], que: "Escrever uma nota interna", donde: "Bandeja" },
 ];
 
 /** D4 — Un campo donde se escribe: ahí «?» y «/» son letras, no atajos. */

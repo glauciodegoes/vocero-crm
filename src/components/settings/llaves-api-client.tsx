@@ -29,7 +29,7 @@ const PERMISOS: { scope: Scope; titulo: string; detalle: string }[] = [
     scope: "send",
     titulo: "api.escopo.mensagens",
     detalle:
-      "Escribirle a tus clientes por WhatsApp. Pausa la IA de esa conversación, igual que contestar desde la Bandeja.",
+      "Escrever para os seus clientes pelo WhatsApp. Pausa a IA dessa conversa, igual a responder pela Caixa de entrada.",
   },
   {
     scope: "configure",
@@ -98,7 +98,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
       | { secret?: string; key?: Llave; error?: { message?: string } }
       | null;
     if (!res?.ok || !d?.secret) {
-      setError(d?.error?.message ?? "No se pudo crear la llave. Revisa la conexión.");
+      setError(d?.error?.message ?? "Não foi possível criar a chave. Verifique a conexão.");
       return;
     }
     setRecien({ nombre, secreto: d.secret });

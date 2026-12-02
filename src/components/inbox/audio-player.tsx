@@ -315,7 +315,7 @@ export function AudioPlayer({ src, className }: { src: string; className?: strin
           ref={ondaRef}
           role="slider"
           tabIndex={0}
-          aria-label="Posición del audio"
+          aria-label="Posição do áudio"
           aria-valuemin={0}
           aria-valuemax={Math.round(duracion ?? 0)}
           aria-valuenow={Math.round(actual)}

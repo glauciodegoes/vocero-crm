@@ -46,13 +46,13 @@ const FIELDS: Record<ExternalConnector, Field[]> = {
       name: "refreshToken",
       label: "Refresh token",
       secret: true,
-      help: "Se obtiene una sola vez autorizando tu propia app.",
+      help: "Obtém-se uma só vez, autorizando o seu próprio app.",
     },
     {
       name: "calendarId",
       label: "Calendario",
       placeholder: "primary",
-      help: "Déjalo en «primary» para tu calendario principal.",
+      help: "Deixe em «primary» para o seu calendário principal.",
     },
   ],
 };
@@ -60,18 +60,18 @@ const FIELDS: Record<ExternalConnector, Field[]> = {
 /** Lo que hay que saber ANTES de pegar nada. Son los tropiezos reales. */
 const HELP: Record<ExternalConnector, { title: string; items: string[] }> = {
   zoom: {
-    title: "Crea una app Server-to-Server OAuth en el Marketplace de Zoom",
+    title: "Crie um app Server-to-Server OAuth no Marketplace do Zoom",
     items: [
-      "Copia de ahí el Account ID, el Client ID y el Client Secret.",
+      "Copie dali o Account ID, o Client ID e o Client Secret.",
       "Dale los cuatro permisos: crear, actualizar y borrar reunión, y leer el usuario (meeting:write, meeting:update, meeting:delete y user:read).",
       "El de leer usuario es el que usa el botón «Probar»: sin él la conexión falla aunque las credenciales sean correctas.",
     ],
   },
   google: {
-    title: "Crea un proyecto en Google Cloud con la API de Calendar activada",
+    title: "Crie um projeto no Google Cloud com a API do Calendar ativada",
     items: [
-      "Necesitas Client ID, Client Secret y un refresh token con el permiso de eventos de calendario (calendar.events).",
-      "IMPORTANTE: publica tu app OAuth «en producción». Si la dejas en modo prueba, Google revoca el permiso a los 7 días y las citas dejarán de crear su enlace sin previo aviso.",
+      "Você precisa de Client ID, Client Secret e um refresh token com a permissão de eventos de calendário (calendar.events).",
+      "IMPORTANTE: publique seu app OAuth «em produção». Se deixá-lo em modo de teste, o Google revoga a permissão em 7 dias e as reuniões deixarão de criar o link sem aviso prévio.",
     ],
   },
 };

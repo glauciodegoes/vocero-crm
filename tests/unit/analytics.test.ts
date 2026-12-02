@@ -157,7 +157,7 @@ describe("unirFuentes", () => {
       ["desconocida", 3, 0, 0],
     ]);
     expect(filas[0]!.label).toBe("Anuncio");
-    expect(filas.at(-1)!.label).toBe("Sin identificar");
+    expect(filas.at(-1)!.label).toBe("Não identificado");
     // La tasa de la fila es ventas entre prospectos, calculada en el servidor.
     expect(filas[0]!.winRate).toEqual({ value: 25, sample: 4, reliable: false });
     expect(filas.at(-1)!.winRate.value).toBeNull();

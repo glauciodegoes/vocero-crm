@@ -98,7 +98,7 @@ export function AnuncioOrigen({ anuncio }: { anuncio: AnuncioDto }) {
       <div className="mt-2 space-y-0.5 text-[11px] text-text-3">
         <p>
           Primer mensaje · {fecha}
-          {anuncio.mediaType === "video" ? " · con video" : ""}
+          {anuncio.mediaType === "video" ? " · com vídeo" : ""}
         </p>
         {anuncio.sourceId && (
           <p className="truncate font-mono" title={anuncio.sourceId}>
@@ -107,7 +107,7 @@ export function AnuncioOrigen({ anuncio }: { anuncio: AnuncioDto }) {
         )}
         {/* Solo la presencia, y solo en una instancia que atribuye: el valor
             del identificador de clic no sale del servidor. */}
-        {anuncio.hasCtwaClid && <p>Meta identificó el clic</p>}
+        {anuncio.hasCtwaClid && <p>A Meta identificou o clique</p>}
       </div>
 
       {anuncio.sourceUrl && (

@@ -145,10 +145,10 @@ export function settingsSections({
   ];
   if (atribucion) negocio.push({ href: "/settings/ads", label: "Anúncios" });
   // 069 — llaves de la API, el MCP y las apps conectadas (claude.ai, ChatGPT…).
-  if (api) negocio.push({ href: "/settings/api", label: "API y MCP" });
+  if (api) negocio.push({ href: "/settings/api", label: "API e MCP" });
 
   return [
-    { title: "Canales", links: canales },
+    { title: "Canais", links: canales },
     { title: "Agente", links: agente },
     { title: "Negocio", links: negocio },
   ];

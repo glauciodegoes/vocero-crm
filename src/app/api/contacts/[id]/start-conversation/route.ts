@@ -62,7 +62,7 @@ export const POST = withAuth(async (session, req: Request, ctx: Params) => {
     return apiError(
       409,
       "window_open",
-      "Esta persona te escribió hace menos de 24 h: puedes responderle directo desde la Bandeja, sin plantilla"
+      "Esta pessoa escreveu há menos de 24 h: você pode responder direto na Caixa de entrada, sem modelo"
     );
   }
 

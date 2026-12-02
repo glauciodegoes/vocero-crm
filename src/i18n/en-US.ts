@@ -477,4 +477,6 @@ export const EN = {
   "agente.sem_cerebro.a": "Vocero works as a manual inbox: your customers get what you reply. For an agent to reply, run it next to the CRM and set",
   "agente.sem_cerebro.b": "and",
   "agente.sem_cerebro.c": "in the environment.",
+  "agente.apagado_detalhe": "Turn it on with the switch above so it can reply. Meanwhile nobody replies automatically: messages wait in the inbox.",
+  "agente.ultima_chamada_nota": "Your agent's last call is counted since the CRM last started.",
 };

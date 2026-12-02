@@ -80,7 +80,7 @@ export function StageManager({
         setDeleting(stage);
         return;
       }
-      setError(data?.error?.message ?? "No se pudo eliminar");
+      setError(data?.error?.message ?? "Não foi possível excluir");
       return;
     }
     setDeleting(null);
@@ -116,7 +116,7 @@ export function StageManager({
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Eliminar etapa"
+                  aria-label="Excluir etapa"
                   onClick={() => void remove(s, null)}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -180,7 +180,7 @@ export function StageManager({
 
         <div className="mt-4 flex gap-2 border-t pt-4">
           <Input
-            placeholder="Nueva etapa…"
+            placeholder="Nova etapa…"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => {

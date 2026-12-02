@@ -70,7 +70,7 @@ export function AmountDialog({
         ) : (
           <p className="mt-1 text-xs text-text-3">
             {parsed === null
-              ? "Déjalo vacío para quitar el monto."
+              ? "Deixe vazio para remover o valor."
               : `Se guardará como ${formatMoneyCents(parsed, currency)}`}
           </p>
         )}

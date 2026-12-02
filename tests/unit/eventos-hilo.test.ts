@@ -39,10 +39,10 @@ describe("054 — cambios de etapa", () => {
 
 describe("054 — traspaso a una persona", () => {
   it("con las palabras del panel del contacto", () => {
-    expect(textoTraspaso("cliente")).toBe("La IA se pausó: el cliente pidió un humano");
-    expect(textoTraspaso("hostilidad")).toBe("La IA se pausó: el cliente se puso agresivo y el agente se retiró");
-    expect(textoTraspaso(null)).toBe("La IA se pausó");
-    expect(textoTraspaso("desconocido")).toBe("La IA se pausó");
+    expect(textoTraspaso("cliente")).toBe("A IA foi pausada: el cliente pidió un humano");
+    expect(textoTraspaso("hostilidad")).toBe("A IA foi pausada: el cliente se puso agresivo y el agente se retiró");
+    expect(textoTraspaso(null)).toBe("A IA foi pausada");
+    expect(textoTraspaso("desconocido")).toBe("A IA foi pausada");
   });
 });
 

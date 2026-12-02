@@ -63,16 +63,14 @@ export function BrainStatusCard({
               rel="noreferrer"
               className="inline-flex items-center gap-0.5 whitespace-nowrap font-medium text-brand-text underline underline-offset-2 hover:text-brand"
             >
-              Cómo conectarlo
+              {t("onb.brain.cta")}
               <ArrowUpRight aria-hidden className="h-3.5 w-3.5" strokeWidth={1.8} />
             </a>
           </Callout>
         )}
         {status.warning === "apagado" && (
           <Callout tone="warning" icon={AlertTriangle} title={t("agente.conectado_desligado")}>
-            Enciéndelo con el interruptor de arriba para que conteste. Mientras
-            tanto nadie contesta en automático: los mensajes esperan en la
-            bandeja.
+            {t("agente.apagado_detalhe")}
           </Callout>
         )}
 
@@ -104,8 +102,7 @@ export function BrainStatusCard({
 
         {lastSeenAt && (
           <p className="text-[11px] text-text-3">
-            La última llamada de tu agente se cuenta desde el último arranque del
-            CRM.
+            {t("agente.ultima_chamada_nota")}
           </p>
         )}
       </CardContent>

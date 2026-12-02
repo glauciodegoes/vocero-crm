@@ -477,4 +477,6 @@ export const PT = {
   "agente.sem_cerebro.a": "O Vocero funciona como caixa manual: seus clientes recebem o que você responder. Para um agente responder, suba-o ao lado do CRM e configure",
   "agente.sem_cerebro.b": "e",
   "agente.sem_cerebro.c": "no ambiente.",
+  "agente.apagado_detalhe": "Ligue-o com a chave de cima para que ele responda. Enquanto isso ninguém responde automaticamente: as mensagens ficam esperando na Caixa de entrada.",
+  "agente.ultima_chamada_nota": "A última chamada do seu agente é contada desde o último início do CRM.",
 };

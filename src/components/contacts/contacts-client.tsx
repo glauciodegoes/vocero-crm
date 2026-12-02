@@ -120,7 +120,7 @@ export function ContactsClient() {
             <select
               value={stage}
               onChange={(e) => setStage(e.target.value)}
-              aria-label="Filtrar por etapa del embudo"
+              aria-label="Filtrar por etapa do funil"
               className="h-9 rounded-md border border-input bg-card px-2 text-sm"
             >
               <option value="all">Toda etapa</option>
@@ -166,7 +166,7 @@ export function ContactsClient() {
               icon={Users}
               className="h-full"
               title={t("contatos.sem_contatos")}
-              description="Cada persona que escriba a tu WhatsApp quedará registrada aquí automáticamente."
+              description="Cada pessoa que escrever para o seu WhatsApp será registrada aqui automaticamente."
             />
           )
         ) : (
@@ -194,7 +194,7 @@ export function ContactsClient() {
                     {c.aiPaused && (
                       <Badge
                         variant="warning"
-                        title="El agente no le responde a este contacto: lo atiendes tú"
+                        title="O agente não responde a este contato: você atende"
                       >
                         <BotOff className="mr-1 h-3 w-3" strokeWidth={1.8} />
                         {t("contatos.sem_agente")}
@@ -234,7 +234,7 @@ export function ContactsClient() {
                     <Send className="h-4 w-4" />
                   </Button>
                   <Link href={`/inbox?contact=${c.id}`}>
-                    <Button variant="ghost" size="icon" aria-label="Abrir conversación">
+                    <Button variant="ghost" size="icon" aria-label="Abrir conversa">
                       <MessageSquareText className="h-4 w-4" />
                     </Button>
                   </Link>

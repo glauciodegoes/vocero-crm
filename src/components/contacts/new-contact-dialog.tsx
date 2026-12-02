@@ -70,7 +70,7 @@ export function NewContactDialog({
     setSaving(false);
 
     if (!res) {
-      setError("No se pudo guardar. Revisa tu conexión.");
+      setError("Não foi possível salvar. Verifique sua conexão.");
       return;
     }
     const data = (await res.json().catch(() => null)) as {
@@ -83,7 +83,7 @@ export function NewContactDialog({
       return;
     }
     if (!res.ok) {
-      setError(data?.error?.message ?? "No se pudo guardar el contacto");
+      setError(data?.error?.message ?? "Não foi possível salvar o contato");
       return;
     }
     onCreated();
@@ -135,7 +135,7 @@ export function NewContactDialog({
             />
             <p className="text-[11px] text-text-3">
               Escríbelo con espacios si quieres, pero{" "}
-              <strong>incluye el código de país</strong> (52 para México). Sin
+              <strong>inclua o código do país</strong> (52 para México). Sin
               él, WhatsApp no lo reconoce como la misma persona que te escriba
               después.
             </p>

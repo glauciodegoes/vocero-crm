@@ -47,7 +47,7 @@ export const POST = withAuth(async (session, req: Request, ctx: Params) => {
     return apiError(403, "sandbox_violation", "No se reenvían imágenes al Laboratorio");
   }
   if (!capabilitiesFor(target.conversation.channel).outboundMedia) {
-    return apiError(422, "invalid", "Esa conversación no admite imágenes; elige una de WhatsApp");
+    return apiError(422, "invalid", "Essa conversa não aceita imagens; escolha uma do WhatsApp");
   }
   const body = await parseBody(req, bodySchema);
   if (!body.ok) return body.response;

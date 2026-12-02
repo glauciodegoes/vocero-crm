@@ -101,7 +101,7 @@ export function BrandingClient({
       const data = (await res?.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setError(data?.error?.message ?? "No se pudo guardar");
+      setError(data?.error?.message ?? "Não foi possível salvar");
       return;
     }
     setSaved(true);
@@ -115,7 +115,7 @@ export function BrandingClient({
     <div className="max-w-2xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Marca del CRM</CardTitle>
+          <CardTitle>Marca do CRM</CardTitle>
           <CardDescription>
             Este CRM es tuyo: ponle el nombre de tu negocio y tu color. Se
             reflejan en toda la interfaz y en la pantalla de inicio de sesión.
@@ -135,7 +135,7 @@ export function BrandingClient({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="brand-currency">Moneda del negocio</Label>
+            <Label htmlFor="brand-currency">Moeda do negócio</Label>
             <select
               id="brand-currency"
               value={currency}

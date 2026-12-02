@@ -63,15 +63,15 @@ export function EntregasCard() {
     }).catch(() => null);
     setReintentando(false);
     if (!res?.ok) {
-      setAviso("No se pudo reintentar. Revisa la conexión con el servidor.");
+      setAviso("Não foi possível tentar de novo. Verifique a conexão com o servidor.");
       return;
     }
     const data = (await res.json()) as Entregas & { reintentados: number };
     setEstado(data);
     setAviso(
       data.agotados === 0 && data.pendientes === 0
-        ? `Listo: ${data.reintentados === 1 ? "entró el evento" : `entraron los ${data.reintentados} eventos`}.`
-        : "Se reintentó. Lo que vuelva a fallar sigue aquí."
+        ? `Listo: ${data.reintentados === 1 ? "entrou o evento" : `entraram os ${data.reintentados} eventos`}.`
+        : "Tentado de novo. O que falhar de novo continua aqui."
     );
   }
 

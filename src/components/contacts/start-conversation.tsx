@@ -67,14 +67,14 @@ export function StartConversation({
     if (!res?.ok) {
       // El fallo de Meta se explica aquí mismo (plantilla en pausa, número
       // que no la recibe…) en vez de perderse.
-      setError(data?.error?.message ?? "No se pudo iniciar la conversación");
+      setError(data?.error?.message ?? "Não foi possível iniciar a conversa");
       return;
     }
     onStarted(data?.conversationId ?? "");
   }
 
   if (templates === null) {
-    return <p className="text-xs text-text-3">Cargando plantillas…</p>;
+    return <p className="text-xs text-text-3">Carregando modelos…</p>;
   }
 
   if (templates.length === 0) {
@@ -141,7 +141,7 @@ export function StartConversation({
         onClick={() => void enviar()}
       >
         <Send className="mr-1.5 h-3.5 w-3.5" strokeWidth={1.7} />
-        {enviando ? "Enviando…" : "Iniciar conversación"}
+        {enviando ? "Enviando…" : "Iniciar conversa"}
       </Button>
       {error && <p className="text-xs text-danger-text">{error}</p>}
     </div>

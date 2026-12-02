@@ -175,12 +175,12 @@ export type ModoEsperando = (typeof MODOS_ESPERANDO)[number];
 
 export const ETIQUETA_MODO_ESPERANDO: Record<ModoEsperando, { titulo: string; cuando: string }> = {
   todo: {
-    titulo: "Cintillo y aviso a los 15 min",
+    titulo: "Faixa e aviso aos 15 min",
     cuando:
-      "Arriba de cualquier pantalla ves cuántos clientes esperan, y te avisamos cuando uno pasa de 15 minutos.",
+      "No topo de qualquer tela você vê quantos clientes esperam, e avisamos quando um passa de 15 minutos.",
   },
   solo_aviso: {
-    titulo: "Solo el aviso de los 15 min",
+    titulo: "Só o aviso aos 15 min",
     cuando: "esperando.cintillo_aviso",
   },
   nada: {

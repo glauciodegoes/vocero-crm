@@ -164,7 +164,7 @@ describe("paso 2: el proveedor de IA (la fila manda, el entorno es respaldo)", (
     });
     const rechazada = await paso("ai");
     expect(rechazada?.status).toBe("pending");
-    expect(rechazada?.problem).toMatch(/rechazó/);
+    expect(rechazada?.problem).toMatch(/recusou/);
 
     estadoIaDe.mockResolvedValue({
       activa: false,
@@ -229,7 +229,7 @@ describe("paso 4: la agenda, solo con AGENDA=on", () => {
     rows.set(schema.zoomCredentials, [{ status: "error" }]);
     const roto = await paso("calendar");
     expect(roto?.status).toBe("pending");
-    expect(roto?.problem).toMatch(/rechazó/);
+    expect(roto?.problem).toMatch(/recusou/);
 
     rows.set(schema.calendarSettings, [{ connector: "google", weeklyHours: HORAS }]);
     rows.set(schema.googleCredentials, [{ status: "connected" }]);

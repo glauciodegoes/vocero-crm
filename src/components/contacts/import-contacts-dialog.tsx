@@ -63,7 +63,7 @@ export function ImportContactsDialog({
       | (Result & { error?: { message?: string } })
       | null;
     if (!res?.ok || !data) {
-      setError(data?.error?.message ?? "No se pudo importar. Revisa tu conexión.");
+      setError(data?.error?.message ?? "Não foi possível importar. Verifique sua conexão.");
       return;
     }
     setResult({ created: data.created, existing: data.existing, paused: data.paused });
@@ -93,7 +93,7 @@ export function ImportContactsDialog({
           <div className="space-y-1 rounded-md border border-success-soft bg-success-tint px-3 py-2.5 text-[13px] text-success-text">
             <p>
               <strong>{result.created}</strong>{" "}
-              {result.created === 1 ? "contacto nuevo" : "contactos nuevos"}
+              {result.created === 1 ? "contato novo" : "contactos nuevos"}
               {result.existing > 0 && (
                 <>
                   {" "}

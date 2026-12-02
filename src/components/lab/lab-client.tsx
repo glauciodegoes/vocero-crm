@@ -518,7 +518,7 @@ function HallazgoCard({
           </Button>
         )}
         {applied && (
-          <span className="text-xs text-success">Agregado al conocimiento ✓</span>
+          <span className="text-xs text-success">Adicionado ao conhecimento ✓</span>
         )}
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
@@ -550,7 +550,7 @@ function HallazgoCard({
               onClick={() => void apply()}
               disabled={saving || !pregunta.trim() || !respuesta.trim()}
             >
-              {saving ? "Guardando…" : "Guardar en el KB"}
+              {saving ? "Guardando…" : "Salvar na base de conhecimento"}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
               Cancelar

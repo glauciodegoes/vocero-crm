@@ -47,7 +47,7 @@ export default async function AutorizarPage({ searchParams }: Props) {
   const v = await validarAutorizacion(negocio, { get: valor });
   if (!v.ok) {
     if ("redirigir" in v) redirect(v.redirigir);
-    return <Aviso titulo="No se puede conectar esta app" texto={v.mostrar} />;
+    return <Aviso titulo="Não é possível conectar este app" texto={v.mostrar} />;
   }
   const { peticion } = v;
 
@@ -59,7 +59,7 @@ export default async function AutorizarPage({ searchParams }: Props) {
     if (cruda) {
       return (
         <Aviso
-          titulo="Tu cuenta no tiene acceso a este negocio"
+          titulo="Sua conta não tem acesso a este negócio"
           texto={`Entraste como ${cruda.user.email}, que no es parte de «${negocio.name}». Pide que te inviten o entra con otra cuenta.`}
         />
       );
@@ -111,7 +111,7 @@ export default async function AutorizarPage({ searchParams }: Props) {
                   <span>
                     <span className="font-semibold">{PERMISOS_OAUTH[s].titulo}</span>
                     <span className="block text-xs text-text-3">
-                      {puede ? PERMISOS_OAUTH[s].detalle : "Solo un dueño o administrador del negocio puede conceder esto."}
+                      {puede ? PERMISOS_OAUTH[s].detalle : "Só um dono ou administrador do negócio pode conceder isto."}
                     </span>
                   </span>
                 </label>
@@ -119,8 +119,8 @@ export default async function AutorizarPage({ searchParams }: Props) {
             })}
           </fieldset>
           <p className="text-xs text-text-3">
-            La app actuará con tus permisos y solo sobre este negocio. No puede escribirle a tus clientes. Puedes
-            desconectarla cuando quieras en Ajustes → API.
+            O app agirá com as suas permissões e somente neste negócio. Não pode escrever para os seus clientes. Você pode
+            desconectá-lo quando quiser em Configurações → API.
           </p>
           <div className="flex gap-2">
             <Button type="submit" name="decision" value="permitir" className="flex-1">

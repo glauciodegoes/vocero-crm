@@ -135,11 +135,11 @@ export function ChannelsClient() {
     if (!res?.ok) {
       setNotice({
         ok: false,
-        text: data?.error?.message ?? "No se pudo dar de alta el webhook. Intenta de nuevo.",
+        text: data?.error?.message ?? "Não foi possível cadastrar o webhook. Tente de novo.",
       });
       return;
     }
-    const cuentas = data?.accounts === 1 ? "tu cuenta conectada" : `tus ${data?.accounts} cuentas conectadas`;
+    const cuentas = data?.accounts === 1 ? "sua conta conectada" : `tus ${data?.accounts} cuentas conectadas`;
     setNotice({
       ok: true,
       text: data?.created
@@ -152,7 +152,7 @@ export function ChannelsClient() {
   if (!rows) {
     return (
       <p className="text-sm text-muted-foreground">
-        {failed ? "No se pudo cargar el estado de los canales." : "Cargando…"}
+        {failed ? "Não foi possível carregar o estado dos canais." : "Cargando…"}
       </p>
     );
   }
@@ -165,7 +165,7 @@ export function ChannelsClient() {
       <Card>
         <CardHeader className="flex-row items-start justify-between gap-4 space-y-0">
           <div className="space-y-1.5">
-            <CardTitle>Estado de los canales</CardTitle>
+            <CardTitle>Estado dos canais</CardTitle>
             <CardDescription>
               Los canales encendidos en esta instancia: si están conectados,
               cuándo entró el último mensaje de un cliente y, si llegan por
@@ -219,7 +219,7 @@ export function ChannelsClient() {
                         <span className="text-text-2"> · {fecha(r.lastInboundAt)}</span>
                       </>
                     ) : (
-                      <span className="text-text-2">Todavía no entra ninguno por este canal</span>
+                      <span className="text-text-2">Ainda não entra nenhum por este canal</span>
                     )}
                   </dd>
 
@@ -267,10 +267,10 @@ export function ChannelsClient() {
                 onClick={() => void repair()}
               >
                 {repairing
-                  ? "Hablando con Zernio…"
+                  ? "Falando com o Zernio…"
                   : webhookMal
-                    ? "Reparar el webhook en Zernio"
-                    : "Volver a dar de alta el webhook"}
+                    ? "Reparar o webhook no Zernio"
+                    : "Cadastrar o webhook de novo"}
               </Button>
             ) : (
               <p className="text-sm text-text-2">
@@ -326,10 +326,10 @@ function Estado({ row }: { row: Row }) {
   const t = useT();
   if (!row.connected) return <Badge variant="secondary">{t("canais.nao_conectado")}</Badge>;
   if (row.status === "reconnect_required") {
-    return <Badge variant="destructive">Hay que reconectar</Badge>;
+    return <Badge variant="destructive">É preciso reconectar</Badge>;
   }
   const niveles = row.health ? [row.health.account.level, row.health.webhook.level] : [];
-  if (niveles.includes("error")) return <Badge variant="destructive">Con problemas</Badge>;
+  if (niveles.includes("error")) return <Badge variant="destructive">Com problemas</Badge>;
   if (niveles.includes("warn")) return <Badge variant="warning">Revisar</Badge>;
   return <Badge variant="success">Conectado</Badge>;
 }

@@ -56,7 +56,7 @@ export async function POST(req: Request) {
   if (!elegidos.includes("read")) {
     return ver(urlDeRegreso(peticion.redirectUri, {
       error: "access_denied",
-      error_description: "Sin permisos que conceder",
+      error_description: "Nenhuma permissão a conceder",
       state: peticion.state,
       iss: negocio.origen,
     }));

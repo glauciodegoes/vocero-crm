@@ -22,7 +22,7 @@ export const HANDOFF_LABELS: Record<string, string> = {
   ventana: "Ventana de 24h cerrada",
   hostilidad: "El cliente se puso agresivo y el agente se retiró",
   manual_reply: "Respondió una persona del equipo — IA en pausa",
-  sin_respuesta: "El agente no logró contestar — atiéndelo tú",
+  sin_respuesta: "O agente não conseguiu responder — atenda você mesmo",
 };
 
 /** D1 — «Pasó a Interesado · por Ana», «Entró al embudo en Nuevo»… */
@@ -46,11 +46,11 @@ export function textoEventoEtapa(e: {
   return `${base}${motivo}${quien}`;
 }
 
-/** D1 — «La IA se pausó: el cliente pidió un humano». */
+/** D1 — «A IA foi pausada: el cliente pidió un humano». */
 export function textoTraspaso(motivo: string | null): string {
   const etiqueta = motivo ? HANDOFF_LABELS[motivo] : undefined;
-  if (!etiqueta) return "La IA se pausó";
-  return `La IA se pausó: ${etiqueta.charAt(0).toLowerCase()}${etiqueta.slice(1)}`;
+  if (!etiqueta) return "A IA foi pausada";
+  return `A IA foi pausada: ${etiqueta.charAt(0).toLowerCase()}${etiqueta.slice(1)}`;
 }
 
 /**

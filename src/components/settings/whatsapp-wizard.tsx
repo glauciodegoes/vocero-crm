@@ -192,7 +192,7 @@ function Desconectar({ onHecho }: { onHecho: () => void }) {
         const data = (await res.json().catch(() => null)) as {
           error?: { message?: string };
         } | null;
-        setError(data?.error?.message ?? "No se pudo desconectar el número.");
+        setError(data?.error?.message ?? "Não foi possível desconectar o número.");
       }
     } catch {
       setError(t("wa.sem_conexao_servidor"));
@@ -227,7 +227,7 @@ function Desconectar({ onHecho }: { onHecho: () => void }) {
         disabled={yendo}
         onClick={() => void desconectar()}
       >
-        {yendo ? "Desconectando…" : "Sí, desconectar"}
+        {yendo ? "Desconectando…" : "Sim, desconectar"}
       </Button>
       {error && (
         <span role="alert" className="text-xs text-destructive">
@@ -319,7 +319,7 @@ function ConnectForm({
       const data = (await res?.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setSaveError(data?.error?.message ?? "No se pudo guardar la conexión");
+      setSaveError(data?.error?.message ?? "Não foi possível salvar a conexão");
       return;
     }
     const saved = (await res.json().catch(() => null)) as {
@@ -343,14 +343,14 @@ function ConnectForm({
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-3 rounded-md border bg-background p-4 text-sm">
-          <p className="font-medium">¿De dónde sale el token?</p>
+          <p className="font-medium">De onde sai o token?</p>
           <div className="grid gap-3 md:grid-cols-2">
             <div className="rounded-md border p-3">
               <p className="mb-1 font-medium text-primary">Modo directo</p>
               <p className="text-muted-foreground">
                 El negocio tiene su propia app en{" "}
                 <span className="text-foreground">developers.facebook.com</span>:
-                usa un token de <span className="text-foreground">usuario del sistema</span>{" "}
+                usa un token de <span className="text-foreground">usuário do sistema</span>{" "}
                 (no expira) con permisos de WhatsApp. En este modo conviene
                 configurar también el App Secret para la firma del webhook.
               </p>
@@ -361,7 +361,7 @@ function ConnectForm({
                 Tu agencia hace el Embedded Signup en SU plataforma y su
                 backend obtiene el token del cliente; te lo entrega para
                 pegarlo aquí. Al guardar, el webhook se registra en el número
-                (<span className="text-foreground">override del número</span>),
+                (<span className="text-foreground">substituição do número</span>),
                 igual que en modo directo; si tu agencia ya enruta la cuenta a
                 su propio backend, se respeta.
               </p>
@@ -383,7 +383,7 @@ function ConnectForm({
             <Label htmlFor="phone-number-id">Phone Number ID</Label>
             <Input
               id="phone-number-id"
-              placeholder="ID del número de teléfono"
+              placeholder="ID do número de telefone"
               value={phoneNumberId}
               onChange={(e) => setPhoneNumberId(e.target.value)}
             />
@@ -397,7 +397,7 @@ function ConnectForm({
           <Input
             id="messaging-account-id"
             inputMode="numeric"
-            placeholder="Business Settings › Cuentas › Cuentas de mensajes"
+            placeholder="Configurações do negócio › Contas › Contas de mensagens"
             value={messagingAccountId}
             onChange={(e) => setMessagingAccountId(e.target.value)}
           />
@@ -514,9 +514,9 @@ function RegistrationNotice({
           </>
         ) : (
           <>
-            {afterSave ? "La conexión se guardó, pero no" : "No"} pudimos
-            registrar el webhook en Meta. {registration.message} Reintenta con
-            «Registrar en Meta» o pega la URL y el verify token a mano.
+            {afterSave ? "A conexão foi salva, mas não foi" : "Não foi"} possível
+            registrar o webhook na Meta. {registration.message} Tente de novo com
+            «Registrar na Meta» ou cole a URL e o verify token manualmente.
           </>
         )}
       </span>

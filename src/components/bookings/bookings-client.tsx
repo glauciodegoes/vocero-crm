@@ -484,7 +484,7 @@ function StatusBar({
       </span>
       <span className="hidden xl:inline">
         {t("agenda.hora_negocio", { fuso: timezone })}
-        {counts.google && " · Los cambios hechos en Google Calendar no se importan"}
+        {counts.google && " · As mudanças feitas no Google Calendar não são importadas"}
       </span>
       <Legend />
       <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1.5">
@@ -493,7 +493,7 @@ function StatusBar({
             <Switch
               size="sm"
               checked={showTests}
-              label="Mostrar pruebas del Laboratorio"
+              label="Mostrar testes do Laboratório"
               onCheckedChange={onShowTests}
             />
             <span>Mostrar pruebas{counts.tests > 0 ? ` (${counts.tests})` : ""}</span>

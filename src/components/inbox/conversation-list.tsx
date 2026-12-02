@@ -36,7 +36,7 @@ import { COLOR_NIVEL } from "@/components/esperando/aviso-esperando";
    así siguen al acento white-label y se recalculan en oscuro. */
 const STAGE_DOT: Record<string, string> = {
   Nuevo: "var(--text-3)",
-  "En conversación": "var(--accent)",
+  "Em conversa": "var(--accent)",
   Interesado: "var(--warning)",
   Cliente: "var(--success)",
   Perdido: "var(--danger)",
@@ -320,7 +320,7 @@ export function ConversationList({
                     aria-pressed={on}
                     title={
                       on
-                        ? "Ver todas las bandejas"
+                        ? "Ver todas as caixas"
                         : `Ver solo ${CHANNEL_LABEL[ch]}`
                     }
                     className={cn(
@@ -410,7 +410,7 @@ export function ConversationList({
                     <select
                       value={stage}
                       onChange={(e) => setStage(e.target.value)}
-                      aria-label="Filtrar por etapa del embudo"
+                      aria-label="Filtrar por etapa do funil"
                       className={cn(
                         "w-full rounded-md border border-border-strong bg-background px-2 py-1.5 text-[13px]",
                         FOCO_SEPARADO

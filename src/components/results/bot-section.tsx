@@ -86,7 +86,7 @@ export function BotSection({
                   <RateCard
                     label="Asistencia"
                     rate={data.sessions.showRate}
-                    unit="con desenlace"
+                    unit="com desfecho"
                   />
                 </div>
               )}

@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { leerEventoDeAlta, opcionesDeInit, opcionesDeLogin } from "@/lib/meta/signup-event";
 
 /**
- * 066 — «Conectar con Meta» (Embedded Signup v4).
+ * 066 — «Conectar com a Meta» (Embedded Signup v4).
  *
  * Sin la app configurada en la instancia (GET 404) no se dibuja nada: queda
  * el alta manual de siempre (CA-1).
@@ -66,7 +66,7 @@ export function EmbeddedSignup({
   useEffect(() => {
     void (async () => {
       const res = await fetch(API, { cache: "no-store" }).catch(() => null);
-      if (!res) return setError("No pudimos comprobar si la conexión con Meta está disponible.");
+      if (!res) return setError("Não foi possível verificar se a conexão com a Meta está disponível.");
       if (res.status === 404) return setOculto(true);
       if (res.ok) setConfig((await res.json()) as Config);
     })();
@@ -114,8 +114,8 @@ export function EmbeddedSignup({
     } catch (e) {
       fallar(
         e instanceof Error && e.name === "TimeoutError"
-          ? "La confirmación tardó demasiado. Recarga la página para ver si quedó conectado antes de repetir."
-          : "Sin conexión con el servidor."
+          ? "A confirmação demorou demais. Recarregue a página para ver se ficou conectado antes de repetir."
+          : "Sem conexão com o servidor."
       );
     }
   }, [fallar]);
@@ -125,7 +125,7 @@ export function EmbeddedSignup({
       if (!activo.current || activo.current.enviando) return;
       const e = leerEventoDeAlta(ev.origin, ev.data);
       if (!e) return;
-      if (e.kind === "cancel") return fallar("La conexión se canceló en Meta. Puedes volver a intentarlo.");
+      if (e.kind === "cancel") return fallar("A conexão foi cancelada na Meta. Você pode tentar de novo.");
       if (e.kind === "error") {
         return fallar(`Meta reportó un error${e.message ? `: ${e.message}` : ""}. Puedes volver a intentarlo.`);
       }
@@ -159,18 +159,18 @@ export function EmbeddedSignup({
     setError("");
     setExito(null);
     reloj.current = setTimeout(
-      () => fallar("Meta no terminó la conexión. Permite las ventanas emergentes y vuelve a intentarlo."),
+      () => fallar("A Meta não concluiu a conexão. Permita as janelas pop-up e tente de novo."),
       10 * 60_000
     );
     try {
       f.login((r) => {
         if (activo.current !== p || p.enviando) return;
-        if (!r.authResponse?.code) return fallar("Meta no autorizó la conexión. Puedes volver a intentarlo.");
+        if (!r.authResponse?.code) return fallar("A Meta não autorizou a conexão. Você pode tentar de novo.");
         p.code = r.authResponse.code;
         void enviar();
       }, opcionesDeLogin(config.configId));
     } catch {
-      fallar("No se pudo abrir Meta. Permite las ventanas emergentes y vuelve a intentarlo.");
+      fallar("Não foi possível abrir a Meta. Permita as janelas pop-up e tente de novo.");
     }
   }
 
@@ -184,12 +184,12 @@ export function EmbeddedSignup({
           src="https://connect.facebook.net/es_LA/sdk.js"
           strategy="afterInteractive"
           onReady={iniciarSdk}
-          onError={() => setError("No se pudo cargar Meta. Revisa el bloqueador del navegador y recarga.")}
+          onError={() => setError("Não foi possível carregar a Meta. Verifique o bloqueador do navegador e recarregue.")}
         />
       )}
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-primary" /> Conectar con Meta
+          <ShieldCheck className="h-5 w-5 text-primary" /> Conectar com a Meta
         </CardTitle>
         <CardDescription>
           La conexión oficial: autorizas tu cuenta en la ventana de Meta y el
@@ -226,7 +226,7 @@ export function EmbeddedSignup({
             </div>
 
             <Button disabled={!sdk || busy || !pinValido} onClick={lanzar}>
-              {busy ? "Completando la conexión…" : "Conectar con Meta"}
+              {busy ? "Completando la conexión…" : "Conectar com a Meta"}
             </Button>
           </>
         )}

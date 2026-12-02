@@ -45,18 +45,18 @@ type KbEntry = {
 /** Textos dos papéis e ferramentas (dados em espanhol) traduzidos na tela. */
 const TRAD_PAPEL: Record<string, string> = {
   "Llenar la ficha": "agente.ferr.ficha.nome",
-  "Anota lo que aprende del cliente en su ficha del CRM.": "agente.ferr.ficha.desc",
+  "Anota o que aprende do cliente na ficha do CRM.": "agente.ferr.ficha.desc",
   "Mover de etapa": "agente.ferr.etapa.nome",
-  "Agendar citas": "agente.ferr.agendar.nome",
-  "Ofrece horarios reales de la agenda y reserva el que elija el cliente.": "agente.ferr.agendar.desc",
+  "Agendar reuniões": "agente.ferr.agendar.nome",
+  "Oferece horários reais da agenda e reserva o que o cliente escolher.": "agente.ferr.agendar.desc",
   "Reprogramar citas": "agente.ferr.reagendar.nome",
-  "Mueve una cita ya reservada a otro horario ofrecido.": "agente.ferr.reagendar.desc",
+  "Move uma reunião já reservada para outro horário oferecido.": "agente.ferr.reagendar.desc",
   "Salida digna": "agente.ferr.saida.nome",
-  "Despide con amabilidad a quien no califica, con recursos si los hay.": "agente.ferr.saida.desc",
+  "Encerra com cordialidade quem não se qualifica, com recursos se houver.": "agente.ferr.saida.desc",
   "Pasar a una persona": "agente.ferr.escalar.nome",
-  "Cuando el cliente lo pide, ante hostilidad o lo que no sabe. Siempre encendida.": "agente.ferr.escalar.desc",
+  "Quando o cliente pede, diante de hostilidade ou do que não sabe. Sempre ligada.": "agente.ferr.escalar.desc",
   "Calificador": "agente.papel.calificador.nome",
-  "Atiende a quien escribe, entiende qué necesita, lo califica y agenda con el equipo cuando corresponde.": "agente.papel.calificador.desc",
+  "Atende quem escreve, entende o que precisa, qualifica e agenda com a equipe quando for o caso.": "agente.papel.calificador.desc",
 };
 function trad(t: (k: string, v?: Record<string, string | number>) => string, texto: string): string {
   const k = TRAD_PAPEL[texto];
@@ -346,7 +346,7 @@ function ProfileSection({
           <Label htmlFor="agent-tone">{t("agente.campo.tom")}</Label>
           <Input
             id="agent-tone"
-            placeholder="p. ej. cercano y directo, con usted"
+            placeholder="ex.: próximo e direto, com você"
             value={form.tone ?? ""}
             onChange={(e) => setForm({ ...form, tone: e.target.value })}
           />

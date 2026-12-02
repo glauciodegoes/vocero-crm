@@ -146,8 +146,8 @@ function BarraDeComandos({
             aria-expanded="true"
             aria-controls="barra-resultados"
             aria-activedescendant={resultados.length ? `barra-opcion-${activo}` : undefined}
-            aria-label="Buscar pantalla o conversación"
-            placeholder="Busca una pantalla o una conversación…"
+            aria-label="Buscar tela ou conversa"
+            placeholder="Busque uma tela ou uma conversa…"
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") {
                 e.preventDefault();

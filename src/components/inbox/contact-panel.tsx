@@ -40,7 +40,7 @@ type DuracionPausa = "1h" | "manana" | "indefinida";
 /** 076 — Las tres duraciones de la pausa manual. */
 const OPCIONES_PAUSA: { valor: DuracionPausa; etiqueta: string }[] = [
   { valor: "1h", etiqueta: "1 hora" },
-  { valor: "manana", etiqueta: "Hasta mañana" },
+  { valor: "manana", etiqueta: "Até amanhã" },
   { valor: "indefinida", etiqueta: "Indefinida" },
 ];
 
@@ -48,7 +48,7 @@ const OPCIONES_PAUSA: { valor: DuracionPausa; etiqueta: string }[] = [
 function textoPausaHasta(iso: string | null): string {
   if (!iso) return "En pausa";
   const fin = new Date(iso);
-  if (fin.getTime() <= Date.now()) return "En pausa · vuelve cuando el cliente escriba";
+  if (fin.getTime() <= Date.now()) return "Em pausa · volta quando o cliente escrever";
   const hora = fin.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false });
   const mismoDia = fin.toDateString() === new Date().toDateString();
   return mismoDia ? `En pausa hasta las ${hora}` : `En pausa hasta mañana, ${hora}`;
@@ -259,7 +259,7 @@ export function ContactPanel({
           <div className="mt-3 rounded-md border bg-subtle px-3 py-2.5">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[13px] font-medium">IA en esta conversación</p>
+                <p className="text-[13px] font-medium">IA nesta conversa</p>
                 <p className="text-[11px] text-text-3">
                   {conversation.handoffAt
                     ? "En pausa · atención humana"
@@ -273,7 +273,7 @@ export function ContactPanel({
               <Switch
                 size="sm"
                 checked={aiActive}
-                label="IA en esta conversación"
+                label="IA nesta conversa"
                 onCheckedChange={() => {
                   if (aiActive) {
                     // 076: apagar pregunta por cuánto; encender es inmediato.
@@ -388,7 +388,7 @@ export function ContactPanel({
         {/* Stepper de etapa */}
         {stages.length > 0 && leadId && (
           <section className="border-b p-4">
-            <p className="kicker mb-3">Etapa del pipeline</p>
+            <p className="kicker mb-3">Etapa do funil</p>
             <ol>
               {stages.map((s, i) => {
                 const done = currentIndex >= 0 && i < currentIndex;

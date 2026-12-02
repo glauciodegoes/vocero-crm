@@ -114,8 +114,8 @@ export function AvisoEsperando({
       type="button"
       onClick={() => guardarAvisoEsperando({ ...ajuste, sonido: !sonido })}
       aria-pressed={sonido}
-      aria-label={sonido ? "Sonido del aviso «Esperando»: activado" : "Sonido del aviso «Esperando»: apagado"}
-      title={sonido ? "Apagar el sonido de este aviso (solo para ti)" : "Encender el sonido de este aviso"}
+      aria-label={sonido ? "Som do aviso «Aguardando»: ativado" : "Som do aviso «Aguardando»: desativado"}
+      title={sonido ? "Desligar o som deste aviso (só para você)" : "Ligar o som deste aviso"}
       data-esperando-sonido
       className="shrink-0 rounded-md p-1 opacity-80 hover:bg-black/5 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/10"
     >

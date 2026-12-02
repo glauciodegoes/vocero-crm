@@ -108,7 +108,7 @@ export async function probeProvider(input: {
           code: "unreachable",
           httpStatus: null,
           message:
-            "No se pudo conectar con el proveedor: revisa la base URL y la red del servidor",
+            "Não foi possível conectar ao provedor: verifique a URL base e a rede do servidor",
         };
   } finally {
     clearTimeout(timer);
@@ -126,7 +126,7 @@ export function clasificarFallo(
       ok: false,
       code: "invalid_token",
       httpStatus: status,
-      message: `El proveedor rechazó la llave (${status})${detalle}`,
+      message: `O provedor recusou a chave (${status})${detalle}`,
     };
   }
   if (status === 402) {
@@ -236,7 +236,7 @@ export async function listModels(input: {
         ok: false,
         code: "invalid_token",
         httpStatus: res.status,
-        message: `El proveedor rechazó la llave (${res.status})`,
+        message: `O provedor recusou a chave (${res.status})`,
       };
     }
     if (res.status === 404 || res.status === 405 || res.status === 501) {
@@ -281,7 +281,7 @@ export async function listModels(input: {
           code: "unreachable",
           httpStatus: null,
           message:
-            "No se pudo conectar con el proveedor: revisa la base URL y la red del servidor",
+            "Não foi possível conectar ao provedor: verifique a URL base e a rede do servidor",
         };
   } finally {
     clearTimeout(timer);
@@ -294,6 +294,6 @@ function noSoportado(status: number): Extract<ModelsResult, { ok: false }> {
     code: "unsupported",
     httpStatus: status,
     message:
-      "Este proveedor no publica su lista de modelos: escribe el nombre del modelo a mano",
+      "Este provedor não publica sua lista de modelos: digite o nome do modelo manualmente",
   };
 }

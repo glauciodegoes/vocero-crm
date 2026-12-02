@@ -28,7 +28,7 @@ describe("fijadosPrimero", () => {
 
   it("el límite es 3, con su mensaje", () => {
     expect(LIMITE_FIJADOS).toBe(3);
-    expect(MENSAJE_LIMITE_FIJADOS).toBe("Solo puedes fijar 3 chats. Desfija uno para fijar este.");
+    expect(MENSAJE_LIMITE_FIJADOS).toBe("Você só pode fixar 3 conversas. Desafixe uma para fixar esta.");
   });
 });
 

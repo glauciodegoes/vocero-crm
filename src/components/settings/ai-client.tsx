@@ -211,7 +211,7 @@ export function AiClient() {
     if (!res?.ok) {
       setMensaje({
         kind: "error",
-        text: await leerError(res, "No se pudo guardar. Revisa los datos e inténtalo de nuevo."),
+        text: await leerError(res, "Não foi possível salvar. Revise os dados e tente de novo."),
       });
       return;
     }
@@ -265,7 +265,7 @@ export function AiClient() {
             <div className="rounded-md border p-3 text-sm">
               <p>
                 {t("ia.hoje_variaveis")}{" "}
-                <code className="font-mono">{vista.respaldoEntorno.modelo || "sin modelo"}</code>{" "}
+                <code className="font-mono">{vista.respaldoEntorno.modelo || "sem modelo"}</code>{" "}
                 con la llave{" "}
                 <code className="font-mono">••••{vista.respaldoEntorno.tokenLast4}</code>.
               </p>
@@ -303,7 +303,7 @@ export function AiClient() {
               <p className="text-xs text-muted-foreground">
                 {preset.baseUrl
                   ? `Habla con ${preset.baseUrl}. Una sola llave da acceso a los modelos de todos los laboratorios.`
-                  : "Cualquier API con la forma de la de OpenAI: OpenAI, Groq, Together, un servidor propio…"}
+                  : "Qualquer API no formato da OpenAI: OpenAI, Groq, Together, um servidor próprio…"}
               </p>
             </div>
 

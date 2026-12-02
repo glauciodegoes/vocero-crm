@@ -89,7 +89,7 @@ export function BookingDrawer({
           panel es lateral y NO modal, como el detalle de Google: tocar otra
           cita del calendario cambia el panel sin cerrarlo primero. */}
       <button
-        aria-label="Cerrar la cita"
+        aria-label="Fechar a reunião"
         tabIndex={-1}
         onClick={onClose}
         className="fixed inset-0 z-40 bg-overlay md:hidden"
@@ -105,7 +105,7 @@ export function BookingDrawer({
           <button
             autoFocus
             onClick={onClose}
-            aria-label="Cerrar el panel de la cita"
+            aria-label="Fechar o painel da reunião"
             className="rounded p-1 text-text-3 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-soft"
           >
             <X className="h-4 w-4" strokeWidth={1.7} />
@@ -129,7 +129,7 @@ export function BookingDrawer({
                 {first && last && (
                   <p className="mt-0.5 text-sm text-text-2 first-letter:uppercase">
                     {longDayLabel(first.day)} · {hhmm(first.startMin)} – {hhmm(last.endMin)}
-                    {last.day !== first.day && " del día siguiente"}
+                    {last.day !== first.day && " do dia seguinte"}
                   </p>
                 )}
                 <p className="text-xs text-text-3">
@@ -158,8 +158,8 @@ export function BookingDrawer({
                   {b.source === "ai" ? "Agendó la IA" : "Manual"}
                 </Badge>
               )}
-              {b.isTest && <Badge variant="secondary">Prueba del Laboratorio</Badge>}
-              {canRetrySync(b) && <Badge variant="warning">Sin enlace</Badge>}
+              {b.isTest && <Badge variant="secondary">Teste do Laboratório</Badge>}
+              {canRetrySync(b) && <Badge variant="warning">Sem link</Badge>}
             </div>
 
             {active && endMs < nowMs && isSession && (
@@ -285,7 +285,7 @@ export function BookingDrawer({
               className="text-danger-text"
               onClick={() => void run({ action: "cancel" })}
             >
-              {isSession ? "Cancelar cita" : "Quitar bloqueo"}
+              {isSession ? "Cancelar reunião" : "Quitar bloqueo"}
             </Button>
           </footer>
         )}
@@ -360,14 +360,14 @@ function Reschedule({
       {slots !== null && days.length === 0 && (
         <p className="text-sm text-text-3">
           {failed
-            ? "No se pudo comprobar la disponibilidad. Intenta de nuevo."
-            : "No hay huecos libres para mover esta cita."}
+            ? "Não foi possível verificar a disponibilidade. Tente de novo."
+            : "Não há horários livres para mover esta reunião."}
         </p>
       )}
 
       {days.length > 0 && (
         <>
-          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="group" aria-label="Días con huecos">
+          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1" role="group" aria-label="Dias com horários livres">
             {days.map(([d, list]) => {
               const h = dayHeading(d);
               const prefix = d === today ? "Hoy" : d === addDaysISO(today, 1) ? "Mañana" : h.weekday;

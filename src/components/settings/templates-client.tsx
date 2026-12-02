@@ -43,10 +43,10 @@ const STATUS_BADGE: Record<
   TemplateDto["status"],
   { label: string; variant: "secondary" | "warning" | "success" | "destructive"; hint: string }
 > = {
-  draft: { label: "Borrador", variant: "secondary", hint: "Guardada, todavía sin enviar a Meta." },
-  pending: { label: "En revisión", variant: "warning", hint: "Meta la está revisando. Suele tardar de unos minutos a 24 horas." },
+  draft: { label: "Borrador", variant: "secondary", hint: "Salva, ainda sem enviar à Meta." },
+  pending: { label: "En revisión", variant: "warning", hint: "A Meta está revisando. Costuma levar de alguns minutos a 24 horas." },
   approved: { label: "Aprobada", variant: "success", hint: "Lista para usar desde la Bandeja o desde Contactos." },
-  rejected: { label: "Rechazada", variant: "destructive", hint: "Corrígela y créala de nuevo con otro nombre." },
+  rejected: { label: "Rechazada", variant: "destructive", hint: "Corrija-a e crie-a de novo com outro nome." },
 };
 
 const CATEGORY: Record<Category, { label: string; description: string }> = {
@@ -140,7 +140,7 @@ export function TemplatesClient() {
           setSyncMsg(
             data.updated > 0
               ? `${data.updated} plantilla(s) actualizada(s)`
-              : "Todo al día"
+              : "Tudo em dia"
           );
         }
         if (!silent || data.updated > 0) void refetch();
@@ -176,7 +176,7 @@ export function TemplatesClient() {
               size="sm"
               disabled={syncing}
               onClick={() => void sync()}
-              title="Consulta a Meta el estado de revisión"
+              title="Consulte na Meta o estado da revisão"
             >
               <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
               Actualizar estado
@@ -209,7 +209,7 @@ export function TemplatesClient() {
               icon={FileText}
               className="rounded-lg border border-dashed"
               title={t("modelos.vazio")}
-              description="Crea la primera para poder escribirle a un cliente cuando pasen las 24 horas. Puedes empezar con un ejemplo."
+              description="Crie o primeiro para poder escrever a um cliente depois das 24 horas. Você pode começar com um exemplo."
               action={
                 <Button size="sm" onClick={() => setCreating(true)}>
                   <Plus className="h-4 w-4" />
@@ -322,11 +322,11 @@ function HowItWorks({ defaultOpen }: { defaultOpen: boolean }) {
           <details className="rounded-md bg-subtle p-3">
             <summary className="cursor-pointer font-medium">Consejos para que Meta la apruebe</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-muted-foreground">
-              <li>No empieces ni termines el mensaje con una variable, y no pongas dos variables juntas.</li>
+              <li>Não comece nem termine a mensagem com uma variável, e não coloque duas variáveis juntas.</li>
               <li>Di quién escribe y por qué: «Hola {"{{1}}"}, soy Ana de Clínica Sol…».</li>
-              <li>Escribe ejemplos reales para cada variable: es lo que ve quien la revisa.</li>
+              <li>Escreva exemplos reais para cada variável: é o que quem revisa vê.</li>
               <li>{t("modelos.utilidade")}</li>
-              <li>El idioma que elijas debe ser el del texto.</li>
+              <li>O idioma escolhido deve ser o do texto.</li>
             </ul>
           </details>
           <p className="flex flex-wrap gap-4 text-xs">
@@ -451,7 +451,7 @@ function CreateForm({
             </p>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="tpl-lang">Idioma del mensaje</Label>
+            <Label htmlFor="tpl-lang">Idioma da mensagem</Label>
             <select
               id="tpl-lang"
               value={language}
@@ -472,7 +472,7 @@ function CreateForm({
         </div>
 
         <fieldset className="space-y-1.5">
-          <legend className="text-sm font-medium">¿Para qué es?</legend>
+          <legend className="text-sm font-medium">Para que é?</legend>
           <div className="grid gap-2 sm:grid-cols-2">
             {(Object.keys(CATEGORY) as Category[]).map((c) => (
               <label
@@ -530,7 +530,7 @@ function CreateForm({
 
         {variableCount > 0 && (
           <div className="space-y-2">
-            <p className="text-sm font-medium">Ejemplo de cada variable</p>
+            <p className="text-sm font-medium">Exemplo de cada variável</p>
             <p className="text-xs text-muted-foreground">
               Meta los usa para revisar la plantilla. No se envían a tus clientes.
             </p>
@@ -575,7 +575,7 @@ function CreateForm({
             disabled={saving || !name.trim() || !body.trim() || bodyError !== null}
             onClick={() => void create()}
           >
-            {saving ? "Enviando a Meta…" : "Crear y enviar a revisión"}
+            {saving ? "Enviando a Meta…" : "Criar e enviar para revisão"}
           </Button>
           <Button variant="outline" disabled={saving} onClick={onCancel}>
             Cancelar

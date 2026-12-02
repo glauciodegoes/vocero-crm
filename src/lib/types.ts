@@ -190,7 +190,7 @@ export type LossReason =
 export const LOSS_REASON_LABEL: Record<LossReason, string> = {
   precio: "Le pareció caro",
   no_es_perfil: "No era el perfil",
-  sin_presupuesto: "Sin presupuesto ahora",
+  sin_presupuesto: "Sem orçamento agora",
   eligio_otro: "Se fue con otro",
   nunca_contesto: "Nunca contestó",
   otro: "Otro",

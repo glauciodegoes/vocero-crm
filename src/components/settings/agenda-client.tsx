@@ -41,11 +41,11 @@ type Settings = {
 };
 
 const DAYS: { key: DayKey; label: string }[] = [
-  { key: "mon", label: "Lunes" },
-  { key: "tue", label: "Martes" },
-  { key: "wed", label: "Miércoles" },
-  { key: "thu", label: "Jueves" },
-  { key: "fri", label: "Viernes" },
+  { key: "mon", label: "Segunda" },
+  { key: "tue", label: "Terça" },
+  { key: "wed", label: "Quarta" },
+  { key: "thu", label: "Quinta" },
+  { key: "fri", label: "Sexta" },
   { key: "sat", label: "Sábado" },
   { key: "sun", label: "Domingo" },
 ];
@@ -153,7 +153,7 @@ export function AgendaClient() {
       const data = (await res?.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setError(data?.error?.message ?? "No se pudo guardar");
+      setError(data?.error?.message ?? "Não foi possível salvar");
       return;
     }
     const data = (await res.json()) as { settings: Settings };
@@ -170,8 +170,8 @@ export function AgendaClient() {
         <CardHeader>
           <CardTitle>Horário de atendimento</CardTitle>
           <CardDescription>
-            En qué franjas puede agendarte un cliente. Las horas son las de tu
-            zona; un día sin franjas está cerrado.
+            Em quais faixas um cliente pode agendar com você. As horas são as do seu
+            fuso; um dia sem faixas fica fechado.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -193,7 +193,7 @@ export function AgendaClient() {
                   {day.label}
                 </button>
                 <div className="flex-1 space-y-1.5">
-                  {!open && <span className="text-sm text-text-3">Cerrado</span>}
+                  {!open && <span className="text-sm text-text-3">Fechado</span>}
                   {intervals.map((iv, i) => (
                     <div key={i} className="flex items-center gap-2">
                       <Input
@@ -229,7 +229,7 @@ export function AgendaClient() {
                       onClick={() => addInterval(day.key)}
                       className="text-xs text-brand-text hover:underline"
                     >
-                      + otra franja
+                      + outra faixa
                     </button>
                   )}
                 </div>
@@ -241,7 +241,7 @@ export function AgendaClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Cómo se generan los huecos</CardTitle>
+          <CardTitle>Como são gerados os horários</CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
@@ -256,7 +256,7 @@ export function AgendaClient() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="buffer">Respiro entre citas (min)</Label>
+            <Label htmlFor="buffer">Intervalo entre agendamentos (min)</Label>
             <Input
               id="buffer"
               type="number"
@@ -278,7 +278,7 @@ export function AgendaClient() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="ahead">Agenda abierta (días)</Label>
+            <Label htmlFor="ahead">Agenda aberta (dias)</Label>
             <Input
               id="ahead"
               type="number"
@@ -289,7 +289,7 @@ export function AgendaClient() {
             />
           </div>
           <div className="col-span-2 space-y-1.5">
-            <Label htmlFor="tz">Zona horaria</Label>
+            <Label htmlFor="tz">Fuso horário</Label>
             <Input
               id="tz"
               value={settings.timezone}
@@ -302,11 +302,11 @@ export function AgendaClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Cómo se entrega la reunión</CardTitle>
+          <CardTitle>Como a reunião é entregue</CardTitle>
           <CardDescription>
-            El enlace fijo no depende de nadie. Los demás conectan con tu propia
-            cuenta del proveedor y, si alguna vez falla, la cita se agenda igual
-            y el enlace queda pendiente de reintentar.
+            O link fixo não depende de ninguém. Os demais se conectam à sua própria
+            conta do fornecedor e, se falharem, o agendamento é criado mesmo assim
+            e o link fica pendente para nova tentativa.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
@@ -334,7 +334,7 @@ export function AgendaClient() {
                   {meta.label}
                   {!meta.external && (
                     <span className="ml-2 text-[11px] font-normal text-text-3">
-                      sin dependencias
+                      sem dependências
                     </span>
                   )}
                 </span>
@@ -350,11 +350,9 @@ export function AgendaClient() {
       {settings.connector === "enlace-fijo" && (
         <Card>
           <CardHeader>
-            <CardTitle>Tu sala de siempre</CardTitle>
+            <CardTitle>Sua sala fixa</CardTitle>
             <CardDescription>
-              Se comparte tal cual al confirmar una cita. Si lo dejas vacío, las
-              citas se agendan igual y sin enlace — nadie promete un enlace que
-              no existe.
+              É compartilhada exatamente como está ao confirmar um agendamento. Se deixar em branco, os agendamentos são criados sem link — ninguém promete um link que não existe.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -371,7 +369,7 @@ export function AgendaClient() {
         <Button onClick={save} disabled={saving}>
           {saving ? t("comum.salvando") : t("comum.salvar")}
         </Button>
-        {saved && <span className="text-sm text-brand-text">Guardado</span>}
+        {saved && <span className="text-sm text-brand-text">Salvo</span>}
         {error && <span className="text-sm text-destructive">{error}</span>}
       </div>
 
@@ -385,15 +383,14 @@ export function AgendaClient() {
         <CardHeader>
           <CardTitle>Próximos horários</CardTitle>
           <CardDescription>
-            Lo que se le ofrecería a un cliente ahora mismo.
+            O que seria oferecido a um cliente agora.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {slots === null && <p className="text-sm text-text-3">Calculando…</p>}
           {slots?.length === 0 && (
             <p className="text-sm text-text-3">
-              Sin huecos: revisa el horario, el aviso mínimo o si ya está todo
-              ocupado.
+              Sem horários livres: revise o expediente, o aviso mínimo ou se já está tudo ocupado.
             </p>
           )}
           {slots && slots.length > 0 && (

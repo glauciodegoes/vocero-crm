@@ -4,11 +4,11 @@
  * a ningún sitio. La búsqueda y la inserción viven aquí para probarlas sin DOM.
  */
 export const EMOJI_CATEGORIES = [
-  { id: "faces", label: "Caras", icon: "😀" },
+  { id: "faces", label: "Rostos", icon: "😀" },
   { id: "gestures", label: "Gestos", icon: "👋" },
-  { id: "hearts", label: "Corazones", icon: "❤️" },
-  { id: "party", label: "Celebración", icon: "🎉" },
-  { id: "nature", label: "Naturaleza", icon: "🌸" },
+  { id: "hearts", label: "Corações", icon: "❤️" },
+  { id: "party", label: "Celebração", icon: "🎉" },
+  { id: "nature", label: "Natureza", icon: "🌸" },
   { id: "food", label: "Comida", icon: "🍕" },
   { id: "objects", label: "Objetos", icon: "💡" },
 ] as const;
@@ -25,7 +25,7 @@ const groups: Record<EmojiCategory, readonly (readonly [string, string])[]> = {
     ["😛", "Sacar la lengua"], ["😜", "Guiño con lengua"], ["🤪", "Locura"],
     ["😎", "Gafas de sol"], ["🤩", "Estrellas en los ojos"], ["🥳", "Cara de fiesta"],
     ["🙂", "Sonrisa leve"], ["🙃", "Cara al revés"], ["🤗", "Abrazo"], ["🤭", "Risita"],
-    ["🤔", "Pensando"], ["🤫", "Silencio"], ["😐", "Cara neutral"], ["😑", "Sin expresión"],
+    ["🤔", "Pensando"], ["🤫", "Silêncio"], ["😐", "Rosto neutro"], ["😑", "Sem expressão"],
     ["🙄", "Ojos en blanco"], ["😏", "Sonrisa pícara"], ["😌", "Alivio"], ["😴", "Dormido"],
     ["🥱", "Bostezo"], ["😔", "Triste"], ["😢", "Llorando"], ["😭", "Llanto"],
     ["🥺", "Por favor"], ["😮", "Sorpresa"], ["😱", "Asombro"], ["😬", "Mueca"],

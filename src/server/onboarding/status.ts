@@ -261,7 +261,7 @@ async function pasoAgenda(organizationId: string, db: Db): Promise<ReadinessStep
     const nombre = settings.connector === "zoom" ? "Zoom" : "Google";
     const cred = settings.connector === "zoom" ? zoom : google;
     problem = cred
-      ? `${nombre} rechazó la credencial guardada: vuelve a conectarlo en Ajustes → Agenda.`
+      ? `${nombre} recusou a credencial salva: conecte de novo em Configurações → Agenda.`
       : `Elegiste ${nombre} pero no está conectado: pega sus credenciales en Ajustes → Agenda.`;
     problemKey = cred
       ? { key: "onb.hint.agenda_rejeitada", vars: { nombre } }

@@ -78,12 +78,12 @@ export function ForwardDialog({
         const data = (await res.json().catch(() => null)) as {
           error?: { message?: string };
         } | null;
-        setError(data?.error?.message ?? "No se pudo reenviar. Intenta de nuevo.");
+        setError(data?.error?.message ?? "Não foi possível reencaminhar. Tente de novo.");
         return;
       }
       onSent(selected.contact.name);
     } catch {
-      setError("No se pudo conectar con el servidor. Intenta reenviar de nuevo.");
+      setError("Não foi possível conectar ao servidor. Tente reencaminhar de novo.");
     } finally {
       busy.current = false;
       setSending(false);
@@ -106,7 +106,7 @@ export function ForwardDialog({
       >
         <h3 className="mb-1 font-semibold">{titulo}</h3>
         {/* D4 — La Cloud API no deja marcarlo como reenviado. */}
-        <p className="mb-3 text-xs text-text-3">Le llega como un mensaje nuevo, sin la marca «Reenviado».</p>
+        <p className="mb-3 text-xs text-text-3">Chega como uma mensagem nova, sem a marca «Encaminhada».</p>
         {message.media?.kind === "image" || message.media?.kind === "sticker" ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -151,7 +151,7 @@ export function ForwardDialog({
           />
         </label>
         <fieldset disabled={sending} className="mb-3 max-h-56 min-h-0 space-y-1 overflow-y-auto">
-          <legend className="sr-only">Conversación de destino</legend>
+          <legend className="sr-only">Conversa de destino</legend>
           {targets.map((c) => (
             <label
               key={c.id}
@@ -183,7 +183,7 @@ export function ForwardDialog({
             </label>
           ))}
           {targets.length === 0 && (
-            <p className="p-2.5 text-sm text-text-3">No hay conversaciones que coincidan.</p>
+            <p className="p-2.5 text-sm text-text-3">Nenhuma conversa corresponde.</p>
           )}
         </fieldset>
         {error && (
@@ -207,7 +207,7 @@ export function ForwardDialog({
               ? "Reenviando…"
               : selected
                 ? `Reenviar a ${selected.contact.name}`
-                : "Elige a quién"}
+                : "Escolha para quem"}
           </Button>
         </div>
       </div>

@@ -73,7 +73,7 @@ export const DELETE = withAuth(async (session, req: Request, ctx: Params) => {
       return apiError(
         409,
         "cita_pendiente",
-        `Tiene una cita agendada para el ${FECHA_DE_CITA.format(resultado.cuando)}. Cancélala en Citas antes de eliminar.`
+        `Há um agendamento para ${FECHA_DE_CITA.format(resultado.cuando)}. Cancele-o em Agendamentos antes de excluir.`
       );
     }
     return apiError(404, "not_found", "Conversación no encontrada");

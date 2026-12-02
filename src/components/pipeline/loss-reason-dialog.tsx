@@ -36,7 +36,7 @@ export function LossReasonDialog({
         className="w-full max-w-md rounded-lg border bg-popover p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="mb-1 font-semibold">¿Por qué se perdió?</h3>
+        <h3 className="mb-1 font-semibold">Por que se perdeu?</h3>
         <p className="mb-4 text-xs text-text-3">
           {leadName} pasa a Perdido. El motivo es lo único que después explica
           qué cambiar: sin él, la gráfica de pérdidas no dice nada.
@@ -70,7 +70,7 @@ export function LossReasonDialog({
             onChange={(e) => setNote(e.target.value)}
             rows={2}
             maxLength={500}
-            placeholder="Se fue con una agencia local por la mitad del precio"
+            placeholder="Foi para uma agência local pela metade do preço"
           />
         </div>
 

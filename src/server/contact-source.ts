@@ -23,7 +23,7 @@ export const SOURCE_LABELS: Record<SourceValue | "desconocida", string> = {
   referido: "Referido",
   conocido: "Conocido",
   otro: "Otro",
-  desconocida: "Sin identificar",
+  desconocida: "Não identificado",
 };
 
 export function isSourceValue(v: unknown): v is SourceValue {

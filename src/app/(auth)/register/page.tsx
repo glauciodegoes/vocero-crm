@@ -26,7 +26,7 @@ export default function RegisterPage() {
     if (err) {
       if (err.status === 403) {
         setError(
-          "El registro está cerrado: esta instancia ya tiene su organización. Pide acceso al propietario."
+          "O cadastro está fechado: esta instância já tem sua organização. Peça acesso ao proprietário."
         );
       } else if (err.status === 429) {
         setError("Muitas tentativas. Aguarde alguns minutos.");
@@ -53,7 +53,7 @@ export default function RegisterPage() {
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="name">Tu nombre</Label>
+            <Label htmlFor="name">Seu nome</Label>
             <Input
               id="name"
               required
@@ -89,7 +89,7 @@ export default function RegisterPage() {
             {loading ? "Creando…" : "Crear cuenta"}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
-            ¿Ya tienes cuenta?{" "}
+            Já tem conta?{" "}
             <Link href="/login" className="text-primary hover:underline">
               Inicia sesión
             </Link>

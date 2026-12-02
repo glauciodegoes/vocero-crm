@@ -144,7 +144,7 @@ function curl(base: string, verbo: string, path: string, op: Operation): string 
 }
 
 function permiso(op: Operation): string | null {
-  if (op.security && op.security.length === 0) return "sin llave";
+  if (op.security && op.security.length === 0) return "sem chave";
   return /Permiso: (\w+)/.exec(op.description ?? "")?.[1] ?? null;
 }
 

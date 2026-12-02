@@ -111,7 +111,7 @@ export function EmojiPicker({
             <p className="text-sm font-semibold">Emojis</p>
             <button
               type="button"
-              aria-label="Cerrar emojis"
+              aria-label="Fechar emojis"
               className="rounded p-1 text-text-3 hover:bg-secondary hover:text-foreground"
               onClick={() => {
                 setOpen(false);

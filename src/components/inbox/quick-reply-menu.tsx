@@ -60,7 +60,7 @@ export function QuickReplyMenu({
           )}
         </div>
       ) : opciones.length === 0 ? (
-        <p className="px-3 py-3 text-sm text-text-2">Ninguna respuesta coincide.</p>
+        <p className="px-3 py-3 text-sm text-text-2">Nenhuma resposta corresponde.</p>
       ) : (
         <ul
           ref={listaRef}
