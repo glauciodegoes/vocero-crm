@@ -121,7 +121,7 @@ export function TimeBars({
             <caption>{title}</caption>
             <thead>
               <tr>
-                <th scope="col">Fecha</th>
+                <th scope="col">Data</th>
                 <th scope="col">{unit}</th>
               </tr>
             </thead>

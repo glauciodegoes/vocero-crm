@@ -87,7 +87,7 @@ export function BrainStatusCard({
               id="dispatch"
               icon={Send}
               label={t("agente.despacho")}
-              hint="El CRM le pasa cada turno; el webhook no sale de aquí."
+              hint="O CRM envia cada mensagem ao agente; o webhook não sai daqui."
               view={dispatchView(status.dispatch, now, t)}
             />
           )}
@@ -218,9 +218,9 @@ function versionLabel(v: string): string {
 
 function relayLabel(r: BrainRelayDto): string | null {
   if (r.pendientes === null) return null;
-  const base = r.pendientes === 1 ? "1 mensaje por relevar" : `${r.pendientes} mensagens pendentes`;
+  const base = r.pendientes === 1 ? "1 mensagem pendente" : `${r.pendientes} mensagens pendentes`;
   if (r.pendientes > 0 && r.masViejoSegundos !== null && r.masViejoSegundos >= 60) {
-    return `${base} (el más viejo, de hace ${Math.floor(r.masViejoSegundos / 60)} min)`;
+    return `${base} (a mais antiga, de ${Math.floor(r.masViejoSegundos / 60)} min atrás)`;
   }
   return base;
 }

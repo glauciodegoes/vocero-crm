@@ -5,6 +5,12 @@ sigue el SemVer del [README](README.md#versiones): una menor trae funciones
 nuevas y actualizar es redesplegar. Desde 1.4.0, cada tag `vX.Y.Z` publica la
 imagen `ghcr.io/kevinrivm/vocero-crm:X.Y.Z`.
 
+## 2.12.18 — 2026-12-02
+
+Textos residuais em espanhol corrigidos: tela de login, Agente (indicadores de relé e despacho), Resultados (seletor de período, «Ticket médio», «Data»), Laboratório (veredictos, status, personas e tipos de achado), Configurações (WhatsApp, modelos de mensagem e status de aprovação), e o aviso de reunião em aberto ao excluir conversa. Datas, dias da semana, meses, valores monetários e contagens de caracteres passam a seguir pt-BR (`R$`, `6.000 caracteres`, `terça-feira`, `set`, `out`). Sem mudança de identificadores, contratos de API, regras de negócio, configuração da Sophia ou do chassi do Nea. Atualizar é redeployar com `VOCERO_CRM_VERSION=2.12.18-gd5`. Sem migração nem variáveis novas.
+
+Limitações conhecidas (backlog): o perfil de papel do agente e o modo de operação reportado pelo agente Nea seguem os textos salvos/enviados por eles; os roteiros de cliente simulado do Laboratório seguem em espanhol por serem a fala de teste.
+
 ## 2.12.17 — 2026-12-02
 
 Conclusão da tradução da interface: textos que ainda estavam em espanhol nas telas de WhatsApp, Canais, API, Agente, Contatos, Caixa de entrada, Resultados e nas mensagens de erro do servidor. Preservados identificadores técnicos, contratos de API e regras de negócio. A versão exibida pelo sistema agora é a mesma da imagem (`2.12.17-gd5`), lida do `package.json`. A imagem GD5 desta versão é `ghcr.io/kevinrivm/vocero-crm:2.12.17-gd5` (versão do pacote com o sufixo da instância); o `docker-compose` padrão usa `2.12.17`. Atualizar é redeployar com `VOCERO_CRM_VERSION=2.12.17-gd5`. Sem migração nem variáveis novas.

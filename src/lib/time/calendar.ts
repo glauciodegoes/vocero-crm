@@ -33,17 +33,17 @@ export type DateRange = { from: string; to: string };
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const MONTHS = [
-  "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
-  "septiembre", "octubre", "noviembre", "diciembre",
+  "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto",
+  "setembro", "outubro", "novembro", "dezembro",
 ];
 const MONTHS_SHORT = [
-  "ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic",
+  "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez",
 ];
-/** De lunes a domingo, como `WEEKDAYS` y como el horario de Ajustes → Agenda. */
+/** De segunda a domingo, como `WEEKDAYS` e como o horário de Configurações → Agenda. */
 const WEEKDAYS_LONG = [
-  "lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo",
+  "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo",
 ];
-const WEEKDAYS_SHORT = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
+const WEEKDAYS_SHORT = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"];
 
 export function isCalendarView(v: unknown): v is CalendarView {
   return typeof v === "string" && (CALENDAR_VIEWS as readonly string[]).includes(v);

@@ -30,8 +30,8 @@ export default function LoginPage() {
     if (err) {
       setError(
         err.status === 429
-          ? "Demasiados intentos. Espera unos minutos."
-          : "Correo o contraseña incorrectos."
+          ? "Tentativas demais. Aguarde alguns minutos."
+          : "E-mail ou senha incorretos."
       );
       return;
     }

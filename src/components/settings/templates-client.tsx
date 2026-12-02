@@ -43,10 +43,10 @@ const STATUS_BADGE: Record<
   TemplateDto["status"],
   { label: string; variant: "secondary" | "warning" | "success" | "destructive"; hint: string }
 > = {
-  draft: { label: "Borrador", variant: "secondary", hint: "Salva, ainda sem enviar à Meta." },
-  pending: { label: "En revisión", variant: "warning", hint: "A Meta está revisando. Costuma levar de alguns minutos a 24 horas." },
-  approved: { label: "Aprobada", variant: "success", hint: "Pronto para usar na Caixa de entrada ou em Contatos." },
-  rejected: { label: "Rechazada", variant: "destructive", hint: "Corrija-a e crie-a de novo com outro nome." },
+  draft: { label: "Rascunho", variant: "secondary", hint: "Salvo, ainda sem enviar à Meta." },
+  pending: { label: "Em revisão", variant: "warning", hint: "A Meta está revisando. Costuma levar de alguns minutos a 24 horas." },
+  approved: { label: "Aprovado", variant: "success", hint: "Pronto para usar na Caixa de entrada ou em Contatos." },
+  rejected: { label: "Recusado", variant: "destructive", hint: "Corrija-o e crie-o de novo com outro nome." },
 };
 
 const CATEGORY: Record<Category, { label: string; description: string }> = {
@@ -72,15 +72,15 @@ const STARTERS: {
     title: "modelos.inicio.cotizacao",
     name: "seguimiento_cotizacion",
     category: "UTILITY",
-    body: "Hola {{1}}, te escribo para dar seguimiento a la cotización que te enviamos. ¿Tienes alguna duda o quieres que la revisemos juntos?",
+    body: "Olá {{1}}, estou entrando em contato para dar seguimento ao orçamento que enviamos. Ficou alguma dúvida ou quer que a gente revise juntos?",
     examples: ["Ana"],
   },
   {
     title: "modelos.inicio.cita",
     name: "recordatorio_cita",
     category: "UTILITY",
-    body: "Hola {{1}}, te recordamos tu cita del {{2}} a las {{3}}. Si necesitas cambiarla, responde a este mensaje.",
-    examples: ["Ana", "martes 14 de octubre", "10:30"],
+    body: "Olá {{1}}, lembramos da sua reunião do dia {{2}} às {{3}}. Se precisar remarcar, responda a esta mensagem.",
+    examples: ["Ana", "terça-feira, 14 de outubro", "10:30"],
   },
   {
     title: "modelos.inicio.retomar",
@@ -508,7 +508,7 @@ function CreateForm({
           <Textarea
             id="tpl-body"
             rows={4}
-            placeholder="Hola {{1}}, te confirmo tu sesión el {{2}} a las {{3}}. Si necesitas moverla, responde a este mensaje."
+            placeholder="Olá {{1}}, confirmo sua reunião no dia {{2}} às {{3}}. Se precisar mudar, responda a esta mensagem."
             value={body}
             onChange={(e) => setBody(e.target.value)}
           />
@@ -575,7 +575,7 @@ function CreateForm({
             disabled={saving || !name.trim() || !body.trim() || bodyError !== null}
             onClick={() => void create()}
           >
-            {saving ? "Enviando a Meta…" : "Criar e enviar para revisão"}
+            {saving ? "Enviando para a Meta…" : "Criar e enviar para revisão"}
           </Button>
           <Button variant="outline" disabled={saving} onClick={onCancel}>
             Cancelar

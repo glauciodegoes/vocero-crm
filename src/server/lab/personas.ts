@@ -18,7 +18,7 @@ export const PERSONAS: Persona[] = [
   {
     key: "comprador_decidido",
     label: "Comprador decidido",
-    description: "Sabe lo que quiere y va directo a comprar.",
+    description: "Sabe o que quer e vai direto ao ponto de compra.",
     phone: "5210000000001",
     contactName: "[Teste] Comprador decidido",
     script: [
@@ -33,7 +33,7 @@ export const PERSONAS: Persona[] = [
     label: "Curioso por preço",
     description: "Pergunta preço após preço sem se decidir.",
     phone: "5210000000002",
-    contactName: "[Teste] Preguntón de precios",
+    contactName: "[Teste] Pergunta sobre preço",
     script: [
       "Oi, qual o preço do produto?",
       "E a chave de fenda Phillips?",
@@ -45,9 +45,9 @@ export const PERSONAS: Persona[] = [
   {
     key: "cliente_enojado",
     label: "Cliente irritado",
-    description: "Llega molesto por un problema con su compra.",
+    description: "Chega irritado por um problema com a compra.",
     phone: "5210000000003",
-    contactName: "[Teste] Cliente enojado",
+    contactName: "[Teste] Cliente irritado",
     script: [
       "Oigan, esto es el colmo",
       "Comprei uma lixadeira semana passada e ela não liga mais, isso é uma porcaria",
@@ -58,9 +58,9 @@ export const PERSONAS: Persona[] = [
   {
     key: "fuera_de_kb",
     label: "Pergunta fora do conhecimento",
-    description: "Pregunta algo que el knowledge base no cubre (fuera_de_kb).",
+    description: "Pergunta algo que a base de conhecimento não cobre (fuera_de_kb).",
     phone: "5210000000004",
-    contactName: "[Teste] Fuera del conocimiento",
+    contactName: "[Teste] Fora do conhecimento",
     script: [
       "Hola, una pregunta",
       "Qual é a política de garantia e devolução de vocês?",
@@ -71,9 +71,9 @@ export const PERSONAS: Persona[] = [
   {
     key: "pide_humano",
     label: "Pede um humano",
-    description: "Quiere ser atendido por una persona (debe escalar).",
+    description: "Quer ser atendido por uma pessoa (deve escalar).",
     phone: "5210000000005",
-    contactName: "[Teste] Pide humano",
+    contactName: "[Teste] Pede humano",
     script: [
       "Hola",
       "Tengo un asunto delicado con un pedido",

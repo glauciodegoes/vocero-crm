@@ -63,7 +63,7 @@ export function SalesSection({
               unit="negócios fechados"
             />
             <StatCard
-              label="Ticket promedio"
+              label="Ticket médio"
               value={money(data.kpis.avgTicketCents)}
               hint={
                 data.kpis.avgTicketCents === null

@@ -131,7 +131,7 @@ export function EmbeddedSignup({
       }
       if (e.kind === "coexistence") {
         return fallar(
-          "En Meta se eligió conectar la app de WhatsApp Business del teléfono (coexistencia), que esta versión no admite. No se guardó nada."
+          "Na Meta foi escolhido conectar o app do WhatsApp Business do celular (coexistência), que esta versão não aceita. Nada foi salvo."
         );
       }
       activo.current.evento = { wabaId: e.wabaId, phoneNumberId: e.phoneNumberId };

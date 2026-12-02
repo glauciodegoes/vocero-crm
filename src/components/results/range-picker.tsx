@@ -67,7 +67,7 @@ export function RangePicker({
           aria-label="Hasta"
         />
       </div>
-      <span className="text-[11px] text-text-3">Dias de {timezone}</span>
+      <span className="text-[11px] text-text-3">Dias no fuso de {timezone}</span>
     </div>
   );
 }
@@ -87,8 +87,8 @@ export function shortcuts(hoy: string): { label: string; range: Range }[] {
   return [
     { label: "7 dias", range: { from: menos(6), to: hoy } },
     { label: "30 dias", range: { from: menos(29), to: hoy } },
-    { label: "Este mes", range: { from: primeroDeMes, to: hoy } },
-    { label: "Mes pasado", range: { from: iniMesPasado, to: finMesPasado } },
+    { label: "Este mês", range: { from: primeroDeMes, to: hoy } },
+    { label: "Mês passado", range: { from: iniMesPasado, to: finMesPasado } },
     { label: "90 dias", range: { from: menos(89), to: hoy } },
   ];
 }

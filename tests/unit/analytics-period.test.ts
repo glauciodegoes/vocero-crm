@@ -145,14 +145,14 @@ describe("atajos del rango", () => {
     const a = Object.fromEntries(shortcuts("2026-03-15").map((s) => [s.label, s.range]));
     expect(a["7 dias"]).toEqual({ from: "2026-03-09", to: "2026-03-15" });
     expect(a["30 dias"]).toEqual({ from: "2026-02-14", to: "2026-03-15" });
-    expect(a["Este mes"]).toEqual({ from: "2026-03-01", to: "2026-03-15" });
+    expect(a["Este mês"]).toEqual({ from: "2026-03-01", to: "2026-03-15" });
     // Marzo: el mes pasado es un febrero de 28 días.
-    expect(a["Mes pasado"]).toEqual({ from: "2026-02-01", to: "2026-02-28" });
+    expect(a["Mês passado"]).toEqual({ from: "2026-02-01", to: "2026-02-28" });
   });
 
   it("en enero, el mes pasado es diciembre del año anterior", () => {
     const a = Object.fromEntries(shortcuts("2026-01-05").map((s) => [s.label, s.range]));
-    expect(a["Mes pasado"]).toEqual({ from: "2025-12-01", to: "2025-12-31" });
+    expect(a["Mês passado"]).toEqual({ from: "2025-12-01", to: "2025-12-31" });
   });
 
   it("'30 dias' coincide con el periodo por defecto del servidor", () => {

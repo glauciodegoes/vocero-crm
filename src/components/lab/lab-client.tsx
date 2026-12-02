@@ -54,10 +54,16 @@ type Case = {
 };
 
 const TIPO_LABELS: Record<Hallazgo["tipo"], string> = {
-  alucinacion: "Alucinación",
+  alucinacion: "Alucinação",
   fuera_de_kb: "Fora do conhecimento",
   debio_escalar: "Deveria ter escalado",
-  tono: "Tono",
+  tono: "Tom",
+};
+
+const VEREDICTO_PLURAL: Record<"verde" | "amarillo" | "rojo", string> = {
+  verde: "Verdes",
+  amarillo: "Amarelos",
+  rojo: "Vermelhos",
 };
 
 export function LabClient() {
@@ -331,8 +337,8 @@ function HistoryList({
 }
 
 function ScoreBadge({ run }: { run: Run }) {
-  if (run.status === "running") return <Badge variant="secondary">En curso…</Badge>;
-  if (run.status === "failed") return <Badge variant="destructive">Fallida</Badge>;
+  if (run.status === "running") return <Badge variant="secondary">Em andamento…</Badge>;
+  if (run.status === "failed") return <Badge variant="destructive">Falhou</Badge>;
   const score = run.score ?? 0;
   const variant = score >= 80 ? "success" : score >= 50 ? "warning" : "destructive";
   return <Badge variant={variant}>Score {score}</Badge>;
@@ -373,7 +379,7 @@ function Report({
                   <p className="text-2xl font-bold">
                     {cases.filter((c) => c.veredicto === v).length}
                   </p>
-                  <p className="capitalize text-muted-foreground">{v}s</p>
+                  <p className="text-muted-foreground">{VEREDICTO_PLURAL[v]}</p>
                 </div>
               ))}
             </div>

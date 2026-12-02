@@ -348,10 +348,10 @@ function ConnectForm({
             <div className="rounded-md border p-3">
               <p className="mb-1 font-medium text-primary">Modo direto</p>
               <p className="text-muted-foreground">
-                El negocio tiene su propia app en{" "}
+                O negócio tem o próprio app em{" "}
                 <span className="text-foreground">developers.facebook.com</span>:
-                usa un token de <span className="text-foreground">usuário do sistema</span>{" "}
-                (no expira) con permisos de WhatsApp. En este modo conviene
+                use um token de <span className="text-foreground">usuário do sistema</span>{" "}
+                (não expira) com permissões de WhatsApp. Neste modo, convém
                 configurar também o App Secret para a assinatura do webhook.
               </p>
             </div>
@@ -359,11 +359,11 @@ function ConnectForm({
               <p className="mb-1 font-medium text-primary">Modo agência (Tech Provider)</p>
               <p className="text-muted-foreground">
                 Sua agência faz o Embedded Signup na plataforma dela e o
-                backend obtém o token do cliente e entrega para
-                colá-lo aqui. Ao salvar, o webhook é registrado no número
+                backend obtém o token do cliente e o entrega para
+                colar aqui. Ao salvar, o webhook é registrado no número
                 (<span className="text-foreground">substituição do número</span>),
-                igual ao modo direto; se a sua agência já roteia a conta para
-                su propio backend, se respeta.
+                igual ao modo direto; se a sua agência já encaminha a conta para
+                o próprio backend, isso é respeitado.
               </p>
             </div>
           </div>
