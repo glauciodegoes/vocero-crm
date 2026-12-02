@@ -478,5 +478,7 @@ export const PT = {
   "agente.sem_cerebro.b": "e",
   "agente.sem_cerebro.c": "no ambiente.",
   "agente.apagado_detalhe": "Ligue-o com a chave de cima para que ele responda. Enquanto isso ninguém responde automaticamente: as mensagens ficam esperando na Caixa de entrada.",
+  "agente.lista_pruebas_titulo": "Lista de teste ativa no Nea",
+  "agente.lista_pruebas_detalhe": "Só os {n} números dessa lista recebem resposta da Sophia. Esvazie ALLOWED_WA_IDS no servidor quando o atendimento for real.",
   "agente.ultima_chamada_nota": "A última chamada do seu agente é contada desde o último início do CRM.",
 };

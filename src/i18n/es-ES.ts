@@ -478,5 +478,7 @@ export const ES = {
   "agente.sem_cerebro.b": "y",
   "agente.sem_cerebro.c": "en el entorno.",
   "agente.apagado_detalhe": "Enciéndelo con el interruptor de arriba para que conteste. Mientras tanto nadie contesta en automático: los mensajes esperan en la bandeja.",
+  "agente.lista_pruebas_titulo": "Lista de pruebas activa en Nea",
+  "agente.lista_pruebas_detalhe": "Solo los {n} números de esta lista reciben respuesta. Vacíe ALLOWED_WA_IDS en el servidor cuando la atención sea real.",
   "agente.ultima_chamada_nota": "La última llamada de tu agente se cuenta desde el último arranque del CRM.",
 };

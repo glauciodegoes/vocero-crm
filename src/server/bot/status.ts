@@ -74,8 +74,19 @@ export type BrainStatusInput = {
   health: BrainHealthDto | null;
   /** 021. Opcional: sin él, una instancia que no despacha. */
   dispatch?: BrainDispatchDto;
+  /** Cuántos números están en la lista de pruebas del Nea (solo el número, nunca los valores). */
+  allowlistCount?: number;
   now: Date;
 };
+
+/**
+ * Cuántas entradas tiene `ALLOWED_WA_IDS` (lista separada por comas). Solo se
+ * cuenta: el CRM nunca muestra ni guarda los números de la lista.
+ */
+export function contarListaDePruebas(raw: string | undefined): number {
+  if (!raw) return 0;
+  return raw.split(",").filter((parte) => parte.trim() !== "").length;
+}
 
 export function computeBrainStatus(input: BrainStatusInput): BrainStatusDto {
   const dispatch = input.dispatch ?? SIN_DESPACHO;
@@ -101,6 +112,7 @@ export function computeBrainStatus(input: BrainStatusInput): BrainStatusDto {
     },
     dispatch,
     warning,
+    allowlistCount: input.allowlistCount ?? 0,
   };
 }
 

@@ -107,6 +107,8 @@ export type BrainStatusDto = {
   /** 021: el despacho del CRM al cerebro. */
   dispatch: BrainDispatchDto;
   warning: BrainWarning | null;
+  /** Números en la lista de pruebas del Nea: con alguno, solo esos reciben respuesta. */
+  allowlistCount?: number;
 };
 
 /**

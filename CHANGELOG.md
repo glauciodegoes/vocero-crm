@@ -5,6 +5,10 @@ sigue el SemVer del [README](README.md#versiones): una menor trae funciones
 nuevas y actualizar es redesplegar. Desde 1.4.0, cada tag `vX.Y.Z` publica la
 imagen `ghcr.io/kevinrivm/vocero-crm:X.Y.Z`.
 
+## 2.12.19 — 2026-12-02
+
+Aviso no Agente quando a lista de teste do Nea (`ALLOWED_WA_IDS`) está ativa: o cartão mostra quantos números recebem resposta. O CRM só recebe a contagem; os números nunca aparecem na tela. A variável passa a ser lida também pelo serviço `app` no compose. Sem migração. Atualizar é redeployar com `VOCERO_CRM_VERSION=2.12.19-gd5`. Com a lista vazia (padrão de produção), nada muda na tela.
+
 ## 2.12.18 — 2026-12-02
 
 Textos residuais em espanhol corrigidos: tela de login, Agente (indicadores de relé e despacho), Resultados (seletor de período, «Ticket médio», «Data»), Laboratório (veredictos, status, personas e tipos de achado), Configurações (WhatsApp, modelos de mensagem e status de aprovação), e o aviso de reunião em aberto ao excluir conversa. Datas, dias da semana, meses, valores monetários e contagens de caracteres passam a seguir pt-BR (`R$`, `6.000 caracteres`, `terça-feira`, `set`, `out`). Sem mudança de identificadores, contratos de API, regras de negócio, configuração da Sophia ou do chassi do Nea. Atualizar é redeployar com `VOCERO_CRM_VERSION=2.12.18-gd5`. Sem migração nem variáveis novas.

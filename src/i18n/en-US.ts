@@ -478,5 +478,7 @@ export const EN = {
   "agente.sem_cerebro.b": "and",
   "agente.sem_cerebro.c": "in the environment.",
   "agente.apagado_detalhe": "Turn it on with the switch above so it can reply. Meanwhile nobody replies automatically: messages wait in the inbox.",
+  "agente.lista_pruebas_titulo": "Test list active in Nea",
+  "agente.lista_pruebas_detalhe": "Only the {n} numbers in this list get replies. Empty ALLOWED_WA_IDS on the server when support is live.",
   "agente.ultima_chamada_nota": "Your agent's last call is counted since the CRM last started.",
 };

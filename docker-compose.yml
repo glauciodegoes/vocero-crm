@@ -45,7 +45,7 @@
 # ============================================================
 services:
   app:
-    image: ghcr.io/kevinrivm/vocero-crm:${VOCERO_CRM_VERSION:-2.12.18}
+    image: ghcr.io/kevinrivm/vocero-crm:${VOCERO_CRM_VERSION:-2.12.19}
     build: .
     restart: unless-stopped
     environment:
@@ -68,6 +68,8 @@ services:
       AGENDA: ${AGENDA:-}
       ATRIBUCION: ${ATRIBUCION:-}
       BOT_API_KEY: ${BOT_API_KEY:-}
+      # Solo para mostrar en Agente cuántos números están en la lista de pruebas del Nea (nunca los valores).
+      ALLOWED_WA_IDS: ${ALLOWED_WA_IDS:-}
       # 2.0 — El cerebro: por defecto, el servicio `nea` de abajo. Con la
       # variable definida pero vacía en el .env, ninguno (bandeja manual).
       BRAIN_HEALTH_URL: ${BRAIN_HEALTH_URL-http://nea:8000/health}

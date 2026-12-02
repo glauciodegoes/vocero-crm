@@ -73,6 +73,11 @@ export function BrainStatusCard({
             {t("agente.apagado_detalhe")}
           </Callout>
         )}
+        {(status.allowlistCount ?? 0) > 0 && (
+          <Callout tone="warning" icon={AlertTriangle} title={t("agente.lista_pruebas_titulo")}>
+            {t("agente.lista_pruebas_detalhe", { n: status.allowlistCount ?? 0 })}
+          </Callout>
+        )}
 
         <dl className="divide-y rounded-md border">
           <BrainRow

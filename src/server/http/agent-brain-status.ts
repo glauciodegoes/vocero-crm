@@ -7,6 +7,7 @@ import { isBotKeyConfigured } from "@/server/bot/auth";
 import {
   botLastSeenAt,
   computeBrainStatus,
+  contarListaDePruebas,
   getBrainHealth,
 } from "@/server/bot/status";
 import { estadoDelDespacho } from "@/server/dispatch/estado";
@@ -36,6 +37,7 @@ export const GET = conSesion(async (session) => {
     lastSeenAt: botLastSeenAt(),
     health,
     dispatch,
+    allowlistCount: contarListaDePruebas(process.env.ALLOWED_WA_IDS),
     now: new Date(),
   });
   return Response.json(status, { headers: { "cache-control": "no-store" } });
