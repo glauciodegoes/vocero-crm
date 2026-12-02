@@ -39,7 +39,7 @@ const groups: Record<EmojiCategory, readonly (readonly [string, string])[]> = {
     ["👌", "OK"], ["🤌", "Dedos juntos"], ["✌️", "Paz"], ["🤞", "Dedos cruzados"],
     ["🤟", "Te quiero"], ["🤘", "Rock"], ["🤙", "Llámame"], ["👈", "Señalar izquierda"],
     ["👉", "Señalar derecha"], ["👆", "Señalar arriba"], ["👇", "Señalar abajo"],
-    ["☝️", "Atención"], ["👍", "Pulgar arriba"], ["👎", "Pulgar abajo"], ["✊", "Puño"],
+    ["☝️", "Atenção"], ["👍", "Pulgar arriba"], ["👎", "Pulgar abajo"], ["✊", "Puño"],
     ["👊", "Chocar puños"], ["👏", "Aplausos"], ["🙌", "Manos celebrando"],
     ["👐", "Manos abiertas"], ["🤲", "Manos juntas"], ["🤝", "Acuerdo"],
     ["🙏", "Gracias"], ["💪", "Fuerza"], ["✍️", "Escribir"], ["👀", "Ojos"], ["🫶", "Manos de corazón"],

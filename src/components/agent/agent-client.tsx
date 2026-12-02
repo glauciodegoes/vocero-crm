@@ -49,7 +49,7 @@ const TRAD_PAPEL: Record<string, string> = {
   "Mover de etapa": "agente.ferr.etapa.nome",
   "Agendar reuniões": "agente.ferr.agendar.nome",
   "Oferece horários reais da agenda e reserva o que o cliente escolher.": "agente.ferr.agendar.desc",
-  "Reprogramar citas": "agente.ferr.reagendar.nome",
+  "Reagendar reuniões": "agente.ferr.reagendar.nome",
   "Move uma reunião já reservada para outro horário oferecido.": "agente.ferr.reagendar.desc",
   "Salida digna": "agente.ferr.saida.nome",
   "Encerra com cordialidade quem não se qualifica, com recursos se houver.": "agente.ferr.saida.desc",
@@ -115,7 +115,7 @@ export function AgentClient() {
   if (!profile) {
     return (
       <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-        Cargando…
+        Carregando…
       </div>
     );
   }

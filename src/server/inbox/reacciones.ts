@@ -99,7 +99,7 @@ export async function reaccionesDe(
     lista.push({
       emoji: f.r.emoji,
       actor: f.r.actor,
-      nombre: f.r.actor === "equipo" ? (f.usuario ?? "Tu equipo") : (f.contacto ?? null),
+      nombre: f.r.actor === "equipo" ? (f.usuario ?? "Sua equipe") : (f.contacto ?? null),
     });
     out.set(f.r.messageId, lista);
   }
@@ -289,7 +289,7 @@ export async function reaccionar(input: {
       )
     )
     .limit(1);
-  if (!fila) throw new ReaccionError("not_found", "Mensaje no encontrado");
+  if (!fila) throw new ReaccionError("not_found", "Mensagem não encontrada");
   const { message, conversation, contact } = fila;
 
   // Guardrail del Laboratorio: jamás toca la API real.
@@ -303,7 +303,7 @@ export async function reaccionar(input: {
     throw new ReaccionError("reaction_unavailable", "Este canal no permite reaccionar");
   }
   if (!esReaccionable(message)) {
-    throw new ReaccionError("reaction_unavailable", "A este mensaje no se le puede reaccionar");
+    throw new ReaccionError("reaction_unavailable", "Não é possível reagir a esta mensagem");
   }
   if (!replyWindow(conversation.channel, conversation.lastInboundAt).standardOpen) {
     throw new ReaccionError("window_closed", MOTIVO_VENTANA_CERRADA);
@@ -312,11 +312,11 @@ export async function reaccionar(input: {
   const objetivo = message.waMessageId!;
   if (conversation.channel === "whatsapp") {
     const credentials = await getCredentialsByOrg(input.organizationId);
-    if (!credentials) throw new ReaccionError("not_connected", "No hay número de WhatsApp conectado");
+    if (!credentials) throw new ReaccionError("not_connected", "Não há número do WhatsApp conectado");
     if (credentials.status === "reconnect_required") {
       throw new ReaccionError(
         "reconnect_required",
-        "El token de WhatsApp expiró: reconecta el número en Configuración"
+        "O token do WhatsApp expirou: reconecte o número em Configurações"
       );
     }
     const destinatario = destinatarioMeta(

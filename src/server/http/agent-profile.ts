@@ -61,9 +61,9 @@ const putSchema = z.object({
    * escribe y el equipo lleva estas horas sin escribirle. null = nunca.
    */
   reactivateAfterHours: z
-    .number({ message: "Las horas deben ser un número entero" })
-    .int("Las horas deben ser un número entero")
-    .min(1, "Las horas deben ser al menos 1 (o vacío para nunca)")
+    .number({ message: "As horas devem ser um número inteiro" })
+    .int("As horas devem ser um número inteiro")
+    .min(1, "As horas devem ser pelo menos 1 (ou vazio para nunca)")
     .max(HORAS_REACTIVACION_MAX, `Las horas no pueden pasar de ${HORAS_REACTIVACION_MAX} (30 días)`)
     .nullable()
     .optional(),
@@ -106,10 +106,10 @@ async function problemaDelCerebro(): Promise<string | null> {
   const despacho = leerConfigDespacho();
   if (!despacho.active) {
     return despacho.problem === "sin_llave"
-      ? "Falta BOT_API_KEY: sin ella el CRM no puede despacharle a tu agente."
+      ? "Falta BOT_API_KEY: sem ela o CRM não consegue enviar mensagens ao seu agente."
       : despacho.problem === "url"
         ? "BRAIN_DISPATCH_URL no es una dirección válida."
-        : "No hay un agente conectado. Conéctalo (BRAIN_DISPATCH_URL) y vuelve a encenderlo.";
+        : "Não há um agente conectado. Conecte-o (BRAIN_DISPATCH_URL) e ligue-o de novo.";
   }
   const salud = await getBrainHealth(urlSaludCerebro() ?? undefined);
   if (salud && !salud.reachable) {

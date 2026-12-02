@@ -79,7 +79,7 @@ export function WhatsappWizard() {
   }, [refetch]);
 
   if (!loaded) {
-    return <p className="text-sm text-muted-foreground">Cargando…</p>;
+    return <p className="text-sm text-muted-foreground">Carregando…</p>;
   }
 
   return (
@@ -89,7 +89,7 @@ export function WhatsappWizard() {
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
           <div className="min-w-[12rem] flex-1">
             <p className="font-medium text-danger-text">
-              El token de WhatsApp expiró o fue revocado.
+              O token do WhatsApp expirou ou foi revogado.
             </p>
             <p className="text-danger-text opacity-80">
               {t("canais.envios_pausados_wa")}
@@ -335,7 +335,7 @@ function ConnectForm({
     <Card>
       <CardHeader>
         <CardTitle>
-          {existing ? "Reconectar / actualizar el número" : t("wa.conectar_numero")}
+          {existing ? "Reconectar / atualizar o número" : t("wa.conectar_numero")}
         </CardTitle>
         <CardDescription>
           {t("wa.cole_credenciais")}
@@ -346,23 +346,23 @@ function ConnectForm({
           <p className="font-medium">De onde sai o token?</p>
           <div className="grid gap-3 md:grid-cols-2">
             <div className="rounded-md border p-3">
-              <p className="mb-1 font-medium text-primary">Modo directo</p>
+              <p className="mb-1 font-medium text-primary">Modo direto</p>
               <p className="text-muted-foreground">
                 El negocio tiene su propia app en{" "}
                 <span className="text-foreground">developers.facebook.com</span>:
                 usa un token de <span className="text-foreground">usuário do sistema</span>{" "}
                 (no expira) con permisos de WhatsApp. En este modo conviene
-                configurar también el App Secret para la firma del webhook.
+                configurar também o App Secret para a assinatura do webhook.
               </p>
             </div>
             <div className="rounded-md border p-3">
-              <p className="mb-1 font-medium text-primary">Modo agencia (Tech Provider)</p>
+              <p className="mb-1 font-medium text-primary">Modo agência (Tech Provider)</p>
               <p className="text-muted-foreground">
-                Tu agencia hace el Embedded Signup en SU plataforma y su
-                backend obtiene el token del cliente; te lo entrega para
-                pegarlo aquí. Al guardar, el webhook se registra en el número
+                Sua agência faz o Embedded Signup na plataforma dela e o
+                backend obtém o token do cliente e entrega para
+                colá-lo aqui. Ao salvar, o webhook é registrado no número
                 (<span className="text-foreground">substituição do número</span>),
-                igual que en modo directo; si tu agencia ya enruta la cuenta a
+                igual ao modo direto; se a sua agência já roteia a conta para
                 su propio backend, se respeta.
               </p>
             </div>
@@ -374,7 +374,7 @@ function ConnectForm({
             <Label htmlFor="waba-id">WABA ID</Label>
             <Input
               id="waba-id"
-              placeholder="ID de la cuenta de WhatsApp Business"
+              placeholder="ID da conta do WhatsApp Business"
               value={wabaId}
               onChange={(e) => setWabaId(e.target.value)}
             />
@@ -413,7 +413,7 @@ function ConnectForm({
           <Input
             id="token"
             type="password"
-            placeholder={existing ? `Guardado (…${existing.tokenLast4}) — pega uno nuevo para cambiarlo` : "EAAG…"}
+            placeholder={existing ? `Salvo (…${existing.tokenLast4}) — cole um novo para alterá-lo` : "EAAG…"}
             value={token}
             onChange={(e) => {
               setToken(e.target.value);
@@ -485,7 +485,7 @@ function RegistrationNotice({
         <span>
           Tu cuenta de WhatsApp ya enruta sus webhooks a{" "}
           <span className="text-foreground">{registration.host}</span> (un
-          cerebro externo o el backend de tu agencia). Se respeta: el número
+          agente de IA externo ou o backend da sua agência). Se respeta: el número
           queda sin webhook propio y los mensajes siguen llegando ahí.
         </span>
       </p>
@@ -614,8 +614,8 @@ function WebhookCard({
       <CardHeader>
         <CardTitle>Webhook de WhatsApp</CardTitle>
         <CardDescription>
-          Al guardar la conexión, esta dirección se registra en Meta por ti, en
-          el número (override). Estos valores son para el backend de tu agencia
+          Ao salvar a conexão, este endereço é registrado na Meta por você, no
+          el número (override). Estes valores são para o backend da sua agência
           o para pegarlos a mano en el panel de Meta solo si el registro
           automático falla.
         </CardDescription>
@@ -672,7 +672,7 @@ function WebhookCard({
             )}
           </div>
           <p className="text-xs text-muted-foreground">
-            La URL contiene el token secreto en la ruta: trátala como una
+            A URL contém o token secreto no caminho: trate-a como uma
             contraseña.
           </p>
         </div>

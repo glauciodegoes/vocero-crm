@@ -42,7 +42,7 @@ export function nombreReenvio(m: { media: { kind: string } | null }): {
     case "document":
       return { titulo: "Reenviar documento", hecho: "Documento reenviado" };
     default:
-      return { titulo: "Reenviar mensaje", hecho: "Mensaje reenviado" };
+      return { titulo: "Reencaminhar mensagem", hecho: "Mensaje reenviado" };
   }
 }
 

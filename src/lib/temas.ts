@@ -428,7 +428,7 @@ function suavizar(texto: string, fondos: string[], min: number, hasta: number): 
 export function temaPropio(
   c: { fondo: string; texto: string; marco: string } | undefined
 ): { ok: true; modo: Modo; tokens: Record<string, string> } | { ok: false; error: string } {
-  if (!c) return { ok: false, error: "Elige los tres colores." };
+  if (!c) return { ok: false, error: "Escolha as três cores." };
   const { fondo, texto, marco } = c;
   if (contraste(texto, fondo) < 7) {
     return {

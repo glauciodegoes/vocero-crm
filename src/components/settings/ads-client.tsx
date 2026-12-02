@@ -252,7 +252,7 @@ export function AdsClient() {
             Actualizar
           </Button>
           {activity === null ? (
-            <p className="text-sm text-muted-foreground">Cargando…</p>
+            <p className="text-sm text-muted-foreground">Carregando…</p>
           ) : activity.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               Todavía no hay conversiones. Aparecerán cuando un lead que llegó

@@ -313,7 +313,7 @@ export function BookingsClient({
         <header className="border-b px-4 py-3 sm:px-6 sm:py-4">
           <h2 className="text-[17px] font-bold tracking-tight">Agendamentos</h2>
         </header>
-        <p className="p-6 text-sm text-text-3">Cargando…</p>
+        <p className="p-6 text-sm text-text-3">Carregando…</p>
       </div>
     );
   }

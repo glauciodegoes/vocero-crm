@@ -98,7 +98,7 @@ describe("motivosDePerdida", () => {
     ]);
     expect(m).toEqual([
       { reason: "precio", label: "Le pareció caro", count: 2 },
-      { reason: "sin_registro", label: "Sin motivo registrado", count: 1 },
+      { reason: "sin_registro", label: "Sem motivo registrado", count: 1 },
     ]);
   });
 });

@@ -89,9 +89,9 @@ export async function onboardingStatus(
       status: ia.activa ? "ready" : "pending",
       nextAction: ia.activa
         ? ia.origen === "org"
-          ? "Llave guardada en Ajustes → IA"
+          ? "Chave salva em Configurações → IA"
           : "Respaldo del entorno (OPENROUTER_*)"
-        : "Pega la llave de tu proveedor y elige el modelo en Ajustes → IA",
+        : "Cole a chave do seu provedor e escolha o modelo em Configurações → IA",
       href: "/settings/ai",
       // «Sin configurar» es lo obvio del paso; lo que sí hay que decir es por
       // qué una llave que el dueño YA pegó no sirve.
@@ -112,12 +112,12 @@ export async function onboardingStatus(
         channel?.status === "connected"
           ? "Número conectado"
           : channel
-            ? "Vuelve a conectar el número con un token vigente"
+            ? "Conecte o número de novo com um token válido"
             : "Vincular tu número",
       href: "/settings/whatsapp",
       problem:
         channel?.status === "reconnect_required"
-          ? "Meta dejó de aceptar el token de WhatsApp: vuelve a conectar el número."
+          ? "A Meta deixou de aceitar o token do WhatsApp: conecte o número de novo."
           : null,
       keys:
         channel?.status === "reconnect_required"
@@ -157,7 +157,7 @@ type Perfil = { name: string; instructions: string | null; enabled: boolean };
  * configurado y el `/health` del cerebro contesta.
  */
 async function pasoCerebro(): Promise<ReadinessStep> {
-  const base = { key: "brain" as const, label: "Tu agente", href: null };
+  const base = { key: "brain" as const, label: "Seu agente", href: null };
   const despacho = leerConfigDespacho();
   if (!despacho.active) {
     return {
@@ -169,7 +169,7 @@ async function pasoCerebro(): Promise<ReadinessStep> {
         despacho.problem === "url"
           ? "BRAIN_DISPATCH_URL no es una dirección válida."
           : despacho.problem === "sin_llave"
-            ? "Falta BOT_API_KEY (16 caracteres o más): sin ella no se firma el despacho."
+            ? "Falta BOT_API_KEY (16 caracteres ou mais): sem ela o envio não é assinado."
             : null,
       keys: {
         nextAction: { key: "onb.hint.cerebro_levantar" },
@@ -219,7 +219,7 @@ function pasoPerfil(profile: Perfil | undefined, hayConocimiento: boolean): Read
     label: "Configuración del agente",
     status: listo ? "ready" : "pending",
     nextAction: listo
-      ? "Nombre, instrucciones y conocimiento revisados"
+      ? "Nome, instruções e conhecimento revisados"
       : "Dale un nombre y escribe sus instrucciones o carga conocimiento del negocio",
     href: "/agent",
     problem: null,
@@ -275,7 +275,7 @@ async function pasoAgenda(organizationId: string, db: Db): Promise<ReadinessStep
     nextAction:
       status === "ready"
         ? "Horarios y conector listos"
-        : "Guarda tus horarios y cómo se entrega la reunión en Ajustes → Agenda",
+        : "Salve seus horários e como a reunião é entregue em Configurações → Agenda",
     href: "/settings/calendar",
     problem,
     keys: problemKey ? { problem: problemKey } : undefined,

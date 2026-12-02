@@ -59,12 +59,12 @@ export function templateWarnings(body: string): string[] {
     warnings.push("Termina con una variable: Meta suele rechazarlas. Añade una frase después.");
   }
   if (/\}\}\s*\{\{/.test(text)) {
-    warnings.push("Hay dos variables juntas: sepáralas con texto.");
+    warnings.push("Há duas variáveis juntas: separe-as com texto.");
   }
   const variables = countVariables(text);
   const words = text.replace(VARIABLE_REGEX, " ").split(/\s+/).filter(Boolean).length;
   if (variables > 0 && words < variables * 3) {
-    warnings.push("Tiene muchas variables para lo corto del mensaje: Meta pide más texto fijo alrededor.");
+    warnings.push("Tem muitas variáveis para o tamanho da mensagem: a Meta pede mais texto fixo ao redor.");
   }
   return warnings;
 }

@@ -165,7 +165,7 @@ async function prepareSend(
     .limit(1);
   const row = rows[0];
   if (!row || row.conversation.organizationId !== organizationId) {
-    throw new SendError("meta_error", "Conversación no encontrada");
+    throw new SendError("meta_error", "Conversa não encontrada");
   }
 
   if (row.conversation.isTest) {
@@ -212,13 +212,13 @@ async function prepareSend(
     if (!igCreds) {
       throw new SendError(
         "not_connected",
-        "No hay cuenta de Instagram conectada"
+        "Não há conta do Instagram conectada"
       );
     }
     if (igCreds.status === "reconnect_required") {
       throw new SendError(
         "reconnect_required",
-        "El token de Instagram expiró: reconecta la cuenta en Configuración"
+        "O token do Instagram expirou: reconecte a conta em Configurações"
       );
     }
     const igRecipient = row.contact.waIdentity.startsWith(IG_PREFIX)
@@ -250,13 +250,13 @@ async function prepareSend(
     if (!fbCreds) {
       throw new SendError(
         "not_connected",
-        "No hay página de Facebook conectada"
+        "Não há página do Facebook conectada"
       );
     }
     if (fbCreds.status === "reconnect_required") {
       throw new SendError(
         "reconnect_required",
-        "El token de la página expiró: reconecta Messenger en Configuración"
+        "O token da página expirou: reconecte o Messenger em Configurações"
       );
     }
     const fbRecipient = row.contact.waIdentity.startsWith(FB_PREFIX)
@@ -288,12 +288,12 @@ async function prepareSend(
     }
     const ttCreds = await getTiktokCredentialsByOrg(organizationId);
     if (!ttCreds) {
-      throw new SendError("not_connected", "No hay cuenta de TikTok conectada");
+      throw new SendError("not_connected", "Não há conta do TikTok conectada");
     }
     if (ttCreds.status === "reconnect_required") {
       throw new SendError(
         "reconnect_required",
-        "La llave de Zernio dejó de servir: reconecta TikTok en Configuración"
+        "A chave do Zernio deixou de funcionar: reconecte o TikTok em Configurações"
       );
     }
     if (
@@ -342,12 +342,12 @@ async function prepareSend(
 
   const credentials = await getCredentialsByOrg(organizationId);
   if (!credentials) {
-    throw new SendError("not_connected", "No hay número de WhatsApp conectado");
+    throw new SendError("not_connected", "Não há número do WhatsApp conectado");
   }
   if (credentials.status === "reconnect_required") {
     throw new SendError(
       "reconnect_required",
-      "El token de WhatsApp expiró: reconecta el número en Configuración"
+      "O token do WhatsApp expirou: reconecte o número em Configurações"
     );
   }
 
@@ -415,13 +415,13 @@ async function resolverMensajeCitado(
   if (!row) {
     throw new SendError(
       "reply_unavailable",
-      "El mensaje que quieres citar no es de esta conversación"
+      "A mensagem que você quer citar não é desta conversa"
     );
   }
   if (!row.message.waMessageId) {
     throw new SendError(
       "reply_unavailable",
-      "Ese mensaje no llegó a WhatsApp, así que no se puede citar"
+      "Essa mensagem não chegou ao WhatsApp, então não pode ser citada"
     );
   }
   return row;
@@ -693,12 +693,12 @@ export async function sendMediaMessage(input: {
       await markReconnectRequired(input.organizationId);
       sendErr = new SendError(
         "reconnect_required",
-        "El token de WhatsApp expiró: reconecta el número en Configuración"
+        "O token do WhatsApp expirou: reconecte o número em Configurações"
       );
     } else {
       sendErr = new SendError(
         "upload_failed",
-        "No se pudo subir el adjunto a WhatsApp"
+        "Não foi possível enviar o anexo ao WhatsApp"
       );
     }
     // El contenido NO se pierde: mensaje failed con el asset ya en disco.
@@ -823,7 +823,7 @@ export async function callGraphSend(
       { method: "POST", token: credentials.token, body: payload }
     );
     const id = res.messages?.[0]?.id;
-    if (!id) throw new SendError("meta_error", "Meta no devolvió ID de mensaje");
+    if (!id) throw new SendError("meta_error", "A Meta não devolveu o ID da mensagem");
     return id;
   } catch (err) {
     if (err instanceof MetaApiError) {
@@ -831,7 +831,7 @@ export async function callGraphSend(
         await markReconnectRequired(credentials.organizationId);
         throw new SendError(
           "reconnect_required",
-          "El token de WhatsApp expiró: reconecta el número en Configuración"
+          "O token do WhatsApp expirou: reconecte o número em Configurações"
         );
       }
       if (err.status === 0 || err.status >= 500) {
@@ -885,13 +885,13 @@ async function callInstagramSend(
         await markInstagramReconnectRequired(creds.organizationId);
         throw new SendError(
           "reconnect_required",
-          "El token de Instagram expiró o fue revocado: reconecta la cuenta"
+          "O token do Instagram expirou ou foi revogado: reconecte a conta"
         );
       }
       if (err.status === 0 || err.status >= 500) {
         throw new SendError(
           "meta_unavailable",
-          "Instagram no está disponible en este momento; intenta de nuevo"
+          "O Instagram não está disponível no momento; tente de novo"
         );
       }
       throw new SendError("meta_error", err.message);
@@ -940,13 +940,13 @@ async function callMessengerSend(
         await markMessengerReconnectRequired(creds.organizationId);
         throw new SendError(
           "reconnect_required",
-          "El token de la página expiró o fue revocado: reconecta Messenger"
+          "O token da página expirou ou foi revogado: reconecte o Messenger"
         );
       }
       if (err.status === 0 || err.status >= 500) {
         throw new SendError(
           "meta_unavailable",
-          "Messenger no está disponible en este momento; intenta de nuevo"
+          "O Messenger não está disponível no momento; tente de novo"
         );
       }
       throw new SendError("meta_error", err.message);
@@ -977,13 +977,13 @@ async function callTiktokSend(target: SendTarget, text: string): Promise<string>
         await markTiktokReconnectRequired(creds.organizationId);
         throw new SendError(
           "reconnect_required",
-          "La llave de Zernio expiró o fue revocada: reconecta TikTok"
+          "A chave do Zernio expirou ou foi revogada: reconecte o TikTok"
         );
       }
       if (err.status === 0 || err.status >= 500) {
         throw new SendError(
           "meta_unavailable",
-          "TikTok no está disponible en este momento; intenta de nuevo"
+          "O TikTok não está disponível no momento; tente de novo"
         );
       }
       throw new SendError("meta_error", err.message);

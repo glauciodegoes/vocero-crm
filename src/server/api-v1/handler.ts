@@ -129,7 +129,7 @@ export async function autenticarLlave(
   // equipo, la llave no sirve.
   const role = await rolVigente(llave.createdByUserId, llave.organizationId);
   if (!role) {
-    return apiError(401, "key_owner_without_access", "Quien creó esta llave ya no tiene acceso a la organización");
+    return apiError(401, "key_owner_without_access", "Quem criou esta chave não tem mais acesso à organização");
   }
   const permitidas = capacidadesDe(llave.scopes).filter((c) => rolPuede(role, c));
   const ctx: ApiSession = {
@@ -174,13 +174,13 @@ export function withApiKey<Args extends unknown[]>(
 ): (...args: Args) => Promise<Response> {
   return async (...args: Args) => {
     const req = args[0];
-    if (!(req instanceof Request)) return apiError(500, "internal", "Error interno");
+    if (!(req instanceof Request)) return apiError(500, "internal", "Erro interno");
     let auth: Awaited<ReturnType<typeof autenticarLlave>>;
     try {
       auth = await autenticarLlave(req, requerido);
     } catch (err) {
       console.error("[api-v1] error al autenticar:", err);
-      return apiError(500, "internal", "Error interno");
+      return apiError(500, "internal", "Erro interno");
     }
     if (auth instanceof Response) return auth;
     const { ctx, llave } = auth;
@@ -197,7 +197,7 @@ export function withApiKey<Args extends unknown[]>(
       res = await handler(ctx, ...args);
     } catch (err) {
       console.error("[api-v1] error no controlado:", err);
-      res = apiError(500, "internal", "Error interno");
+      res = apiError(500, "internal", "Erro interno");
     }
     await registrarUso(llave);
     console.info(`[api-v1] ${req.method} ${new URL(req.url).pathname} ${llave.prefix}… → ${res.status}`);

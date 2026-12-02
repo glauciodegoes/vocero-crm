@@ -63,8 +63,8 @@ const HELP: Record<ExternalConnector, { title: string; items: string[] }> = {
     title: "Crie um app Server-to-Server OAuth no Marketplace do Zoom",
     items: [
       "Copie dali o Account ID, o Client ID e o Client Secret.",
-      "Dale los cuatro permisos: crear, actualizar y borrar reunión, y leer el usuario (meeting:write, meeting:update, meeting:delete y user:read).",
-      "El de leer usuario es el que usa el botón «Probar»: sin él la conexión falla aunque las credenciales sean correctas.",
+      "Conceda as quatro permissões: criar, atualizar e excluir reunião, e ler o usuário (meeting:write, meeting:update, meeting:delete e user:read).",
+      "O de ler usuário é o que o botão «Testar» usa: sem ele a conexão falha mesmo com as credenciais corretas.",
     ],
   },
   google: {

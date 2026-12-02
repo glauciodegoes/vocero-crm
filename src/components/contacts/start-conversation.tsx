@@ -105,7 +105,7 @@ export function StartConversation({
           setTemplateId(e.target.value);
           setVars([]);
         }}
-        aria-label="Plantilla para iniciar"
+        aria-label="Modelo para iniciar"
         className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm"
       >
         {templates.map((t) => (

@@ -218,7 +218,7 @@ function versionLabel(v: string): string {
 
 function relayLabel(r: BrainRelayDto): string | null {
   if (r.pendientes === null) return null;
-  const base = r.pendientes === 1 ? "1 mensaje por relevar" : `${r.pendientes} mensajes por relevar`;
+  const base = r.pendientes === 1 ? "1 mensaje por relevar" : `${r.pendientes} mensagens pendentes`;
   if (r.pendientes > 0 && r.masViejoSegundos !== null && r.masViejoSegundos >= 60) {
     return `${base} (el más viejo, de hace ${Math.floor(r.masViejoSegundos / 60)} min)`;
   }

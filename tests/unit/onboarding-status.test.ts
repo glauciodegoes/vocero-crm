@@ -145,7 +145,7 @@ describe("paso 2: el proveedor de IA (la fila manda, el entorno es respaldo)", (
     estadoIaDe.mockResolvedValue({ activa: true, origen: "org", last4: "abcd" });
     const step = await paso("ai");
     expect(step).toMatchObject({ status: "ready", problem: null });
-    expect(step?.nextAction).toMatch(/Ajustes/);
+    expect(step?.nextAction).toMatch(/Configurações/);
   });
 
   it("sin fila, OPENROUTER_* del entorno también cuenta", async () => {

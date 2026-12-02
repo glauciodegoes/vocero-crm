@@ -35,8 +35,8 @@ type Connection = {
 };
 
 const PASOS = [
-  "La cuenta se vincula en el panel de Zernio (Accounts → Connect), no desde aquí.",
-  "La API key se crea en Zernio → Settings → API Keys y se muestra una sola vez (empieza con sk_).",
+  "A conta é vinculada no painel do Zernio (Accounts → Connect), não daqui.",
+  "A API key é criada em Zernio → Settings → API Keys e mostrada uma única vez (começa com sk_).",
 ];
 
 const REGLAS = [
@@ -63,7 +63,7 @@ export function TiktokClient() {
     void refetch();
   }, [refetch]);
 
-  if (!loaded) return <p className="text-sm text-muted-foreground">Cargando…</p>;
+  if (!loaded) return <p className="text-sm text-muted-foreground">Carregando…</p>;
 
   return (
     <div className="max-w-3xl space-y-6">

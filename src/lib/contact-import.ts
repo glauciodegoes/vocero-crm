@@ -21,7 +21,7 @@ export type ImportProblem = {
 };
 
 export const PROBLEM_LABELS: Record<ImportProblem["reason"], string> = {
-  sin_telefono: "sin teléfono",
+  sin_telefono: "sem telefone",
   sin_codigo_pais: "le falta el código de país",
   telefono_invalido: "teléfono inválido",
   repetido: "repetido en el archivo",
@@ -157,7 +157,7 @@ export function readImportFile(
   | { ok: false; error: string } {
   const table = parseCsv(text);
   if (table.length < 2) {
-    return { ok: false, error: "El archivo está vacío o solo trae el encabezado." };
+    return { ok: false, error: "O arquivo está vazio ou só traz o cabeçalho." };
   }
   const cols = detectColumns(table[0]!);
   if (!cols) {

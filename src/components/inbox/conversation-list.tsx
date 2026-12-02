@@ -89,7 +89,7 @@ function InboxEmptyState({
             onClick={() => void seed()}
           >
             <Sparkles className="h-4 w-4" strokeWidth={1.7} />
-            {seeding ? "Cargando demo…" : t("inbox.carregar_demo")}
+            {seeding ? "Carregando demo…" : t("inbox.carregar_demo")}
           </Button>
         )
       }
@@ -487,7 +487,7 @@ export function ConversationList({
             nunca filtran la lista de chats. */}
         {enMensajes && <TituloSeccion>Chats</TituloSeccion>}
         {loading ? (
-          <p className="p-6 text-center text-xs text-text-3">Cargando…</p>
+          <p className="p-6 text-center text-xs text-text-3">Carregando…</p>
         ) : conversations.length === 0 ? (
           <InboxEmptyState onSeeded={onSeeded} channels={channels} />
         ) : visible.length === 0 ? (

@@ -92,7 +92,7 @@ export function QuickRepliesClient() {
         </CardHeader>
         <CardContent className="space-y-3">
           {lista === null ? (
-            <p className="text-sm text-muted-foreground">Cargando…</p>
+            <p className="text-sm text-muted-foreground">Carregando…</p>
           ) : lista.length === 0 && editando === null ? (
             <p className="text-sm text-text-2">Ainda não há respostas rápidas.</p>
           ) : (

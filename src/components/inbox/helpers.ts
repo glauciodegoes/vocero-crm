@@ -42,14 +42,14 @@ const MEDIA_LABELS: Record<string, string> = {
   contacts: "Contacto compartido",
   template: "Plantilla",
   // 074: tipos que se guardan aunque la bandeja no tenga vista propia.
-  unsupported: "Mensaje no soportado",
-  unknown: "Mensaje no soportado",
+  unsupported: "Mensagem não suportada",
+  unknown: "Mensagem não suportada",
   order: "Pedido del catálogo",
   poll: "Encuesta",
 };
 
 /** 074 — Un mensaje que llegó pero que la bandeja no puede enseñar. */
-export const NO_SOPORTADO = "Este mensaje no se puede mostrar aquí. Revísalo desde el teléfono";
+export const NO_SOPORTADO = "Esta mensagem não pode ser exibida aqui. Veja-a pelo celular.";
 
 /** 074 — Lo que el botón escribe en la caja de responder (no lo envía). */
 export const PEDIR_EN_TEXTO = "¿Me lo puedes mandar en texto?";
@@ -99,15 +99,15 @@ export function formatBytes(bytes: number): string {
  */
 export function channelList(labels: readonly string[]): string {
   if (labels.length <= 1) return labels[0] ?? "";
-  return `${labels.slice(0, -1).join(", ")} o ${labels[labels.length - 1]}`;
+  return `${labels.slice(0, -1).join(", ")} ou ${labels[labels.length - 1]}`;
 }
 
 /** 028 — El texto de la bandeja vacía, con los canales encendidos. */
 export function emptyInboxDescription(labels: readonly string[]): string {
   if (labels.length <= 1) {
-    return "Cuando alguien escriba a tu número de WhatsApp, su conversación aparecerá aquí en tiempo real.";
+    return "Quando alguém escrever para o seu número de WhatsApp, a conversa aparecerá aqui em tempo real.";
   }
-  return `Cuando alguien te escriba por ${channelList(labels)}, su conversación aparecerá aquí en tiempo real.`;
+  return `Quando alguém escrever por ${channelList(labels)}, a conversa aparecerá aqui em tempo real.`;
 }
 
 export function previewText(preview: string | null): string {

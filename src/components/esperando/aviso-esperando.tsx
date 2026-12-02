@@ -154,7 +154,7 @@ export function AvisoEsperando({
           <button
             type="button"
             onClick={() => router.push(URL_AJUSTE_ESPERANDO)}
-            title="Elegir qué ves de este aviso (solo para ti)"
+            title="Escolher o que você vê neste aviso (só para você)"
             data-esperando-ocultar
             className="shrink-0 rounded-md px-2 py-0.5 text-[12.5px] font-semibold opacity-80 hover:bg-black/5 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/10"
           >

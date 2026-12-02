@@ -567,12 +567,12 @@ export function InboxClient({
                     )}
                   >
                     {selected.windowOpen
-                      ? "ventana abierta"
+                      ? "janela de atendimento aberta"
                       : selected.humanWindow?.open
                         ? // 024: pasadas 24 h en Instagram o Messenger solo
                           // contesta una persona. No se llama «atención
                           // humana»: eso ya es el traspaso, con la IA en pausa.
-                          "ventana humana"
+                          "janela de atendimento humano"
                         : selected.contact.phone
                         ? formatPhone(selected.contact.phone)
                         : // Instagram no tiene teléfono: decir "Sem telefone"
@@ -688,7 +688,7 @@ export function InboxClient({
             <p className="font-serif text-[24px] italic leading-tight text-text-2">
               {t("inbox.elige_conversa")}
             </p>
-            <p className="kicker">Bandeja · tiempo real</p>
+            <p className="kicker">Caixa de entrada · tempo real</p>
           </div>
         )}
       </section>

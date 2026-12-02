@@ -552,7 +552,7 @@ export function Composer({
               (guardandoNota || !nota.trim()) && "opacity-40"
             )}
           >
-            {guardandoNota ? "Guardando…" : "Salvar nota"}
+            {guardandoNota ? "Salvando…" : "Salvar nota"}
           </button>
         </div>
         <div className="mt-1.5 flex items-center justify-between">
@@ -729,7 +729,7 @@ export function Composer({
           <button
             onClick={() => pickFile(null)}
             disabled={sending}
-            aria-label="Quitar adjunto"
+            aria-label="Remover anexo"
             className="rounded p-1 text-text-3 hover:bg-secondary hover:text-foreground"
           >
             <X className="h-4 w-4" strokeWidth={1.7} />

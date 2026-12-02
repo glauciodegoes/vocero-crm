@@ -51,7 +51,7 @@ export async function testConnection(
         return {
           ok: false,
           code: "meta_unavailable",
-          message: "Meta no está disponible en este momento; intenta de nuevo",
+          message: "A Meta não está disponível no momento; tente de novo",
         };
       }
       return { ok: false, code: "meta_error", message: err.message };
@@ -199,7 +199,7 @@ export async function registerWebhookForNumber(opts: {
       // ya partidas: lo que hace llegar los mensajes es la Cuenta de
       // mensajes. Se decide abajo, con su resultado a la vista.
       if (!esCuentaPartida(err)) {
-        return registrationError(err, "No se pudo suscribir la app a la cuenta de WhatsApp");
+        return registrationError(err, "Não foi possível inscrever o app na conta do WhatsApp");
       }
       cuentaPartida = true;
     }
@@ -225,7 +225,7 @@ export async function registerWebhookForNumber(opts: {
         ok: false,
         code: "meta_error",
         message:
-          "Meta ya no acepta suscribir la app en la cuenta de WhatsApp (#100/2388339, el split de 2026): escribe el ID de la Cuenta de mensajes y vuelve a registrar el webhook.",
+          "A Meta não aceita mais inscrever o app na conta do WhatsApp (#100/2388339, a separação de 2026): informe o ID da Conta de mensagens e registre o webhook de novo.",
       };
     }
     if (!messagingAccount.ok) return messagingAccount;
@@ -259,7 +259,7 @@ export async function registerWebhookForNumber(opts: {
         ok: false,
         code: "meta_error",
         message:
-          "Meta aceptó el webhook pero no lo confirma en el número. Vuelve a intentarlo en unos minutos.",
+          "A Meta aceitou o webhook, mas não confirma no número. Tente de novo em alguns minutos.",
       };
     }
     return {
@@ -268,7 +268,7 @@ export async function registerWebhookForNumber(opts: {
       ...(messagingAccount ? { messagingAccount } : {}),
     };
   } catch (err) {
-    return registrationError(err, "No se pudo confirmar el webhook en Meta");
+    return registrationError(err, "Não foi possível confirmar o webhook na Meta");
   }
 }
 
@@ -345,7 +345,7 @@ async function registerWebhookForMessagingAccount(opts: {
       body: { override_callback_uri: webhookUrl, verify_token: verifyToken },
     });
   } catch (err) {
-    return messagingAccountError(err, "No se pudo suscribir la app a la Cuenta de mensajes");
+    return messagingAccountError(err, "Não foi possível inscrever o app na Conta de mensagens");
   }
 
   try {
@@ -358,12 +358,12 @@ async function registerWebhookForMessagingAccount(opts: {
         ok: false,
         code: "meta_error",
         message:
-          "Meta aceptó el webhook en la Cuenta de mensajes pero no lo confirma. Vuelve a intentarlo en unos minutos.",
+          "A Meta aceitou o webhook na Conta de mensagens, mas não confirma. Tente de novo em alguns minutos.",
       };
     }
     return { ok: true };
   } catch (err) {
-    return messagingAccountError(err, "No se pudo confirmar el webhook en la Cuenta de mensajes");
+    return messagingAccountError(err, "Não foi possível confirmar o webhook na Conta de mensagens");
   }
 }
 

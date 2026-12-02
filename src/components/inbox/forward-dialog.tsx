@@ -111,7 +111,7 @@ export function ForwardDialog({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={`/api/media/${message.media.assetId}`}
-            alt="Imagen para reenviar"
+            alt="Imagem para reencaminhar"
             className="mx-auto mb-3 max-h-40 max-w-full rounded-md object-contain"
           />
         ) : message.media ? (
@@ -177,7 +177,7 @@ export function ForwardDialog({
                 <span className="block text-xs text-text-3">
                   {c.windowOpen
                     ? c.contact.phone ?? CHANNEL_LABEL[c.channel]
-                    : "Ventana de 24 horas cerrada"}
+                    : "Janela de 24 horas fechada"}
                 </span>
               </span>
             </label>

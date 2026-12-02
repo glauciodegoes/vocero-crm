@@ -224,7 +224,7 @@ export function NewContactDialog({
             disabled={!listo || saving || stages.length === 0}
             onClick={() => void guardar()}
           >
-            {saving ? "Guardando…" : "Crear contacto"}
+            {saving ? "Salvando…" : "Criar contato"}
           </Button>
         </div>
       </div>

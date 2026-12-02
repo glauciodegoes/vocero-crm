@@ -174,7 +174,7 @@ export function AiClient() {
     if (!res?.ok) {
       setMensaje({
         kind: "error",
-        text: await leerError(res, "No se pudo traer la lista de modelos"),
+        text: await leerError(res, "Não foi possível carregar a lista de modelos"),
       });
       return;
     }
@@ -258,7 +258,7 @@ export function AiClient() {
         </CardHeader>
         <CardContent className="space-y-4">
           {vista === null ? (
-            <p className="text-sm text-muted-foreground">Cargando…</p>
+            <p className="text-sm text-muted-foreground">Carregando…</p>
           ) : cred ? (
             <EstadoGuardado cred={cred} vista={vista} />
           ) : vista.respaldoEntorno ? (

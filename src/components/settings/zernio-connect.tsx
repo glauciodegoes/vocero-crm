@@ -105,7 +105,7 @@ export function ZernioConnect({
 
       {manual && (
         <div className="space-y-1.5 sm:max-w-md">
-          <Label htmlFor={`${idPrefix}-account`}>accountId de la cuenta en Zernio</Label>
+          <Label htmlFor={`${idPrefix}-account`}>accountId da conta no Zernio</Label>
           <Input
             id={`${idPrefix}-account`}
             value={accountRef}
@@ -128,7 +128,7 @@ export function ZernioConnect({
 
       {candidates.length > 0 && (
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-text-2">Cuentas de este canal en esa llave:</p>
+          <p className="text-xs font-semibold text-text-2">Contas deste canal nessa chave:</p>
           <div className="flex flex-wrap gap-2">
             {candidates.map((c) => (
               <button

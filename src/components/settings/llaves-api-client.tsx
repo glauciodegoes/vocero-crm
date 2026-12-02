@@ -35,7 +35,7 @@ const PERMISOS: { scope: Scope; titulo: string; detalle: string }[] = [
     scope: "configure",
     titulo: "api.escopo.configurar",
     detalle:
-      "Instrucciones, conocimiento, agenda, etapas, respuestas rápidas y la llave de la IA. Cambia cómo le contesta el agente a todos tus clientes: dáselo solo a quien configura (por ejemplo, Claude con el MCP).",
+      "Instruções, conhecimento, agenda, etapas, respostas rápidas e a chave da IA. Muda como o agente responde a todos os seus clientes: entregue apenas a quem configura (por exemplo, Claude com o MCP).",
   },
 ];
 
@@ -110,7 +110,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
   }
 
   async function revocar(l: Llave) {
-    if (!window.confirm(`¿Revocar la llave «${l.name}»? Lo que la use dejará de funcionar de inmediato.`)) return;
+    if (!window.confirm(`Revogar a chave «${l.name}»? O que a usar deixará de funcionar imediatamente.`)) return;
     const res = await fetch(`/api/settings/api-keys/${l.id}`, { method: "DELETE" }).catch(() => null);
     if (res?.ok) void cargar();
   }
@@ -161,7 +161,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
           )}
 
           {lista === null ? (
-            <p className="text-sm text-muted-foreground">Cargando…</p>
+            <p className="text-sm text-muted-foreground">Carregando…</p>
           ) : lista.length === 0 && !creando ? (
             <p className="text-sm text-text-2">Ainda não há chaves.</p>
           ) : (
@@ -238,7 +238,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
               )}
               <div className="flex gap-2">
                 <Button size="sm" disabled={guardando || !nombre.trim()} onClick={() => void crear()}>
-                  {guardando ? "Creando…" : "Crear llave"}
+                  {guardando ? "Creando…" : "Criar chave"}
                 </Button>
                 <Button size="sm" variant="outline" disabled={guardando} onClick={() => setCreando(false)}>
                   Cancelar

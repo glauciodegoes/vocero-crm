@@ -102,7 +102,7 @@ export function pickZernioAccount(
       ok: false,
       code: "unknown_account",
       message:
-        "Esa llave de Zernio no tiene ninguna cuenta conectada de este canal. Vincúlala en Zernio y vuelve a intentar.",
+        "Essa chave do Zernio não tem nenhuma conta conectada a este canal. Vincule-a no Zernio e tente de novo.",
       candidates,
     };
   }
@@ -155,14 +155,14 @@ export function accountHealth(
   if (!account) {
     return {
       level: "error",
-      message: "La cuenta ya no aparece en Zernio con esa llave. Vuelve a conectarla.",
+      message: "A conta não aparece mais no Zernio com essa chave. Conecte-a de novo.",
     };
   }
   if (account.needsReconnection) {
-    return { level: "error", message: "Zernio pide reconectar la cuenta." };
+    return { level: "error", message: "O Zernio pede para reconectar a conta." };
   }
   if (account.isActive === false || account.enabled === false) {
-    return { level: "error", message: "La cuenta está desactivada en Zernio." };
+    return { level: "error", message: "A conta está desativada no Zernio." };
   }
   if (account.messagingRestriction) {
     return {

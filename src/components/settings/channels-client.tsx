@@ -152,7 +152,7 @@ export function ChannelsClient() {
   if (!rows) {
     return (
       <p className="text-sm text-muted-foreground">
-        {failed ? "Não foi possível carregar o estado dos canais." : "Cargando…"}
+        {failed ? "Não foi possível carregar o estado dos canais." : "Carregando…"}
       </p>
     );
   }
@@ -200,18 +200,18 @@ export function ChannelsClient() {
 
               {r.connected && (
                 <dl className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[9.5rem_1fr]">
-                  <dt className="text-text-2">Cuenta</dt>
+                  <dt className="text-text-2">Conta</dt>
                   <dd>
                     {r.account ?? t("canais.sem_nome")}
                     {r.channel !== "whatsapp" && (
                       <span className="text-text-2">
                         {" "}
-                        · {r.source === "zernio" ? "por Zernio" : "app propia de Meta"}
+                        · {r.source === "zernio" ? "por Zernio" : "app próprio da Meta"}
                       </span>
                     )}
                   </dd>
 
-                  <dt className="text-text-2">Último mensaje</dt>
+                  <dt className="text-text-2">Última mensagem</dt>
                   <dd>
                     {r.lastInboundAt ? (
                       <>
@@ -225,7 +225,7 @@ export function ChannelsClient() {
 
                   {r.health && (
                     <>
-                      <dt className="text-text-2">Cuenta en Zernio</dt>
+                      <dt className="text-text-2">Conta no Zernio</dt>
                       <dd>
                         <Salud health={r.health.account} />
                       </dd>

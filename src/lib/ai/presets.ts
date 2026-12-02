@@ -49,7 +49,7 @@ export const AI_PROVIDER_PRESETS: Record<AiProviderId, AiProviderPreset> = {
 export const AI_STATUS_LABEL: Record<AiStatus, string> = {
   active: "Activo",
   paused_invalid_token: "Pausado: llave rechazada",
-  paused_no_credit: "Pausado: sin saldo",
+  paused_no_credit: "Pausado: sem saldo",
 };
 
 /** A qué preset corresponde una base URL (la del entorno o una guardada). */

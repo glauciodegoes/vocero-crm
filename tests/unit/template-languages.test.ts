@@ -46,6 +46,6 @@ describe("templateWarnings", () => {
 
   it("avisa de variables juntas y de mucho hueco para poco texto", () => {
     expect(templateWarnings("Hola, tu cita es {{1}} {{2}} en nuestra clínica de siempre").some((w) => /juntas/.test(w))).toBe(true);
-    expect(templateWarnings("Hola {{1}} y {{2}} y {{3}} ok").some((w) => /muchas variables/.test(w))).toBe(true);
+    expect(templateWarnings("Hola {{1}} y {{2}} y {{3}} ok").some((w) => /muitas variáveis/.test(w))).toBe(true);
   });
 });

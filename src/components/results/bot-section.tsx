@@ -30,8 +30,8 @@ export function BotSection({
       title="O agente"
       hint={
         agenda
-          ? "Se responde, com que rapidez, quando passa para uma pessoa e como saem os agendamentos."
-          : "Se responde, com que rapidez e quando a conversa passa para uma pessoa."
+          ? "Quem responde, com que rapidez, quando passa para uma pessoa e como saem os agendamentos."
+          : "Quem responde, com que rapidez e quando a conversa passa para uma pessoa."
       }
       loading={loading}
       error={error}

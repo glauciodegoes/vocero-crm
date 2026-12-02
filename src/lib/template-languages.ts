@@ -41,7 +41,7 @@ const PORTUGUES_E_INGLES: Entry[] = [
   { code: "en_IE", name: "Inglés (Irlanda)", group: "pt-en" },
   { code: "en_IN", name: "Inglés (India)", group: "pt-en" },
   { code: "en_JM", name: "Inglés (Jamaica)", group: "pt-en" },
-  { code: "en_NZ", name: "Inglés (Nueva Zelanda)", group: "pt-en" },
+  { code: "en_NZ", name: "Inglês (Nova Zelândia)", group: "pt-en" },
   { code: "en_SG", name: "Inglés (Singapur)", group: "pt-en" },
   { code: "en_ZA", name: "Inglés (Sudáfrica)", group: "pt-en" },
   { code: "en_AE", name: "Inglés (Emiratos Árabes)", group: "pt-en" },

@@ -42,7 +42,7 @@ function motivoDelError(err: unknown): string {
   if (nombre === "NotReadableError") {
     return "Outro programa está usando o microfone. Feche-o e tente de novo.";
   }
-  return "No se pudo empezar a grabar. Vuelve a intentar.";
+  return "Não foi possível começar a gravar. Tente de novo.";
 }
 
 export function VoiceRecorder({

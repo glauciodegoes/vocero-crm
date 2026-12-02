@@ -133,7 +133,7 @@ export function InstagramClient() {
     }
   }
 
-  if (!loaded) return <p className="text-sm text-muted-foreground">Cargando…</p>;
+  if (!loaded) return <p className="text-sm text-muted-foreground">Carregando…</p>;
 
   const help = HELP[source];
   const canSaveMeta = token.trim().length > 0 && igUserId.trim().length > 0;

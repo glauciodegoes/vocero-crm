@@ -82,7 +82,7 @@ export function OAuthApps({ origen }: { origen: string }) {
       </CardHeader>
       <CardContent>
         {apps === null ? (
-          <p className="text-sm text-muted-foreground">Cargando…</p>
+          <p className="text-sm text-muted-foreground">Carregando…</p>
         ) : apps.length === 0 ? (
           <p className="text-sm text-text-2">Ainda não há apps conectadas.</p>
         ) : (

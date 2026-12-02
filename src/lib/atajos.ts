@@ -13,14 +13,14 @@ type Tecla = {
 };
 
 /** Para la ayuda (D2): qué hace cada atajo y dónde sirve. */
-export const ATAJOS: { teclas: string[]; que: string; donde: "Cualquier pantalla" | "Bandeja" }[] = [
-  { teclas: ["Ctrl", "K"], que: "Buscar una pantalla o una conversación", donde: "Cualquier pantalla" },
-  { teclas: ["?"], que: "Ver estos atajos", donde: "Cualquier pantalla" },
-  { teclas: ["Alt", "J"], que: "Próxima conversa da lista", donde: "Bandeja" },
-  { teclas: ["Alt", "K"], que: "Conversa anterior", donde: "Bandeja" },
-  { teclas: ["/"], que: "Ir à busca da Caixa de entrada", donde: "Bandeja" },
-  { teclas: ["Alt", "R"], que: "Escrever uma resposta", donde: "Bandeja" },
-  { teclas: ["Alt", "N"], que: "Escrever uma nota interna", donde: "Bandeja" },
+export const ATAJOS: { teclas: string[]; que: string; donde: "Qualquer tela" | "Caixa de entrada" }[] = [
+  { teclas: ["Ctrl", "K"], que: "Buscar una pantalla o una conversación", donde: "Qualquer tela" },
+  { teclas: ["?"], que: "Ver estos atajos", donde: "Qualquer tela" },
+  { teclas: ["Alt", "J"], que: "Próxima conversa da lista", donde: "Caixa de entrada" },
+  { teclas: ["Alt", "K"], que: "Conversa anterior", donde: "Caixa de entrada" },
+  { teclas: ["/"], que: "Ir à busca da Caixa de entrada", donde: "Caixa de entrada" },
+  { teclas: ["Alt", "R"], que: "Escrever uma resposta", donde: "Caixa de entrada" },
+  { teclas: ["Alt", "N"], que: "Escrever uma nota interna", donde: "Caixa de entrada" },
 ];
 
 /** D4 — Un campo donde se escribe: ahí «?» y «/» son letras, no atajos. */
@@ -44,7 +44,7 @@ export function esAyuda(e: Tecla): boolean {
 export type AtajoBandeja = "siguiente" | "anterior" | "buscar" | "responder" | "nota";
 
 /**
- * D3 — El atajo de la Bandeja de esta tecla, o null. Con Alt se mira la tecla
+ * D3 — El atajo de la Caixa de entrada de esta tecla, o null. Con Alt se mira la tecla
  * física (`code`): en Mac, Option+J escribe «∆».
  */
 export function atajoBandeja(e: Tecla): AtajoBandeja | null {

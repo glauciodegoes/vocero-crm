@@ -31,7 +31,7 @@ export function withAuth<Args extends unknown[]>(
       return await handler(session, ...args);
     } catch (err) {
       console.error("[api] error no controlado:", err);
-      return apiError(500, "internal", "Error interno");
+      return apiError(500, "internal", "Erro interno");
     }
   };
 }

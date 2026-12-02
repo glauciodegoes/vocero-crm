@@ -26,9 +26,9 @@ export function origenPublico(): string {
 /** Dónde se crea la llave de OpenRouter, dónde se carga saldo y dónde se pega en el CRM. */
 export function enlacesOpenRouter(origen: string): Enlace[] {
   return [
-    { titulo: "Crear la llave en OpenRouter (Keys → Create key)", url: OPENROUTER.llaves },
+    { titulo: "Criar a chave no OpenRouter (Keys → Create key)", url: OPENROUTER.llaves },
     { titulo: "Cargar saldo en OpenRouter (el consumo se cobra ahí, aparte de Vocero)", url: OPENROUTER.saldo },
-    { titulo: "Pegar la llave en el CRM: Ajustes → IA (o con save_ai_key)", url: `${origen}/settings/ai` },
+    { titulo: "Colar a chave no CRM: Configurações → IA (ou com save_ai_key)", url: `${origen}/settings/ai` },
   ];
 }
 
@@ -41,9 +41,9 @@ const RUTA_API: Record<string, string> = {
 
 const PANTALLA: Record<string, string> = {
   "/agent": "Agente",
-  "/settings/whatsapp": "Ajustes → WhatsApp",
-  "/settings/ai": "Ajustes → IA",
-  "/settings/calendar": "Ajustes → Agenda",
+  "/settings/whatsapp": "Configurações → WhatsApp",
+  "/settings/ai": "Configurações → IA",
+  "/settings/calendar": "Configurações → Agenda",
 };
 
 export type Pendiente = {
@@ -61,7 +61,7 @@ function enlacesDe(s: ReadinessStep, origen: string): Enlace[] {
   if (s.key === "ai") return enlacesOpenRouter(origen);
   // El agente (cerebro) se conecta en el despliegue, no en una pantalla: la
   // receta del par dice cómo (BRAIN_DISPATCH_URL + BOT_API_KEY).
-  if (s.key === "brain") return [{ titulo: "Cómo conectar tu agente (Nea u otro)", url: GUIA_DEL_PAR }];
+  if (s.key === "brain") return [{ titulo: "Como conectar seu agente (Nea ou outro)", url: GUIA_DEL_PAR }];
   if (!s.href) return [];
   return [{ titulo: `Abrir en el CRM: ${PANTALLA[s.href] ?? s.label}`, url: `${origen}${s.href}` }];
 }

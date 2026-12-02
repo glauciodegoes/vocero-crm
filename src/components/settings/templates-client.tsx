@@ -45,7 +45,7 @@ const STATUS_BADGE: Record<
 > = {
   draft: { label: "Borrador", variant: "secondary", hint: "Salva, ainda sem enviar à Meta." },
   pending: { label: "En revisión", variant: "warning", hint: "A Meta está revisando. Costuma levar de alguns minutos a 24 horas." },
-  approved: { label: "Aprobada", variant: "success", hint: "Lista para usar desde la Bandeja o desde Contactos." },
+  approved: { label: "Aprobada", variant: "success", hint: "Pronto para usar na Caixa de entrada ou em Contatos." },
   rejected: { label: "Rechazada", variant: "destructive", hint: "Corrija-a e crie-a de novo com outro nome." },
 };
 
@@ -320,7 +320,7 @@ function HowItWorks({ defaultOpen }: { defaultOpen: boolean }) {
             ))}
           </ol>
           <details className="rounded-md bg-subtle p-3">
-            <summary className="cursor-pointer font-medium">Consejos para que Meta la apruebe</summary>
+            <summary className="cursor-pointer font-medium">Dicas para a Meta aprovar</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-muted-foreground">
               <li>Não comece nem termine a mensagem com uma variável, e não coloque duas variáveis juntas.</li>
               <li>Di quién escribe y por qué: «Hola {"{{1}}"}, soy Ana de Clínica Sol…».</li>

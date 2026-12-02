@@ -55,7 +55,7 @@ function exigeBaseUrl(
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["baseUrl"],
-      message: "Con «Otro compatible con OpenAI» hay que indicar la base URL",
+      message: "Com «Outro compatível com OpenAI» é preciso informar a base URL",
     });
   }
 }

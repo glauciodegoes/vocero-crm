@@ -25,5 +25,5 @@ export function titularDeOrigen(
   sourceType: string | null | undefined
 ): string {
   if (headline) return headline;
-  return sourceType === "post" ? "Publicación sin título" : "Anuncio sin título";
+  return sourceType === "post" ? "Publicação sem título" : "Anuncio sin título";
 }

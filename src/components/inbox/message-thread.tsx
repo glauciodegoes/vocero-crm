@@ -688,7 +688,7 @@ export function MessageThread({
                   {m.origin === "manual" && (
                     <span
                       className="inline-flex items-center gap-0.5 text-[10px] font-medium text-text-3"
-                      title="Enviado a mano desde la app de WhatsApp Business"
+                      title="Enviado manualmente pelo app WhatsApp Business"
                     >
                       <Smartphone className="h-3 w-3" strokeWidth={1.7} /> Celular
                     </span>
@@ -715,7 +715,7 @@ export function MessageThread({
                       Ver el original
                     </summary>
                     <p className="mt-1 whitespace-pre-wrap break-words border-l-2 border-border pl-2">
-                      {m.originalText || "(sin texto)"}
+                      {m.originalText || "(sem texto)"}
                     </p>
                   </details>
                 )}

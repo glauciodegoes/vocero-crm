@@ -227,8 +227,8 @@ export function ContactsClient() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Escribir primero"
-                    title="Escribir primero (con plantilla)"
+                    aria-label="Escrever primeiro"
+                    title="Escrever primeiro (com modelo)"
                     onClick={() => setEscribiendo(c)}
                   >
                     <Send className="h-4 w-4" />
@@ -273,7 +273,7 @@ export function ContactsClient() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-overlay p-4"
           role="dialog"
           aria-modal="true"
-          aria-label="Escribir primero"
+          aria-label="Escrever primeiro"
         >
           <div className="w-full max-w-md rounded-lg border bg-popover p-4 shadow-pop">
             <div className="mb-3 flex items-baseline justify-between gap-2">

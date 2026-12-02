@@ -536,7 +536,7 @@ function HallazgoCard({
             />
           </div>
           <div className="space-y-1">
-            <Label htmlFor={`sug-a-${caseId}-${index}`}>Respuesta</Label>
+            <Label htmlFor={`sug-a-${caseId}-${index}`}>Resposta</Label>
             <Textarea
               id={`sug-a-${caseId}-${index}`}
               rows={3}
@@ -550,7 +550,7 @@ function HallazgoCard({
               onClick={() => void apply()}
               disabled={saving || !pregunta.trim() || !respuesta.trim()}
             >
-              {saving ? "Guardando…" : "Salvar na base de conhecimento"}
+              {saving ? "Salvando…" : "Salvar na base de conhecimento"}
             </Button>
             <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
               Cancelar
