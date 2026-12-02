@@ -146,8 +146,8 @@ export function InstagramClient() {
           <div>
             <p className="font-medium text-danger-text">
               {connection.source === "zernio"
-                ? "La API key de Zernio expiró o fue revocada."
-                : "El token expiró o fue revocado."}
+                ? t("canais.zernio_key_expirou")
+                : t("canais.token_expirou")}
             </p>
             <p className="text-danger-text opacity-80">
               {t("canais.envios_pausados_ig")}
@@ -182,8 +182,7 @@ export function InstagramClient() {
             {connection ? t("canais.reconectar", { nome: "Instagram" }) : t("canais.conectar", { nome: "Instagram" })}
           </CardTitle>
           <CardDescription>
-            Los mensajes directos de tu cuenta entran a la misma bandeja que
-            WhatsApp, con su distintivo de canal. {t(help.title)}.
+            {t("canais.bandeja_ig")} {t(help.title)}.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -227,7 +226,7 @@ export function InstagramClient() {
             <>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="ig-user-id">ID de la cuenta de Instagram</Label>
+                  <Label htmlFor="ig-user-id">{t("canais.ig_id")}</Label>
                   <Input
                     id="ig-user-id"
                     value={igUserId}
@@ -237,7 +236,7 @@ export function InstagramClient() {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="ig-token">Token de acesso</Label>
+                  <Label htmlFor="ig-token">{t("canais.token_acesso")}</Label>
                   <Input
                     id="ig-token"
                     type="password"
@@ -260,9 +259,7 @@ export function InstagramClient() {
 
           <p className="flex items-start gap-2 text-xs text-text-2">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            A la bandeja entran los mensajes directos; los comentarios de tus
-            publicaciones no. Instagram no necesita una página de Facebook
-            vinculada: eso solo lo pide Messenger.
+            {t("canais.ig_nota")}
           </p>
         </CardContent>
       </Card>
@@ -271,10 +268,9 @@ export function InstagramClient() {
         <p className="flex items-start gap-2 text-xs text-text-2">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
-            El webhook lo da de alta Vocero en tu Zernio al conectar, limitado a
-            tus cuentas. Si un día dejan de llegar mensajes, revisa{" "}
+            {t("canais.webhook_zernio")}{" "}
             <Link href="/settings/channels" className="font-semibold underline">
-              el estado de los canales
+              {t("canais.estado_canais")}
             </Link>
             .
           </span>
@@ -283,22 +279,21 @@ export function InstagramClient() {
         webhook?.instagramUrl && (
           <Card>
             <CardHeader>
-              <CardTitle>Webhook de Instagram</CardTitle>
+              <CardTitle>{t("canais.webhook_ig")}</CardTitle>
               <CardDescription>
-                En tu app de Meta: Instagram → Configuración → Webhooks. Objeto{" "}
-                <code>instagram</code>, campo <code>messages</code>. Pega esta
-                URL y este token de verificación.
+                {t("canais.webhook_ig_desc")}{" "}
+                <code>instagram</code>, {t("canais.webhook_campo")} <code>messages</code>. {t("canais.webhook_cole")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="space-y-1.5">
-                <Label>URL de callback</Label>
+                <Label>{t("canais.url_callback")}</Label>
                 <div className="flex gap-2">
                   <Input readOnly value={webhook.instagramUrl} className="font-mono text-xs" />
                   <Button
                     variant="outline"
                     size="icon"
-                    aria-label="Copiar la URL"
+                    aria-label={t("canais.copiar_url")}
                     onClick={() => void copy(webhook.instagramUrl!, "url")}
                   >
                     {copied === "url" ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -306,13 +301,13 @@ export function InstagramClient() {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label>Token de verificação</Label>
+                <Label>{t("canais.token_verificacao")}</Label>
                 <div className="flex gap-2">
                   <Input readOnly value={webhook.verifyToken} className="font-mono text-xs" />
                   <Button
                     variant="outline"
                     size="icon"
-                    aria-label="Copiar el token de verificación"
+                    aria-label={t("canais.copiar_token")}
                     onClick={() => void copy(webhook.verifyToken, "token")}
                   >
                     {copied === "token" ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -322,8 +317,8 @@ export function InstagramClient() {
               <p className="flex items-start gap-2 text-xs text-text-2">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 {webhook.signatureLayer
-                  ? "Cada entrega se verifica con la firma del App Secret de tu app."
-                  : "Define META_APP_SECRET en la instancia para que además se verifique la firma de cada entrega."}
+                  ? t("canais.assinatura_ok")
+                  : t("canais.assinatura_falta")}
               </p>
             </CardContent>
           </Card>

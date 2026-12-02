@@ -116,7 +116,7 @@ export function MessengerClient() {
       const data = (await res?.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setError(data?.error?.message ?? "No se pudo conectar la página");
+      setError(data?.error?.message ?? t("canais.erro_conectar_pagina"));
       return;
     }
     const data = (await res.json()) as { pageName?: string | null };
@@ -147,7 +147,7 @@ export function MessengerClient() {
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
           <div>
             <p className="font-medium text-danger-text">
-              El token expiró o fue revocado.
+              {t("canais.token_expirou")}
             </p>
             <p className="text-danger-text opacity-80">
               {t("canais.envios_pausados_msg")}
@@ -181,8 +181,7 @@ export function MessengerClient() {
             {connection ? t("canais.reconectar", { nome: "Messenger" }) : t("canais.conectar", { nome: "Messenger" })}
           </CardTitle>
           <CardDescription>
-            Los mensajes que la gente le escribe a tu página entran a la misma
-            bandeja que WhatsApp, con su distintivo de canal. {t(help.title)}.
+            {t("canais.bandeja_fb")} {t(help.title)}.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -218,7 +217,7 @@ export function MessengerClient() {
             <ZernioConnect
               endpoint="/api/settings/messenger"
               extraBody={{ source: "zernio" }}
-              what="tu página de Facebook"
+              what={t("canais.sua_pagina_fb")}
               idPrefix="fb"
               onSaved={() => void refetch()}
             />
@@ -226,7 +225,7 @@ export function MessengerClient() {
             <>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="fb-page-id">ID de la página</Label>
+                  <Label htmlFor="fb-page-id">{t("canais.fb_id")}</Label>
                   <Input
                     id="fb-page-id"
                     value={pageId}
@@ -263,10 +262,9 @@ export function MessengerClient() {
         <p className="flex items-start gap-2 text-xs text-text-2">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>
-            El webhook lo da de alta Vocero en tu Zernio al conectar, limitado a
-            tus cuentas. Si un día dejan de llegar mensajes, revisa{" "}
+            {t("canais.webhook_zernio")}{" "}
             <Link href="/settings/channels" className="font-semibold underline">
-              el estado de los canales
+              {t("canais.estado_canais")}
             </Link>
             .
           </span>
@@ -275,22 +273,21 @@ export function MessengerClient() {
         webhook?.messengerUrl && (
           <Card>
             <CardHeader>
-              <CardTitle>Webhook de Messenger</CardTitle>
+              <CardTitle>{t("canais.webhook_fb")}</CardTitle>
               <CardDescription>
-                En tu app de Meta: Messenger → Configuración → Webhooks. Objeto{" "}
-                <code>page</code>, campo <code>messages</code>. Pega esta URL y
-                este token de verificación, y suscribe la página a la app.
+                {t("canais.webhook_fb_desc")}{" "}
+                <code>page</code>, {t("canais.webhook_campo")} <code>messages</code>. {t("canais.webhook_fb_cole")}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="space-y-1.5">
-                <Label>URL de callback</Label>
+                <Label>{t("canais.url_callback")}</Label>
                 <div className="flex gap-2">
                   <Input readOnly value={webhook.messengerUrl} className="font-mono text-xs" />
                   <Button
                     variant="outline"
                     size="icon"
-                    aria-label="Copiar la URL"
+                    aria-label={t("canais.copiar_url")}
                     onClick={() => void copy(webhook.messengerUrl!, "url")}
                   >
                     {copied === "url" ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -298,13 +295,13 @@ export function MessengerClient() {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label>Token de verificação</Label>
+                <Label>{t("canais.token_verificacao")}</Label>
                 <div className="flex gap-2">
                   <Input readOnly value={webhook.verifyToken} className="font-mono text-xs" />
                   <Button
                     variant="outline"
                     size="icon"
-                    aria-label="Copiar el token de verificación"
+                    aria-label={t("canais.copiar_token")}
                     onClick={() => void copy(webhook.verifyToken, "token")}
                   >
                     {copied === "token" ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -314,8 +311,8 @@ export function MessengerClient() {
               <p className="flex items-start gap-2 text-xs text-text-2">
                 <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 {webhook.signatureLayer
-                  ? "Cada entrega se verifica con la firma del App Secret de tu app."
-                  : "Define META_APP_SECRET en la instancia para que además se verifique la firma de cada entrega."}
+                  ? t("canais.assinatura_ok")
+                  : t("canais.assinatura_falta")}
               </p>
             </CardContent>
           </Card>
