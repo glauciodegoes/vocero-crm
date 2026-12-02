@@ -72,6 +72,8 @@ export function LabClient() {
   const [aiConfigured, setAiConfigured] = useState(true);
   // 036 — El Laboratorio prueba al agente conectado; sin él no hay a quién.
   const [brainConnected, setBrainConnected] = useState(true);
+  // Suspensão temporária do Laboratório (interruptor LAB_SUSPENSO, para preservar a cota da Sophia).
+  const [suspenso, setSuspenso] = useState(false);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [detail, setDetail] = useState<{ run: Run; cases: Case[] } | null>(null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -85,10 +87,12 @@ export function LabClient() {
       runs: Run[];
       aiConfigured: boolean;
       brainConnected?: boolean;
+      suspenso?: boolean;
     };
     setRuns(data.runs);
     setAiConfigured(data.aiConfigured);
     setBrainConnected(data.brainConnected !== false);
+    setSuspenso(data.suspenso === true);
     if (!selectedRunId && data.runs[0]) setSelectedRunId(data.runs[0].id);
   }, [selectedRunId]);
 
@@ -147,7 +151,7 @@ export function LabClient() {
   if (!aiConfigured && brainConnected) {
     return (
       <div className="flex h-full flex-col">
-        <Header running={false} launching={false} onLaunch={() => {}} disabled />
+        <Header running={false} launching={false} onLaunch={() => {}} disabled suspenso={suspenso} />
         <div className="m-4 rounded-lg border border-brand-soft bg-brand-tint p-6 text-center sm:m-6 sm:p-8">
           <Sparkles className="mx-auto mb-2 h-8 w-8 text-primary" />
           <p className="font-medium">
@@ -177,8 +181,25 @@ export function LabClient() {
         running={running}
         launching={launching}
         onLaunch={() => void launch()}
-        disabled={!brainConnected}
+        disabled={!brainConnected || suspenso}
+        suspenso={suspenso}
       />
+      {suspenso && (
+        <div
+          role="status"
+          data-lab-suspenso
+          className="mx-4 mt-4 flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 sm:mx-6 sm:mt-6"
+        >
+          <AlertTriangle aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" strokeWidth={1.7} />
+          <div className="min-w-0 text-sm">
+            <p className="font-semibold">Laboratório suspenso temporariamente</p>
+            <p className="mt-0.5 leading-relaxed text-text-2">
+              Novas avaliações estão pausadas para preservar o atendimento da Sophia, que usa a mesma cota de IA.
+              O histórico e os relatórios continuam disponíveis. A suspensão é reversível.
+            </p>
+          </div>
+        </div>
+      )}
       {error && <p className="px-4 pt-3 text-sm text-destructive sm:px-6">{error}</p>}
 
       {!brainConnected && (
@@ -255,11 +276,13 @@ function Header({
   launching,
   onLaunch,
   disabled,
+  suspenso,
 }: {
   running: boolean;
   launching: boolean;
   onLaunch: () => void;
   disabled: boolean;
+  suspenso: boolean;
 }) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6 sm:py-4">
@@ -273,7 +296,7 @@ function Header({
       </div>
       <Button onClick={onLaunch} disabled={disabled || running || launching}>
         <Play className="h-4 w-4" />
-        {running ? "Execução em andamento…" : "Executar avaliação"}
+        {suspenso ? "Suspenso temporariamente" : running ? "Execução em andamento…" : "Executar avaliação"}
       </Button>
     </header>
   );

@@ -41,6 +41,8 @@ export const GET = withAuth(async (session) => {
     aiConfigured: await isAiConfiguredFor(session.organizationId),
     // 036 — Sin cerebro conectado, la pantalla lo dice en vez de ofrecer correr.
     brainConnected: leerConfigDespacho().active,
+    // Suspensão temporária (LAB_SUSPENSO): só bloqueia novas execuções; o histórico segue disponível.
+    suspenso: laboratorioSuspenso(),
   });
 });
 
