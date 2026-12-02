@@ -9,6 +9,32 @@ import { getDb, schema } from "@/lib/db";
 /** Campos de qualificação do formulário que aparecem para o usuário. */
 const RESPOSTAS_QUALIFICACAO = ["goal", "segment", "service", "ads", "timing", "budget", "region", "locations"];
 
+const CHAVES_UTM = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid", "fbclid"] as const;
+
+function textoDe(v: unknown): string | null {
+  return typeof v === "string" && v.trim() !== "" ? v.trim() : null;
+}
+
+/** Só os campos de rastreamento vindos do formulário (sem página, consentimento nem respostas). */
+export function formularioUtm(origem: Record<string, unknown>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const k of CHAVES_UTM) {
+    const v = textoDe(origem[k]);
+    if (v) out[k] = v;
+  }
+  return out;
+}
+
+/** Canal a partir dos UTMs; sem UTM, o identificador de clique indica a plataforma. */
+export function canalDoFormulario(origem: Record<string, unknown>): string | null {
+  const fonte = textoDe(origem.utm_source);
+  const meio = textoDe(origem.utm_medium);
+  if (fonte) return meio ? `${fonte} · ${meio}` : fonte;
+  if (textoDe(origem.gclid) || textoDe(origem.gbraid) || textoDe(origem.wbraid)) return "Google (clique)";
+  if (textoDe(origem.fbclid)) return "Meta (clique)";
+  return null;
+}
+
 export type CardDetalhe = {
   identificacao: { nome: string; empresa: string | null; telefone: string | null; email: string | null; cidade: string | null };
   qualificacao: { respostas: { chave: string; valor: string }[] };
@@ -24,7 +50,12 @@ export type CardDetalhe = {
   origem: {
     canal: string | null;
     paginaOrigem: string | null;
+    paginaEntrada: string | null;
     campanha: string | null;
+    midia: string | null;
+    conteudo: string | null;
+    termo: string | null;
+    ultimaOrigem: { canal: string | null; campanha: string | null } | null;
     parametros: { chave: string; valor: string }[];
     dataEntrada: string;
   };
@@ -96,7 +127,14 @@ export async function getCardDetalhe(organizationId: string, contactId: string):
   const ficha = (contato.ficha ?? {}) as Record<string, unknown>;
   const texto = (v: unknown) => (v === undefined || v === null || v === "" ? null : String(v));
   const primeiraAtrib = atribuicoes[0];
-  const rastro = (primeiraAtrib?.raw ?? {}) as Record<string, unknown>;
+  // Origem inicial: a primeira submissão do contato (não é sobrescrita por retornos).
+  // Os UTMs do formulário são a base; a atribuição de anúncio (ad_attribution), quando existe, prevalece.
+  const origemInicial = (primeira?.source ?? {}) as Record<string, unknown>;
+  const origemRecente = (ultima?.source ?? {}) as Record<string, unknown>;
+  const rastro: Record<string, unknown> = {
+    ...formularioUtm(origemInicial),
+    ...((primeiraAtrib?.raw ?? {}) as Record<string, unknown>),
+  };
 
   return {
     arquivado: contato.archivedAt !== null,
@@ -123,9 +161,18 @@ export async function getCardDetalhe(organizationId: string, contactId: string):
       agendamentos: agendamentos.filter((a) => a.quando).map((a) => ({ quando: a.quando!.toISOString(), status: a.status })),
     },
     origem: {
-      canal: atividades[0]?.channelLabel ?? texto(primeiraAtrib?.sourceType),
-      paginaOrigem: texto((primeira?.source as Record<string, unknown> | undefined)?.page_path) ?? texto(primeiraAtrib?.sourceUrl),
+      canal: atividades[0]?.channelLabel ?? texto(primeiraAtrib?.sourceType) ?? canalDoFormulario(origemInicial),
+      paginaOrigem: texto(origemInicial.page_path) ?? texto(origemInicial.page_url) ?? texto(primeiraAtrib?.sourceUrl),
+      paginaEntrada: texto(origemInicial.entry_page_path) ?? texto(origemInicial.page_path),
       campanha: texto(rastro.utm_campaign),
+      midia: texto(rastro.utm_medium),
+      conteudo: texto(rastro.utm_content),
+      termo: texto(rastro.utm_term),
+      // Última interação, só quando difere da origem inicial (não substitui a origem).
+      ultimaOrigem:
+        ultima && primeira && ultima.id !== primeira.id
+          ? { canal: canalDoFormulario(origemRecente), campanha: texto(origemRecente.utm_campaign) }
+          : null,
       parametros: Object.entries(rastro)
         .filter(([, v]) => typeof v === "string" && v !== "")
         .map(([chave, valor]) => ({ chave, valor: String(valor) })),

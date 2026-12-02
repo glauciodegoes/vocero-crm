@@ -27,7 +27,18 @@ type Detalhe = {
     proximaAcao: { tipo: "agendamento"; quando: string } | null;
     agendamentos: { quando: string; status: string }[];
   };
-  origem: { canal: string | null; paginaOrigem: string | null; campanha: string | null; parametros: { chave: string; valor: string }[]; dataEntrada: string };
+  origem: {
+    canal: string | null;
+    paginaOrigem: string | null;
+    paginaEntrada: string | null;
+    campanha: string | null;
+    midia: string | null;
+    conteudo: string | null;
+    termo: string | null;
+    ultimaOrigem: { canal: string | null; campanha: string | null } | null;
+    parametros: { chave: string; valor: string }[];
+    dataEntrada: string;
+  };
   historico: { solicitacoes: { quando: string; canal: string | null }[]; mudancasEtapa: { quando: string; de: string | null; para: string | null }[]; anotacoes: string | null };
   arquivado: boolean;
 };
@@ -311,6 +322,15 @@ export function LeadDrawer({
             <Linha rotulo={t("card.canal")}>{detalhe?.origem.canal ?? t("card.nao_informado")}</Linha>
             <Linha rotulo={t("card.pagina")}>{detalhe?.origem.paginaOrigem ?? t("card.nao_informado")}</Linha>
             <Linha rotulo={t("card.campanha")}>{detalhe?.origem.campanha ?? t("card.nao_informado")}</Linha>
+            {detalhe?.origem.midia && <Linha rotulo={t("card.midia")}>{detalhe.origem.midia}</Linha>}
+            {detalhe?.origem.conteudo && <Linha rotulo={t("card.conteudo")}>{detalhe.origem.conteudo}</Linha>}
+            {detalhe?.origem.termo && <Linha rotulo={t("card.termo")}>{detalhe.origem.termo}</Linha>}
+            {detalhe?.origem.paginaEntrada && <Linha rotulo={t("card.pagina_entrada")}>{detalhe.origem.paginaEntrada}</Linha>}
+            {detalhe?.origem.ultimaOrigem && (
+              <Linha rotulo={t("card.ultima_origem")}>
+                {[detalhe.origem.ultimaOrigem.canal, detalhe.origem.ultimaOrigem.campanha].filter(Boolean).join(" · ") || t("card.nao_informado")}
+              </Linha>
+            )}
             <Linha rotulo={t("card.data_entrada")}>{detalhe ? fmtDataHora(detalhe.origem.dataEntrada) : "—"}</Linha>
             {(detalhe?.origem.parametros ?? []).length > 0 && (
               <div>
