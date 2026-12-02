@@ -21,3 +21,14 @@ describe("canalDoFormulario", () => {
     expect(canalDoFormulario({ page_path: "/" })).toBeNull();
   });
 });
+
+import { escolherCanal } from "@/server/card-detalhe";
+
+describe("escolherCanal", () => {
+  it("prefere a origem de anúncio, depois a origem inicial, depois o rótulo da atividade", () => {
+    expect(escolherCanal({ sourceAnuncio: "anuncio", origemInicial: "meta · cpc", rotuloAtividade: "Google (retorno)" })).toBe("anuncio");
+    expect(escolherCanal({ sourceAnuncio: null, origemInicial: "meta · cpc", rotuloAtividade: "Google (retorno)" })).toBe("meta · cpc");
+    expect(escolherCanal({ sourceAnuncio: null, origemInicial: null, rotuloAtividade: "WhatsApp" })).toBe("WhatsApp");
+    expect(escolherCanal({ sourceAnuncio: null, origemInicial: null, rotuloAtividade: null })).toBeNull();
+  });
+});

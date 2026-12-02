@@ -35,6 +35,11 @@ export function canalDoFormulario(origem: Record<string, unknown>): string | nul
   return null;
 }
 
+/** Canal do card: origem de anúncio, depois a origem inicial do formulário, depois o rótulo da atividade. */
+export function escolherCanal(input: { sourceAnuncio: string | null; origemInicial: string | null; rotuloAtividade: string | null }): string | null {
+  return input.sourceAnuncio ?? input.origemInicial ?? input.rotuloAtividade ?? null;
+}
+
 export type CardDetalhe = {
   identificacao: { nome: string; empresa: string | null; telefone: string | null; email: string | null; cidade: string | null };
   qualificacao: { respostas: { chave: string; valor: string }[] };
@@ -170,7 +175,7 @@ export async function getCardDetalhe(organizationId: string, contactId: string):
       agendamentos: agendamentos.filter((a) => a.quando).map((a) => ({ quando: a.quando!.toISOString(), status: a.status })),
     },
     origem: {
-      canal: atividades[0]?.channelLabel ?? texto(primeiraAtrib?.sourceType) ?? canalDoFormulario(origemInicial),
+      canal: escolherCanal({ sourceAnuncio: texto(primeiraAtrib?.sourceType), origemInicial: canalDoFormulario(origemInicial), rotuloAtividade: atividades[0]?.channelLabel ?? null }),
       paginaOrigem: texto(origemInicial.page_path) ?? texto(origemInicial.page_url) ?? texto(primeiraAtrib?.sourceUrl),
       paginaEntrada: texto(origemInicial.entry_page_path) ?? texto(origemInicial.page_path),
       campanha: texto(rastro.utm_campaign),
