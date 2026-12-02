@@ -452,7 +452,7 @@ export function ContactPanel({
             disabled={savingNotes || !notesLoaded}
             onClick={() => void saveNotes()}
           >
-            {savingNotes ? "Guardando…" : "Guardar notas del contacto"}
+            {savingNotes ? t("inbox.contato.guardando") : t("inbox.contato.guardar_notas")}
           </Button>
         </section>
 
@@ -466,7 +466,7 @@ export function ContactPanel({
               className="flex items-center gap-1.5 rounded text-[13px] text-text-3 transition-colors hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Trash2 className="h-3.5 w-3.5" strokeWidth={1.7} />
-              Eliminar conversación…
+              {t("inbox.contato.excluir_conversa")}
             </button>
           </section>
         )}

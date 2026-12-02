@@ -27,11 +27,11 @@ export function BotSection({
   return (
     <Section
       id="agente"
-      title="El agente"
+      title="O agente"
       hint={
         agenda
-          ? "Si contesta, qué tan rápido, cuándo pasa a un humano y cómo salen las citas."
-          : "Si contesta, qué tan rápido y cuándo pasa la conversación a un humano."
+          ? "Se responde, com que rapidez, quando passa para uma pessoa e como saem os agendamentos."
+          : "Se responde, com que rapidez e quando a conversa passa para uma pessoa."
       }
       loading={loading}
       error={error}
@@ -42,14 +42,14 @@ export function BotSection({
       {data && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-            <StatCard label="Conversaciones nuevas" value={String(data.conversations)} />
+            <StatCard label="Conversas novas" value={String(data.conversations)} />
             <RateCard
-              label="Contestó el agente"
+              label="O agente respondeu"
               rate={data.aiReplyRate}
-              unit="con mensaje del cliente"
+              unit="com mensagem do cliente"
             />
             <StatCard
-              label="Primera respuesta"
+              label="Primeira resposta"
               value={
                 data.firstResponseSeconds === null
                   ? "—"
@@ -57,31 +57,31 @@ export function BotSection({
               }
               hint={
                 data.firstResponseSample === 0
-                  ? "el agente aún no ha contestado a nadie"
-                  : `mediana de ${data.firstResponseSample} conversaciones`
+                  ? "o agente ainda não respondeu ninguém"
+                  : `mediana de ${data.firstResponseSample} conversas`
               }
             />
             <RateCard
-              label="Pasaron a un humano"
+              label="Passaram para uma pessoa"
               rate={data.handoffRate}
-              unit="conversaciones"
+              unit="conversas"
             />
           </div>
 
           {agenda && data.sessions && (
             <div>
-              <Subhead>Citas del periodo</Subhead>
+              <Subhead>Agendamentos do período</Subhead>
               {data.sessions.booked === 0 ? (
                 <p className="text-sm text-text-3">{t("results.sem_consultas")}</p>
               ) : (
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-5">
                   <StatCard
-                    label="Citas"
+                    label="Agendamentos"
                     value={String(data.sessions.booked)}
                     hint={pendientes(data.sessions)}
                   />
                   <StatCard label="Realizadas" value={String(data.sessions.done)} />
-                  <StatCard label="No llegaron" value={String(data.sessions.noShow)} />
+                  <StatCard label="Não compareceram" value={String(data.sessions.noShow)} />
                   <StatCard label="Canceladas" value={String(data.sessions.cancelled)} />
                   <RateCard
                     label="Asistencia"
@@ -95,7 +95,7 @@ export function BotSection({
 
           <div className="grid gap-6 lg:grid-cols-2">
             <div>
-              <Subhead>Por qué pasó a un humano</Subhead>
+              <Subhead>Por que passou para uma pessoa</Subhead>
               <BarChart
                 items={data.handoffs}
                 emptyText={t("results.sem_transferencias")}
@@ -103,15 +103,15 @@ export function BotSection({
             </div>
 
             <div>
-              <Subhead>Ficha del prospecto</Subhead>
+              <Subhead>Ficha do prospect</Subhead>
               {data.fichaCoverage === null ? (
                 // `null` NO es 0 %: es que el agente de esta instancia no escribe
                 // ficha. Enseñar 0 % sería acusarlo de no hacer algo que nunca se
                 // le pidió.
                 <p className="text-sm text-text-3">
-                  Nadie está llenando la ficha de los prospectos. La escribe un cerebro
-                  externo (<code className="font-mono text-xs">PUT /api/bot/ficha</code>) o
-                  tu equipo desde el panel de la conversación.
+                  Ninguém está preenchendo a ficha dos prospects. Ela é escrita por um cérebro
+                  externo (<code className="font-mono text-xs">PUT /api/bot/ficha</code>) ou
+                  sua equipe pelo painel da conversa.
                 </p>
               ) : (
                 <>
@@ -119,7 +119,7 @@ export function BotSection({
                     <Rate rate={data.fichaCoverage} unit="contactos nuevos" />
                   </p>
                   <p className="mt-1 text-xs text-text-3">
-                    De los contactos que llegaron en este periodo, a cuántos les sacó datos.
+                    Dos contatos que chegaram neste período, de quantos foram coletados dados.
                   </p>
                 </>
               )}
@@ -135,7 +135,7 @@ export function BotSection({
 function pendientes(s: NonNullable<BotBlockDto["sessions"]>): string | undefined {
   const n = s.booked - s.done - s.noShow - s.cancelled;
   if (n <= 0) return undefined;
-  return n === 1 ? "1 sin desenlace todavía" : `${n} sin desenlace todavía`;
+  return n === 1 ? "1 sem desfecho ainda" : `${n} sem desfecho ainda`;
 }
 
 /** Segundos en algo que se lee de un vistazo. */

@@ -55,8 +55,8 @@ type Case = {
 
 const TIPO_LABELS: Record<Hallazgo["tipo"], string> = {
   alucinacion: "Alucinación",
-  fuera_de_kb: "Fuera del conocimiento",
-  debio_escalar: "Debió escalar",
+  fuera_de_kb: "Fora do conhecimento",
+  debio_escalar: "Deveria ter escalado",
   tono: "Tono",
 };
 
@@ -127,7 +127,7 @@ export function LabClient() {
         setBrainConnected(false);
         return;
       }
-      setError(data?.error?.message ?? "No se pudo lanzar la corrida");
+      setError(data?.error?.message ?? "Não foi possível iniciar a execução");
       return;
     }
     const data = (await res.json()) as { runId: string };
@@ -148,15 +148,15 @@ export function LabClient() {
             Configura tu proveedor de IA para usar el Laboratorio
           </p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-            Con esa llave piensan tu agente (a través del CRM) y el juez que
-            califica cada conversación: configúrala en{" "}
+            Com essa chave pensam seu agente (pelo CRM) e o juiz que
+            avalia cada conversa: configure-a em{" "}
             <Link
               href="/settings/ai"
               className="font-medium text-brand-text underline underline-offset-2"
             >
               Ajustes → IA
             </Link>{" "}
-            y vuelve aquí.
+            e volte aqui.
           </p>
         </div>
       </div>
@@ -192,7 +192,7 @@ export function LabClient() {
                 rel="noreferrer"
                 className="inline-flex items-center gap-0.5 whitespace-nowrap font-medium text-brand-text underline underline-offset-2 hover:text-brand"
               >
-                Cómo conectarlo
+                Como conectar
                 <ArrowUpRight aria-hidden className="h-3.5 w-3.5" strokeWidth={1.8} />
               </a>
             </p>
@@ -229,13 +229,13 @@ export function LabClient() {
           <EmptyState
             icon={FlaskConical}
             className="rounded-lg border border-dashed p-10"
-            title={runs.length === 0 ? "Sin corridas todavía" : "Elige una corrida"}
+            title={runs.length === 0 ? "Nenhuma execução ainda" : "Escolha uma execução"}
             description={
               runs.length === 0
                 ? brainConnected
-                  ? "Corre tu primera evaluación: 6 clientes simulados conversarán con tu agente y un juez calificará cada conversación."
-                  : "Cuando conectes tu agente, aquí aparecerán sus evaluaciones."
-                : "Abre una corrida del historial para ver su reporte."
+                  ? "Execute sua primeira avaliação: 6 clientes simulados vão conversar com seu agente e um juiz vai avaliar cada conversa."
+                  : "Quando conectar seu agente, as avaliações dele aparecerão aqui."
+                : "Abra uma execução do histórico para ver o relatório."
             }
           />
         )}
@@ -262,12 +262,12 @@ function Header({
           <FlaskConical className="h-4 w-4 text-primary" /> Laboratorio
         </h2>
         <p className="text-xs text-muted-foreground">
-          Sandbox interno — no envía mensajes reales
+          Ambiente de teste interno — não envia mensagens reais
         </p>
       </div>
       <Button onClick={onLaunch} disabled={disabled || running || launching}>
         <Play className="h-4 w-4" />
-        {running ? "Corrida en curso…" : "Correr evaluación"}
+        {running ? "Execução em andamento…" : "Executar avaliação"}
       </Button>
     </header>
   );
@@ -356,8 +356,7 @@ function Report({
           </div>
           {run.status === "failed" && (
             <p className="text-sm text-destructive">
-              La corrida falló: {run.error ?? "error desconocido"}. Vuelve a
-              intentarlo.
+              A execução falhou: {run.error ?? "erro desconhecido"}. Tente de novo.
             </p>
           )}
           {run.status === "done" && run.error && (
@@ -380,13 +379,13 @@ function Report({
             </div>
             {cases.some((c) => c.status === "judge_failed") && (
               <p className="mt-3 text-xs text-warning-text">
-                {cases.filter((c) => c.status === "judge_failed").length} caso(s) sin
+                {cases.filter((c) => c.status === "judge_failed").length} caso(s) sem
                 veredicto (el juez no respondió válido); excluidos del score.
               </p>
             )}
             {cases.some((c) => c.status === "agent_failed") && (
               <p className="mt-3 text-xs text-warning-text">
-                {cases.filter((c) => c.status === "agent_failed").length} caso(s) sin
+                {cases.filter((c) => c.status === "agent_failed").length} caso(s) sem
                 respuesta del agente; excluidos del score.
               </p>
             )}
@@ -426,10 +425,10 @@ function CaseCard({ testCase, onApplied }: { testCase: Case; onApplied: () => vo
             {icon}
             {c.personaLabel}
             {c.status === "judge_failed" && (
-              <Badge variant="secondary">sin veredicto</Badge>
+              <Badge variant="secondary">sem veredito</Badge>
             )}
             {c.status === "agent_failed" && (
-              <Badge variant="secondary">el agente no contestó</Badge>
+              <Badge variant="secondary">o agente não respondeu</Badge>
             )}
           </span>
           <span className="flex items-center gap-2 text-xs text-muted-foreground">

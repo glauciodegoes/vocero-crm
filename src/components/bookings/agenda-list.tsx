@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { AlertTriangle, CalendarDays, Sparkles, Video } from "lucide-react";
 import { bookingSegments, hhmm, longDayLabel, spanLabel, type DateRange } from "@/lib/time/calendar";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/context";
 import { EmptyState } from "@/components/ui/empty-state";
 import { STATUS_LABEL, bookingTitle, bookingTone, hasDeliveryIssue, type Booking } from "./booking-look";
 
@@ -27,6 +28,7 @@ export function AgendaList({
   selectedId: string | null;
   onSelect: (b: Booking) => void;
 }) {
+  const t = useT();
   const groups = useMemo(() => {
     const map = new Map<string, { booking: Booking; startMin: number; endMin: number }[]>();
     for (const b of bookings) {
@@ -48,8 +50,8 @@ export function AgendaList({
       <EmptyState
         icon={CalendarDays}
         className="min-h-0 flex-1 rounded-lg border bg-card p-8"
-        title={`Nada agendado del ${spanLabel(range)}`}
-        description="Aquí aparecen las citas que agenda la IA o tu equipo. El horario que se ofrece se configura en Ajustes → Agenda."
+        title={t("agenda.nada_agendado", { periodo: spanLabel(range) })}
+        description={t("agenda.lista_vazia")}
       />
     );
   }
@@ -106,7 +108,7 @@ export function AgendaList({
                     <Video aria-label="Tiene enlace de reunión" className="hidden h-4 w-4 shrink-0 text-text-3 sm:block" />
                   )}
                   <span className="hidden shrink-0 text-xs font-medium text-text-2 sm:block">
-                    {b.kind === "block" ? (b.status === "cancelada" ? "Bloqueo quitado" : "Bloqueo") : STATUS_LABEL[b.status]}
+                    {b.kind === "block" ? (b.status === "cancelada" ? t("agenda.bloqueio_removido") : t("agenda.legenda_bloqueio")) : STATUS_LABEL[b.status]}
                   </span>
                 </button>
               </li>

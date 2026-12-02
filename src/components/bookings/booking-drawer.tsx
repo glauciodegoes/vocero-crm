@@ -15,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/context";
 import { bookingTitle, bookingTone, canRetrySync, statusLabel, type Booking } from "./booking-look";
 
 /**
@@ -45,6 +46,7 @@ export function BookingDrawer({
   /** La cita se movió: el calendario salta a su día nuevo. */
   onRescheduled: (startUtc: string) => void;
 }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rescheduling, setRescheduling] = useState(false);
@@ -264,7 +266,7 @@ export function BookingDrawer({
                   disabled={busy}
                   onClick={() => void run({ action: "status", status: "realizada" })}
                 >
-                  Realizada
+                  {t("agenda.legenda_realizada")}
                 </Button>
                 <Button
                   size="sm"
@@ -272,7 +274,7 @@ export function BookingDrawer({
                   disabled={busy}
                   onClick={() => void run({ action: "status", status: "no_show" })}
                 >
-                  No asistió
+                  {t("agenda.legenda_nao_compareceu")}
                 </Button>
               </>
             )}

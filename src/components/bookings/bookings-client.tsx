@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useEvents } from "@/components/use-events";
 import { Switch } from "@/components/ui/switch";
+import { useT } from "@/i18n/context";
 import {
   LIST_DEFAULT_DAYS,
   MAX_RANGE_DAYS,
@@ -86,6 +87,7 @@ export function BookingsClient({
   timezone: string;
   weeklyHours: WeeklyHours;
 }) {
+  const t = useT();
   // La vista se resuelve al montar (URL › última usada › tamaño de pantalla):
   // el servidor no sabe si esto es un celular.
   const [view, setView] = useState<CalendarView | null>(null);
@@ -357,20 +359,19 @@ export function BookingsClient({
             <div className="space-y-1 px-4 pb-2 sm:px-6">
               {loadError && (
                 <p role="alert" className="text-sm text-danger-text">
-                  No se pudieron cargar las citas.{" "}
+                  {t("agenda.erro_carregar")}{" "}
                   <button
                     type="button"
                     onClick={() => void reload()}
                     className="font-semibold underline"
                   >
-                    Reintentar
+                    {t("agenda.reintentar")}
                   </button>
                 </p>
               )}
               {loaded?.truncated && (
                 <p className="text-sm text-warning-text">
-                  Este rango tiene demasiadas citas para mostrarlas todas: acórtalo para verlas
-                  completas.
+                  {t("agenda.demasiadas")}
                 </p>
               )}
               {notice && <p className="text-sm text-text-2">{notice}</p>}
@@ -467,21 +468,22 @@ function StatusBar({
   onShowCancelled: (next: boolean) => void;
   onShowTests: (next: boolean) => void;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2 text-xs text-text-3 sm:px-6">
       <span>
         <strong className="font-semibold text-text-2">{counts.sessions}</strong>{" "}
-        {counts.sessions === 1 ? "cita" : "citas"}
+        {counts.sessions === 1 ? t("agenda.contagem_um") : t("agenda.contagem_varios")}
         {counts.blocks > 0 && (
           <>
             {" · "}
             <strong className="font-semibold text-text-2">{counts.blocks}</strong>{" "}
-            {counts.blocks === 1 ? "bloqueo" : "bloqueos"}
+            {counts.blocks === 1 ? t("agenda.bloqueio_um") : t("agenda.bloqueio_varios")}
           </>
         )}
       </span>
       <span className="hidden xl:inline">
-        Hora del negocio ({timezone})
+        {t("agenda.hora_negocio", { fuso: timezone })}
         {counts.google && " · Los cambios hechos en Google Calendar no se importan"}
       </span>
       <Legend />
@@ -501,10 +503,10 @@ function StatusBar({
           <Switch
             size="sm"
             checked={showCancelled}
-            label="Mostrar canceladas"
+            label={t("agenda.mostrar_canceladas")}
             onCheckedChange={onShowCancelled}
           />
-          <span>Mostrar canceladas{counts.cancelled > 0 ? ` (${counts.cancelled})` : ""}</span>
+          <span>{t("agenda.mostrar_canceladas")}{counts.cancelled > 0 ? ` (${counts.cancelled})` : ""}</span>
         </div>
       </div>
     </div>
@@ -513,12 +515,13 @@ function StatusBar({
 
 /** Qué significa cada color: sin esto, el ámbar de «no asistió» es adivinanza. */
 function Legend() {
+  const t = useT();
   const items = [
-    { label: "Agendada", dot: "rounded-full bg-brand" },
-    { label: "Realizada", dot: "rounded-full bg-success" },
-    { label: "No asistió", dot: "rounded-full bg-warning" },
+    { label: t("agenda.legenda_agendada"), dot: "rounded-full bg-brand" },
+    { label: t("agenda.legenda_realizada"), dot: "rounded-full bg-success" },
+    { label: t("agenda.legenda_nao_compareceu"), dot: "rounded-full bg-warning" },
     // El rayado no se lee en un punto de 10 px: un cuadrito con borde sí.
-    { label: "Bloqueo", dot: "booking-hatch rounded-[3px] border border-text-3" },
+    { label: t("agenda.legenda_bloqueio"), dot: "booking-hatch rounded-[3px] border border-text-3" },
   ];
   return (
     <span className="hidden items-center gap-3 lg:flex">

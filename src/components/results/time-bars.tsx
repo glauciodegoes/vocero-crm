@@ -49,7 +49,7 @@ export function TimeBars({
       <figcaption className="mb-2 flex items-baseline justify-between gap-2">
         <span className="text-[13px] font-semibold text-text-2">{title}</span>
         <span className="text-xs text-text-3">
-          {format(total)} en el periodo
+          {format(total)} no período
         </span>
       </figcaption>
 

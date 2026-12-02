@@ -5,6 +5,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { MAX_RANGE_DAYS, type CalendarView } from "@/lib/time/calendar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/context";
 
 /**
  * 215 — La barra del calendario, como la de Google Calendar: Hoy, ‹ ›, el
@@ -14,10 +15,10 @@ import { cn } from "@/lib/utils";
  */
 
 const VIEW_LABEL: Record<CalendarView, string> = {
-  dia: "Día",
-  semana: "Semana",
-  mes: "Mes",
-  lista: "Lista",
+  dia: "agenda.vista_dia",
+  semana: "agenda.vista_semana",
+  mes: "agenda.vista_mes",
+  lista: "agenda.vista_lista",
 };
 
 const PERIOD: Record<CalendarView, string> = {
@@ -52,6 +53,7 @@ export function CalendarToolbar({
   onListRange: (from: string, to: string) => void;
   onBlock: () => void;
 }) {
+  const t = useT();
   const picker = useRef<HTMLInputElement>(null);
 
   return (
@@ -60,7 +62,7 @@ export function CalendarToolbar({
 
       <div className="flex items-center gap-1">
         <Button variant="outline" size="sm" onClick={onToday}>
-          Hoy
+          {t("agenda.hoje")}
         </Button>
         <NavButton label={`${PERIOD[view]} anterior`} onClick={() => onShift(-1)}>
           <ChevronLeft className="h-4 w-4" />
@@ -146,13 +148,13 @@ export function CalendarToolbar({
                 view === v ? "bg-background text-foreground shadow-sm" : "text-text-3 hover:text-foreground"
               )}
             >
-              {VIEW_LABEL[v]}
+              {t(VIEW_LABEL[v])}
             </button>
           ))}
         </div>
-        <Button size="sm" onClick={onBlock} aria-label="Bloquear horario">
+        <Button size="sm" onClick={onBlock} aria-label={t("agenda.bloquear_horario")}>
           <Plus className="h-4 w-4" />
-          <span className="hidden sm:inline">Bloquear horario</span>
+          <span className="hidden sm:inline">{t("agenda.bloquear_horario")}</span>
         </Button>
       </div>
     </header>

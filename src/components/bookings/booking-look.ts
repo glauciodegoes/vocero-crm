@@ -7,7 +7,7 @@ export type Booking = BookingListItem;
 export const STATUS_LABEL: Record<Booking["status"], string> = {
   agendada: "Agendada",
   realizada: "Realizada",
-  no_show: "No asistió",
+  no_show: "Não compareceu",
   cancelada: "Cancelada",
 };
 

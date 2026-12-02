@@ -5,6 +5,7 @@ import { blockStartUtc } from "@/lib/time/calendar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useT } from "@/i18n/context";
 
 /**
  * 215 — Bloquear un horario: para compromisos que viven fuera del CRM. Ese
@@ -34,6 +35,7 @@ export function BlockDialog({
   onCancel: () => void;
   onCreated: (day: string) => void;
 }) {
+  const t = useT();
   const [day, setDay] = useState(initialDay);
   const [time, setTime] = useState(initialTime);
   const [minutes, setMinutes] = useState(60);
@@ -94,7 +96,7 @@ export function BlockDialog({
       >
         <div>
           <h3 id="bloquear-titulo" className="text-[16px] font-bold">
-            Bloquear horario
+            {t("agenda.bloquear_horario")}
           </h3>
           <p className="mt-1 text-sm text-text-3">
             Para compromisos que viven fuera del CRM: ese tiempo deja de ofrecerse.
