@@ -385,7 +385,7 @@ export function Composer({
       } | null;
       return data?.error?.message ?? `Error ${res.status}`;
     } catch {
-      return "No se pudo conectar con el servidor. Lo que ibas a mandar sigue aquí para reintentar.";
+      return "Não foi possível conectar ao servidor. O que você ia enviar continua aqui para tentar novamente.";
     }
   }
 
@@ -552,7 +552,7 @@ export function Composer({
               (guardandoNota || !nota.trim()) && "opacity-40"
             )}
           >
-            {guardandoNota ? "Guardando…" : "Guardar nota"}
+            {guardandoNota ? "Salvando…" : "Salvar nota"}
           </button>
         </div>
         <div className="mt-1.5 flex items-center justify-between">
@@ -699,8 +699,8 @@ export function Composer({
           />
           <button
             onClick={() => onReplyChange?.(null)}
-            aria-label="Cancelar respuesta"
-            title="Cancelar respuesta"
+            aria-label="Cancelar resposta"
+            title="Cancelar resposta"
             className="shrink-0 rounded p-1 text-text-3 hover:bg-secondary hover:text-foreground"
           >
             <X className="h-4 w-4" strokeWidth={1.7} />
@@ -729,7 +729,7 @@ export function Composer({
           <button
             onClick={() => pickFile(null)}
             disabled={sending}
-            aria-label="Quitar adjunto"
+            aria-label="Remover anexo"
             className="rounded p-1 text-text-3 hover:bg-secondary hover:text-foreground"
           >
             <X className="h-4 w-4" strokeWidth={1.7} />
@@ -800,7 +800,7 @@ export function Composer({
             e.preventDefault();
             const files = images.map((item) => item.getAsFile());
             if (files.some((f) => !f)) {
-              setError("No se pudo leer la imagen del portapapeles. Cópiala de nuevo.");
+              setError("Não foi possível ler a imagem da área de transferência. Copie-a novamente.");
               return;
             }
             attachImage(files as File[], "paste");

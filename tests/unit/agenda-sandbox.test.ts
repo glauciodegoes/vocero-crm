@@ -45,6 +45,15 @@ const bindConnector = vi.fn(async () => ({
   testConnection: async () => ({ ok: true }),
 }));
 
+/** Mock de transacción: la misma instancia actúa como `tx`. */
+function withTx<T extends Record<string, unknown>>(d: T): T & { transaction: (fn: (t: T) => unknown) => unknown; execute: (q?: unknown) => Promise<unknown[]> } {
+  const out = d as T & { transaction: (fn: (t: T) => unknown) => unknown; execute: (q?: unknown) => Promise<unknown[]> };
+  out.transaction = (fn) => fn(out);
+  out.execute = async (q?: unknown) => { executed.push(q); return []; };
+  return out;
+}
+const executed: unknown[] = [];
+
 vi.mock("@/server/agenda/settings", () => ({ getSettings: async () => settings }));
 vi.mock("@/server/agenda/availability", () => ({
   findSlot: async () => ({ startUtc: SLOT, endUtc: "…", label: "mié 5 ago, 09:00" }),
@@ -81,7 +90,7 @@ function chain(rows: unknown[]) {
 }
 
 vi.mock("@/lib/db", () => ({
-  getDb: () => ({
+  getDb: () => withTx({
     select: () => chain(selectRows.shift() ?? []),
     insert: () => ({
       values: (v: Record<string, unknown>) => ({

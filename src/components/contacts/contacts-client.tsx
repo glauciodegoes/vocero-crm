@@ -133,8 +133,8 @@ export function ContactsClient() {
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               ref={inputRef}
-              placeholder="Buscar por nombre o teléfono…"
-              aria-label="Buscar contacto"
+              placeholder="Buscar por nome ou telefone…"
+              aria-label="Buscar contato"
               defaultValue=""
               onChange={(e) => setQuery(e.target.value)}
               className="w-full pl-8 sm:w-72"
@@ -149,7 +149,7 @@ export function ContactsClient() {
             <EmptyState
               icon={Search}
               className="h-full"
-              title="Sin resultados"
+              title="Sem resultados"
               description={
                 <>
                   Nadie coincide con
@@ -163,7 +163,7 @@ export function ContactsClient() {
             <EmptyState
               icon={Users}
               className="h-full"
-              title="Sin contactos"
+              title="Sem contatos"
               description="Cada persona que escriba a tu WhatsApp quedará registrada aquí automáticamente."
             />
           )
@@ -232,7 +232,7 @@ export function ContactsClient() {
                     <Send className="h-4 w-4" />
                   </Button>
                   <Link href={`/inbox?contact=${c.id}`}>
-                    <Button variant="ghost" size="icon" aria-label="Abrir conversación">
+                    <Button variant="ghost" size="icon" aria-label="Abrir conversa">
                       <MessageSquareText className="h-4 w-4" />
                     </Button>
                   </Link>

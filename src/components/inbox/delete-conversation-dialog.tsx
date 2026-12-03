@@ -52,7 +52,7 @@ export function DeleteConversationDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Eliminar conversación"
+        aria-label="Excluir conversa"
         className="w-full max-w-md rounded-lg border bg-card p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -76,7 +76,7 @@ export function DeleteConversationDialog({
             <span className="mt-0.5 block text-xs text-text-3">
               {alsoContact
                 ? "Se van además sus notas, su etapa en el pipeline y sus citas pasadas. Deja de contar en Resultados."
-                : "Sin marcar, el contacto conserva sus notas, su etapa y sus citas."}
+                : "Sem marcar, o contato mantém suas notas, sua etapa e suas reuniões."}
             </span>
           </span>
         </label>
@@ -100,8 +100,8 @@ export function DeleteConversationDialog({
             {busy
               ? "Eliminando…"
               : alsoContact
-                ? "Eliminar conversación y contacto"
-                : "Eliminar conversación"}
+                ? "Excluir conversa e contato"
+                : "Excluir conversa"}
           </Button>
         </div>
       </div>
