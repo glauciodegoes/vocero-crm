@@ -23,6 +23,7 @@ export const PT = {
   "auth.erro_credenciais": "E-mail ou senha incorretos.",
   "auth.erro_limite": "Muitas tentativas. Aguarde alguns minutos.",
   "auth.erro_criar": "Não foi possível criar a conta.",
+  "auth.erro_indisponivel": "Não foi possível entrar agora. Tente novamente em instantes.",
   "auth.primeira_vez": "Primeira vez aqui?",
   "auth.criar_inicial": "Criar a conta inicial",
   "idioma.rotulo": "Idioma",
@@ -481,4 +482,7 @@ export const PT = {
   "agente.lista_pruebas_titulo": "Lista de teste ativa no Nea",
   "agente.lista_pruebas_detalhe": "Só os {n} números dessa lista recebem resposta da Sophia. Esvazie ALLOWED_WA_IDS no servidor quando o atendimento for real.",
   "agente.ultima_chamada_nota": "A última chamada do seu agente é contada desde o último início do CRM.",
+  "agenda.google_sem_importacao": "Move e cancela pelo Vocero: as alterações feitas no Google Calendar não são importadas.",
+  "avisos.titulo": "Avisos do sistema quando chegar uma mensagem e você não estiver olhando o Vocero",
+  "avisos.ativar": "Ativar avisos",
 };

@@ -652,6 +652,35 @@ export async function cancelForConversation(input: {
   if (wanted) {
     target = rows.find((r) => r.id === wanted);
     if (!target) {
+      // Idempotencia: repetir la cancelación de una cita de ESTE contacto ya
+      // cancelada devuelve el mismo resultado, sin efectos nuevos.
+      const previa = (
+        await db
+          .select()
+          .from(schema.booking)
+          .where(
+            scoped(
+              schema.booking.organizationId,
+              input.organizationId,
+              and(
+                eq(schema.booking.id, wanted),
+                eq(schema.booking.contactId, conv.contactId),
+                eq(schema.booking.kind, "session"),
+                eq(schema.booking.status, "cancelada")
+              )
+            )
+          )
+          .limit(1)
+      )[0];
+      if (previa) {
+        const settingsPrevia = await getSettings(input.organizationId);
+        return {
+          bookingId: previa.id,
+          status: "cancelada",
+          oportunidadeParaAcompanhamento: true,
+          label: labelInTz(previa.scheduledAt.toISOString(), settingsPrevia.timezone),
+        };
+      }
       throw new BookingError("not_found", "Esa cita no está activa para este contacto");
     }
   } else if (rows.length > 1) {

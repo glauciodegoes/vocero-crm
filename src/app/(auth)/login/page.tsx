@@ -28,10 +28,16 @@ export default function LoginPage() {
     const { error: err } = await signIn.email({ email, password });
     setLoading(false);
     if (err) {
+      // Só credencial inválida diz "e-mail ou senha". Bloqueio de origem,
+      // indisponibilidade e falha de rede recebem mensagem genérica, sem
+      // detalhe de segurança (um erro de configuração não é senha errada).
+      const codigo = (err as { code?: string }).code;
       setError(
         err.status === 429
-          ? "Tentativas demais. Aguarde alguns minutos."
-          : "E-mail ou senha incorretos."
+          ? t("auth.erro_limite")
+          : err.status === 401 || codigo === "INVALID_EMAIL_OR_PASSWORD"
+            ? t("auth.erro_credenciais")
+            : t("auth.erro_indisponivel")
       );
       return;
     }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { BellRing } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/context";
 import { permisoAvisos } from "./avisos-de-mensajes";
 
 /**
@@ -11,6 +12,7 @@ import { permisoAvisos } from "./avisos-de-mensajes";
  * a pedirlo es cosa de los ajustes del navegador, que es quien lo guarda).
  */
 export function BotonActivarAvisos({ className }: { className?: string }) {
+  const t = useT();
   const [permiso, setPermiso] = useState<ReturnType<typeof permisoAvisos>>("unsupported");
   useEffect(() => setPermiso(permisoAvisos()), []);
   if (permiso !== "default") return null;
@@ -25,10 +27,10 @@ export function BotonActivarAvisos({ className }: { className?: string }) {
           setPermiso(permisoAvisos());
         }
       }}
-      title="Avisos do sistema quando chegar uma mensagem e você não estiver olhando o Vocero"
+      title={t("avisos.titulo")}
     >
       <BellRing className="h-5 w-5 shrink-0 text-text-3" strokeWidth={1.8} aria-hidden />
-      <span className="flex-1">Activar avisos</span>
+      <span className="flex-1">{t("avisos.ativar")}</span>
     </button>
   );
 }

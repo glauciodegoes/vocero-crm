@@ -192,7 +192,7 @@ export function BookingDrawer({
               )}
               {b.connector === "google" && (
                 <p className="text-xs text-text-3">
-                  Mueve y cancela desde Vocero: los cambios hechos en Google Calendar no se importan.
+                  {t("agenda.google_sem_importacao")}
                 </p>
               )}
               {b.notes && isSession && (
