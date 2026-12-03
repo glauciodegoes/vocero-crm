@@ -905,28 +905,6 @@ async function deliverMeeting(
   }
 }
 
-/**
- * ¿El calendario del proveedor tiene algo ocupado en ese horario? Solo aplica
- * a citas que ya tienen reunión (la propia no cuenta). Un error de la consulta
- * no bloquea: la base sigue siendo la verdad.
- */
-async function hayConflictoEnProveedor(
-  booking: BookingRow,
-  settings: CalendarSettings,
-  startUtc: string
-): Promise<boolean> {
-  if (booking.isTest || !booking.externalRef) return false;
-  const connectorId = (booking.connector ?? settings.connector) as ConnectorId;
-  try {
-    const conn = await bindConnector(booking.organizationId, connectorId, settings);
-    if (!conn.hayConflicto) return false;
-    return await conn.hayConflicto(startUtc, booking.durationMinutes, booking.externalRef);
-  } catch (err) {
-    console.warn(`[agenda] no se pudo consultar conflictos en ${connectorId}: ${err}`);
-    return false;
-  }
-}
-
 async function persistDelivery(
   bookingId: string,
   values: {
@@ -942,38 +920,6 @@ async function persistDelivery(
     .where(eq(schema.booking.id, bookingId))
     .returning();
   return rows[0]!;
-}
-
-/**
- * Corre un efecto sobre el proveedor de una cita ya creada (mover, borrar).
- * Best-effort y con el mismo guardarraíl de sandbox. Sin `external_ref` no hay
- * nada que mover: el conector no generó reunión (p. ej. el enlace fijo).
- */
-async function withConnector(
-  booking: BookingRow,
-  settings: CalendarSettings,
-  run: (
-    conn: Awaited<ReturnType<typeof bindConnector>>,
-    externalRef: string
-  ) => Promise<void>
-): Promise<void> {
-  if (booking.isTest || !booking.externalRef) return;
-  const connectorId = (booking.connector ?? settings.connector) as ConnectorId;
-  try {
-    const conn = await bindConnector(
-      booking.organizationId,
-      connectorId,
-      settings
-    );
-    await run(conn, booking.externalRef);
-  } catch (err) {
-    console.warn(`[agenda] efecto en ${connectorId} falló: ${err}`);
-    if (err instanceof ConnectorError && err.isAuthError) {
-      await markConnectorAuthError(booking.organizationId, connectorId).catch(
-        () => {}
-      );
-    }
-  }
 }
 
 /**
