@@ -15,8 +15,10 @@ on:
 
 # Tres pushes seguidos a un PR no necesitan tres corridas: manda la última.
 # En `main` no se cancela nada — ahí el historial de qué pasó importa.
+# Grupo próprio do CI: quando imagen.yml o chama, usar o mesmo grupo do chamador
+# produz espera circular (deadlock) e o job testes nunca roda.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Solo lectura: ninguno de estos pasos escribe en el repo, y un PR desde un
