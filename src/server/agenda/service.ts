@@ -53,7 +53,9 @@ export type BookingErrorCode =
   /** Enlace fijo sin URL válida: la IA no confirma la reunión. */
   | "link_unavailable"
   /** Cancelar exige confirmación explícita del cliente. */
-  | "confirmation_required";
+  | "confirmation_required"
+  /** El calendario del dueño ya tiene otro compromiso en ese horario. */
+  | "calendar_conflict";
 
 export class BookingError extends Error {
   code: BookingErrorCode;
@@ -354,6 +356,13 @@ export async function rescheduleBooking(input: {
   });
   if (!slot) {
     throw new BookingError("slot_taken", "Esse horário não está mais disponível");
+  }
+  // Antes de tocar la base: si el proveedor muestra otro compromiso, no se mueve.
+  if (await hayConflictoEnProveedor(booking, settings, slot.startUtc)) {
+    throw new BookingError(
+      "calendar_conflict",
+      "El calendario del dueño ya tiene otro compromiso en ese horario"
+    );
   }
 
   let next: BookingRow;
@@ -816,6 +825,28 @@ async function deliverMeeting(
       meetingLink: null,
       linkPending: true,
     });
+  }
+}
+
+/**
+ * ¿El calendario del proveedor tiene algo ocupado en ese horario? Solo aplica
+ * a citas que ya tienen reunión (la propia no cuenta). Un error de la consulta
+ * no bloquea: la base sigue siendo la verdad.
+ */
+async function hayConflictoEnProveedor(
+  booking: BookingRow,
+  settings: CalendarSettings,
+  startUtc: string
+): Promise<boolean> {
+  if (booking.isTest || !booking.externalRef) return false;
+  const connectorId = (booking.connector ?? settings.connector) as ConnectorId;
+  try {
+    const conn = await bindConnector(booking.organizationId, connectorId, settings);
+    if (!conn.hayConflicto) return false;
+    return await conn.hayConflicto(startUtc, booking.durationMinutes, booking.externalRef);
+  } catch (err) {
+    console.warn(`[agenda] no se pudo consultar conflictos en ${connectorId}: ${err}`);
+    return false;
   }
 }
 

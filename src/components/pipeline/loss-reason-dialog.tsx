@@ -8,7 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 const REASONS = Object.keys(LOSS_REASON_LABEL) as LossReason[];
 
 /**
- * Motivo de pérdida. Se pide al ENTRAR a la etapa perdida y es
+ * Motivo da perda. Se pide al ENTRAR a la etapa perdida y es
  * obligatorio: sin él el trato no se marca como perdido, ni aquí ni en la API,
  * ni en la base (hay un CHECK). Es la métrica que dice qué cambiar en la oferta
  * o en el anuncio, y solo se puede capturar en el momento en que se sabe.
@@ -32,7 +32,7 @@ export function LossReasonDialog({
     >
       <div
         role="dialog"
-        aria-label="Motivo de pérdida"
+        aria-label="Motivo da perda"
         className="w-full max-w-md rounded-lg border bg-popover p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >

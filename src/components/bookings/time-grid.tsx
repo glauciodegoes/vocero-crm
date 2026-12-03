@@ -283,13 +283,13 @@ function EventBlock({
     >
       <span className="flex min-w-0 max-w-full items-center gap-1 font-semibold">
         {b.source === "ai" && b.kind === "session" && (
-          <Sparkles aria-label="Agendó la IA" className="h-3 w-3 shrink-0" strokeWidth={2} />
+          <Sparkles aria-label="Agendado pela IA" className="h-3 w-3 shrink-0" strokeWidth={2} />
         )}
         {hasDeliveryIssue(b) && (
           <AlertTriangle aria-label="Sem link da reunião" className="h-3 w-3 shrink-0" strokeWidth={2} />
         )}
         <span className="truncate">
-          {b.isTest && "Prueba · "}
+          {b.isTest && "Teste · "}
           {title}
         </span>
       </span>

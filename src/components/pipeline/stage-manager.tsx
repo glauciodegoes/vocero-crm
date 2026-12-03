@@ -110,7 +110,7 @@ export function StageManager({
               />
               {s.kind !== "open" ? (
                 <Badge variant={s.kind === "won" ? "success" : "secondary"}>
-                  {s.kind === "won" ? "ganado" : "perdido"}
+                  {s.kind === "won" ? "ganho" : "perdido"}
                 </Badge>
               ) : (
                 <Button
@@ -135,7 +135,7 @@ export function StageManager({
                 variant="ghost"
                 size="icon"
                 disabled={i === sorted.length - 1}
-                aria-label="Bajar"
+                aria-label="Descer"
                 onClick={() => void move(s, 1)}
               >
                 <ArrowDown className="h-4 w-4" />
@@ -155,7 +155,7 @@ export function StageManager({
                 onChange={(e) => setMoveTo(e.target.value)}
                 className="h-9 flex-1 rounded-md border border-input bg-card px-3 text-sm"
               >
-                <option value="">Etapa destino…</option>
+                <option value="">Etapa de destino…</option>
                 {sorted
                   .filter((s) => s.id !== deleting.id)
                   .map((s) => (
