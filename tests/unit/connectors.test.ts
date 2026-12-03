@@ -326,4 +326,74 @@ describe("google", () => {
         /modo prueba/.test(err.message)
     );
   });
+
+  describe("disponibilidad y convites", () => {
+    const inicio = "2026-12-08T17:00:00.000Z";
+    let items: unknown[];
+    let llamadas: { url: string; method: string; body?: string }[];
+
+    beforeEach(() => {
+      items = [];
+      llamadas = [];
+      fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+        const method = init?.method ?? "GET";
+        llamadas.push({ url, method, body: init?.body as string | undefined });
+        if (url.endsWith("/token")) {
+          return Response.json({ access_token: "tk", expires_in: 3600 });
+        }
+        if (method === "GET" && url.includes("timeMin=")) {
+          return Response.json({ items });
+        }
+        if (method === "POST") {
+          return Response.json({ id: "evt_nuevo", hangoutLink: "https://meet.google.test/n" });
+        }
+        return Response.json({ id: "evt_1" });
+      });
+    });
+
+    it("detecta un evento ocupado dentro del intervalo", async () => {
+      items = [{ id: "otro", status: "confirmed" }];
+      expect(await googleConnector.hayConflicto!(creds, inicio, 30)).toBe(true);
+    });
+
+    it("consulta exactamente el intervalo de la cita, con eventos individuales", async () => {
+      await googleConnector.hayConflicto!(creds, inicio, 30);
+      const url = llamadas.find((c) => c.url.includes("timeMin="))!.url;
+      expect(url).toContain("timeMin=2026-12-08T17%3A00%3A00.000Z");
+      expect(url).toContain("timeMax=2026-12-08T17%3A30%3A00.000Z");
+      expect(url).toContain("singleEvents=true");
+    });
+
+    it("un evento cancelado o marcado libre NO es conflicto", async () => {
+      items = [
+        { id: "a", status: "cancelled" },
+        { id: "b", status: "confirmed", transparency: "transparent" },
+      ];
+      expect(await googleConnector.hayConflicto!(creds, inicio, 30)).toBe(false);
+    });
+
+    it("reagendar ignora la propia reunión", async () => {
+      items = [{ id: "evt_1", status: "confirmed" }];
+      expect(await googleConnector.hayConflicto!(creds, inicio, 30, "evt_1")).toBe(false);
+      expect(await googleConnector.hayConflicto!(creds, inicio, 30, "otro")).toBe(true);
+    });
+
+    it("sin eventos en el intervalo no hay conflicto", async () => {
+      expect(await googleConnector.hayConflicto!(creds, inicio, 30)).toBe(false);
+    });
+
+    it("con convidado, crea el evento con sendUpdates=all para que Google envíe la invitación", async () => {
+      await googleConnector.createMeeting(creds, { ...REQ, attendeeEmail: "cliente@example.com" });
+      const alta = llamadas.find((c) => c.method === "POST" && c.url.includes("/events"))!;
+      expect(alta.url).toContain("sendUpdates=all");
+      expect(JSON.parse(alta.body!).attendees).toEqual([{ email: "cliente@example.com" }]);
+    });
+
+    it("sin convidado, no envía invitaciones", async () => {
+      await googleConnector.createMeeting(creds, REQ);
+      const alta = llamadas.find((c) => c.method === "POST" && c.url.includes("/events"))!;
+      expect(alta.url).not.toContain("sendUpdates");
+      expect(JSON.parse(alta.body!).attendees).toBeUndefined();
+    });
+  });
 });

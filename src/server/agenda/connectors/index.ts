@@ -41,10 +41,17 @@ export type BoundConnector = {
   testConnection(): Promise<TestConnectionResult>;
   /** Solo si el conector la implementa (enlaces asíncronos). */
   refreshMeeting?: (externalId: string) => Promise<MeetingResult>;
+  /** Solo si el conector la implementa (chequeo de conflicto previo). */
+  hayConflicto?: (
+    startUtc: string,
+    durationMinutes: number,
+    ignorarRef?: string | null
+  ) => Promise<boolean>;
 };
 
 function bind<C>(conn: AgendaConnector<C>, creds: C): BoundConnector {
   const refresh = conn.refreshMeeting;
+  const conflicto = conn.hayConflicto;
   return {
     id: conn.id,
     createMeeting: (req) => conn.createMeeting(creds, req),
@@ -54,6 +61,10 @@ function bind<C>(conn: AgendaConnector<C>, creds: C): BoundConnector {
     testConnection: () => conn.testConnection(creds),
     refreshMeeting: refresh
       ? (externalId) => refresh.call(conn, creds, externalId)
+      : undefined,
+    hayConflicto: conflicto
+      ? (startUtc, durationMinutes, ignorarRef) =>
+          conflicto.call(conn, creds, startUtc, durationMinutes, ignorarRef)
       : undefined,
   };
 }

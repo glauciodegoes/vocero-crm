@@ -757,6 +757,29 @@ async function deliverMeeting(
     // Si la cita YA tiene reunión, esto es un reintento: se vuelve a leer, no
     // se crea otra. Sin esta rama, reintentar el enlace de un evento de Google
     // dejaría al dueño con dos citas en su calendario.
+    // Antes de crear el evento se mira el calendario del dueño. Si ya hay algo
+    // ocupado, no se crea nada en el proveedor: la cita queda con el enlace
+    // pendiente y se reintenta cuando el hueco esté libre. Si la consulta falla,
+    // se crea igual: la base ya es la verdad.
+    if (!booking.externalRef && conn.hayConflicto) {
+      const choca = await conn
+        .hayConflicto(booking.scheduledAt.toISOString(), booking.durationMinutes)
+        .catch((err) => {
+          console.warn(`[agenda] no se pudo consultar conflictos: ${err}`);
+          return false;
+        });
+      if (choca) {
+        console.warn(
+          `[agenda] el calendario del dueño tiene un conflicto; la reunión no se creó`
+        );
+        return await persistDelivery(booking.id, {
+          externalRef: null,
+          meetingLink: null,
+          linkPending: true,
+        });
+      }
+    }
+
     const meeting =
       booking.externalRef && conn.refreshMeeting
         ? await conn.refreshMeeting(booking.externalRef)

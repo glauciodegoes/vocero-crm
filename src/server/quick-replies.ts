@@ -110,10 +110,14 @@ export async function borrarRespuesta(organizationId: string, id: string): Promi
   if (!filas[0]) throw new QuickReplyError(404, "not_found", "Respuesta no encontrada");
 }
 
-/** Las cuatro de la demo (D6). Idempotente: no pisa ni duplica. */
+/**
+ * Las cuatro de la demo (D6), en portugués y para la GD5 Ads. Idempotente: no
+ * pisa ni duplica. Sin datos de negocio inventados: horarios y precios se
+ * confirman con el equipo.
+ */
 export const RESPUESTAS_DEMO: { atajo: string; texto: string }[] = [
-  { atajo: "hola", texto: "¡Hola {nombre}! Gracias por escribir. ¿En qué te ayudo?" },
-  { atajo: "horario", texto: "Abrimos de lunes a sábado de 8:00 a 19:00, y domingo de 9:00 a 14:00." },
-  { atajo: "envio", texto: "Hacemos envíos en la ciudad el mismo día si pides antes de las 14:00. Fuera de la ciudad, de 2 a 4 días." },
-  { atajo: "pago", texto: "Aceptamos transferencia, tarjeta y efectivo en tienda. Te paso los datos de la cuenta si quieres pagar por transferencia." },
+  { atajo: "hola", texto: "Olá {nombre}! Obrigado por escrever. Em que posso ajudar?" },
+  { atajo: "horario", texto: "Para confirmar a disponibilidade, me diga qual dia e horário funcionam para você e eu verifico com a equipe." },
+  { atajo: "agenda", texto: "Podemos marcar uma conversa rápida para entender o seu negócio. Qual dia e horário você prefere?" },
+  { atajo: "proposta", texto: "A proposta é montada depois do diagnóstico, de acordo com o seu objetivo. Posso agendar esse diagnóstico para você?" },
 ];

@@ -153,6 +153,14 @@ type GoogleEvent = {
   };
 };
 
+type GoogleListado = {
+  items?: {
+    id?: string;
+    status?: string;
+    transparency?: string;
+  }[];
+};
+
 /** El enlace de la videollamada, mire donde mire Google. */
 function meetLinkOf(event: GoogleEvent | null): string | null {
   if (!event) return null;
@@ -175,9 +183,12 @@ export const googleConnector: AgendaConnector<GoogleCreds> = {
       Date.parse(req.startUtc) + req.durationMinutes * 60_000
     ).toISOString();
 
+    // Con correo del cliente, Google le envía la invitación; sin él, la cita
+    // queda solo en el calendario del dueño.
+    const conInvitacion = Boolean(req.attendeeEmail);
     const created = (await googleFetch(
       creds,
-      `${eventsPath(creds)}?conferenceDataVersion=1`,
+      `${eventsPath(creds)}?conferenceDataVersion=1${conInvitacion ? "&sendUpdates=all" : ""}`,
       {
         method: "POST",
         body: JSON.stringify({
@@ -185,6 +196,7 @@ export const googleConnector: AgendaConnector<GoogleCreds> = {
           description: req.notes ?? undefined,
           start: { dateTime: req.startUtc, timeZone: "UTC" },
           end: { dateTime: endUtc, timeZone: "UTC" },
+          ...(conInvitacion ? { attendees: [{ email: req.attendeeEmail }] } : {}),
           conferenceData: {
             createRequest: {
               // Google exige un id de petición propio; el instante lo hace
@@ -238,6 +250,27 @@ export const googleConnector: AgendaConnector<GoogleCreds> = {
         end: { dateTime: endUtc, timeZone: "UTC" },
       }),
     });
+  },
+
+  async hayConflicto(creds, startUtc, durationMinutes, ignorarRef): Promise<boolean> {
+    const inicio = new Date(startUtc);
+    const fin = new Date(inicio.getTime() + durationMinutes * 60_000);
+    const query = new URLSearchParams({
+      timeMin: inicio.toISOString(),
+      timeMax: fin.toISOString(),
+      singleEvents: "true",
+      maxResults: "50",
+    });
+    const data = (await googleFetch(
+      creds,
+      `${eventsPath(creds)}?${query.toString()}`
+    )) as GoogleListado | null;
+    return (data?.items ?? []).some(
+      (e) =>
+        e.status !== "cancelled" &&
+        e.transparency !== "transparent" &&
+        (!ignorarRef || e.id !== ignorarRef)
+    );
   },
 
   async deleteMeeting(creds, externalId): Promise<void> {
