@@ -87,7 +87,7 @@ export function BookingDrawer({
           panel es lateral y NO modal, como el detalle de Google: tocar otra
           cita del calendario cambia el panel sin cerrarlo primero. */}
       <button
-        aria-label="Cerrar la cita"
+        aria-label="Fechar a reunião"
         tabIndex={-1}
         onClick={onClose}
         className="fixed inset-0 z-40 bg-overlay md:hidden"
@@ -95,15 +95,15 @@ export function BookingDrawer({
 
       <aside
         role="dialog"
-        aria-label={`${isSession ? "Cita" : "Bloqueo"}: ${bookingTitle(b)}`}
+        aria-label={`${isSession ? "Reunião" : "Bloqueio"}: ${bookingTitle(b)}`}
         className="fixed inset-y-0 right-0 z-50 flex w-[min(400px,94vw)] flex-col border-l bg-popover shadow-pop lg:static lg:z-auto lg:w-[360px] lg:shrink-0 lg:shadow-none"
       >
         <header className="flex items-center justify-between border-b px-4 py-3">
-          <h3 className="kicker text-text-2">{isSession ? "Cita" : "Bloqueo de horario"}</h3>
+          <h3 className="kicker text-text-2">{isSession ? "Reunião" : "Bloqueio de horário"}</h3>
           <button
             autoFocus
             onClick={onClose}
-            aria-label="Cerrar el panel de la cita"
+            aria-label="Fechar o painel da reunião"
             className="rounded p-1 text-text-3 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-soft"
           >
             <X className="h-4 w-4" strokeWidth={1.7} />
@@ -127,7 +127,7 @@ export function BookingDrawer({
                 {first && last && (
                   <p className="mt-0.5 text-sm text-text-2 first-letter:uppercase">
                     {longDayLabel(first.day)} · {hhmm(first.startMin)} – {hhmm(last.endMin)}
-                    {last.day !== first.day && " del día siguiente"}
+                    {last.day !== first.day && " do dia seguinte"}
                   </p>
                 )}
                 <p className="text-xs text-text-3">
@@ -153,10 +153,10 @@ export function BookingDrawer({
               {isSession && (
                 <Badge variant="secondary" className="gap-1">
                   {b.source === "ai" && <Sparkles className="h-3 w-3" />}
-                  {b.source === "ai" ? "Agendó la IA" : "Manual"}
+                  {b.source === "ai" ? "Agendado pela IA" : "Manual"}
                 </Badge>
               )}
-              {b.isTest && <Badge variant="secondary">Prueba del Laboratorio</Badge>}
+              {b.isTest && <Badge variant="secondary">Teste do Laboratório</Badge>}
               {canRetrySync(b) && <Badge variant="warning">Sin enlace</Badge>}
             </div>
 
@@ -272,7 +272,7 @@ export function BookingDrawer({
                   disabled={busy}
                   onClick={() => void run({ action: "status", status: "no_show" })}
                 >
-                  No asistió
+                  Não compareceu
                 </Button>
               </>
             )}
@@ -283,7 +283,7 @@ export function BookingDrawer({
               className="text-danger-text"
               onClick={() => void run({ action: "cancel" })}
             >
-              {isSession ? "Cancelar cita" : "Quitar bloqueo"}
+              {isSession ? "Cancelar reunião" : "Remover bloqueio"}
             </Button>
           </footer>
         )}
@@ -358,8 +358,8 @@ function Reschedule({
       {slots !== null && days.length === 0 && (
         <p className="text-sm text-text-3">
           {failed
-            ? "No se pudo comprobar la disponibilidad. Intenta de nuevo."
-            : "No hay huecos libres para mover esta cita."}
+            ? "Não foi possível verificar a disponibilidade. Tente novamente."
+            : "Não há horários livres para remarcar esta reunião."}
         </p>
       )}
 

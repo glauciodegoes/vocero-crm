@@ -27,7 +27,7 @@ import {
  * La llave se manda una vez y no vuelve: la pantalla solo muestra sus últimos
  * 4 y el estado. Si está pausada, dice POR QUÉ y qué hacer — no es lo mismo
  * «tu llave dejó de servir» que «tu cuenta se quedó sin saldo», y son dos
- * acciones distintas del dueño. «Probar conexión» y «Traer modelos» hablan
+ * acciones distintas del dueño. «Testar conexão» y «Traer modelos» hablan
  * con el proveedor usando lo escrito, sin guardar nada.
  */
 
@@ -143,7 +143,7 @@ export function AiClient() {
     if (!res?.ok) {
       setMensaje({
         kind: "error",
-        text: await leerError(res, "No se pudo probar la conexión"),
+        text: await leerError(res, "Não foi possível testar a conexão"),
       });
       return;
     }
@@ -156,8 +156,8 @@ export function AiClient() {
     setMensaje({
       kind: "ok",
       text: data.reactivada
-        ? `Conexión correcta (${data.latencyMs} ms). Tu llave vuelve a estar activa.`
-        : `Conexión correcta (${data.latencyMs} ms)${token.trim() ? ". Pulsa Guardar para dejarla configurada." : "."}`,
+        ? `Conexão correta (${data.latencyMs} ms). Tu llave vuelve a estar activa.`
+        : `Conexão correta (${data.latencyMs} ms)${token.trim() ? ". Clique em Salvar para deixá-la configurada." : "."}`,
     });
   }
 
@@ -173,7 +173,7 @@ export function AiClient() {
     if (!res?.ok) {
       setMensaje({
         kind: "error",
-        text: await leerError(res, "No se pudo traer la lista de modelos"),
+        text: await leerError(res, "Não foi possível obter a lista de modelos"),
       });
       return;
     }
@@ -210,7 +210,7 @@ export function AiClient() {
     if (!res?.ok) {
       setMensaje({
         kind: "error",
-        text: await leerError(res, "No se pudo guardar. Revisa los datos e inténtalo de nuevo."),
+        text: await leerError(res, "Não foi possível salvar. Revise os dados e tente novamente."),
       });
       return;
     }
@@ -232,7 +232,7 @@ export function AiClient() {
     );
     setOcupado(null);
     if (!res?.ok) {
-      setMensaje({ kind: "error", text: "No se pudo quitar la llave." });
+      setMensaje({ kind: "error", text: "Não foi possível remover a chave." });
       return;
     }
     const data = (await res.json()) as Vista;
@@ -286,7 +286,7 @@ export function AiClient() {
 
           <form onSubmit={guardar} className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="ai-provider">Proveedor</Label>
+              <Label htmlFor="ai-provider">Provedor</Label>
               <select
                 id="ai-provider"
                 value={provider}
@@ -402,13 +402,13 @@ export function AiClient() {
                 onClick={probar}
                 disabled={ocupado !== null || !puedeProbar}
               >
-                {ocupado === "probar" ? "Probando…" : "Probar conexión"}
+                {ocupado === "probar" ? "Testando…" : "Testar conexão"}
               </Button>
               <Button
                 type="submit"
                 disabled={ocupado !== null || !puedeProbar}
               >
-                {ocupado === "guardar" ? "Guardando…" : "Guardar"}
+                {ocupado === "guardar" ? "Salvando…" : "Salvar"}
               </Button>
               {cred && (
                 <button
@@ -486,13 +486,13 @@ function AyudaLlave({ provider }: { provider: AiProviderId }) {
             </a>{" "}
             → Create key y copia la llave.
           </li>
-          <li>Pégala aquí, pulsa «Probar conexión» y luego «Guardar».</li>
+          <li>Cole-a aqui, clique em «Testar conexão» e depois em «Salvar».</li>
         </ol>
       ) : (
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-muted-foreground">
-          <li>En el panel de tu proveedor, crea una API key con permiso para chat completions.</li>
+          <li>No painel do seu provedor, crie uma API key com permissão para chat completions.</li>
           <li>Copia su base URL (la raíz de la API, p. ej. <code className="font-mono">https://api.openai.com</code>).</li>
-          <li>Pega aquí la base URL, el modelo y la llave; «Probar conexión» confirma que todo encaja.</li>
+          <li>Cole aqui a base URL, o modelo e a chave; «Testar conexão» confirma que tudo está correto.</li>
         </ol>
       )}
       <p className="mt-3 text-muted-foreground">

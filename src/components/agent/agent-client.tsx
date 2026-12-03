@@ -124,7 +124,7 @@ export function AgentClient() {
       if (patch.enabled !== undefined) {
         setSwitchError(
           data?.error?.message ??
-            (patch.enabled ? "No se pudo encender el agente." : "No se pudo apagar el agente.")
+            (patch.enabled ? "Não foi possível ativar o agente." : "Não foi possível desativar o agente.")
         );
       }
       void refetch();
@@ -144,7 +144,7 @@ export function AgentClient() {
   const switchDisabled = !profile.enabled && brain !== null && !brainConnected;
 
   // 036 — Sin llave de IA el agente conectado no tiene con qué pensar (piensa
-  // por el CRM, `/api/bot/llm`). Sin agente conectado no hace falta pedirla:
+  // por el CRM, `/api/bot/llm`). Nenhum agente conectado no hace falta pedirla:
   // la bandeja manual no la usa. Con el agente caído ya lo dice la tarjeta.
   const aiCallout =
     !aiConfigured && brainConnected && brain && !externalDown(brain);
@@ -199,7 +199,7 @@ export function AgentClient() {
           </p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
             {aiMensaje ??
-              "Piensa a través del CRM con la llave de Ajustes → IA: elige el proveedor, el modelo y pega tu llave, sin reiniciar nada."}{" "}
+              "Pensa pelo CRM com a chave de Configurações → IA: escolha o provedor, o modelo e cole sua chave, sem reiniciar nada."}{" "}
             (Si tu agente usa su propia llave, puedes ignorar este aviso.)
           </p>
           <Link
@@ -303,14 +303,14 @@ function ProfileSection({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Comportamiento</CardTitle>
+        <CardTitle>Comportamento</CardTitle>
         <CardDescription>
           Cómo se presenta y actúa el agente al responder a tus clientes.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-1.5">
-          <Label htmlFor="agent-name">Nombre del agente</Label>
+          <Label htmlFor="agent-name">Nome do agente</Label>
           <Input
             id="agent-name"
             value={form.name}
@@ -318,7 +318,7 @@ function ProfileSection({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-tone">Tono</Label>
+          <Label htmlFor="agent-tone">Tom</Label>
           <Input
             id="agent-tone"
             placeholder="p. ej. cercano y directo, con usted"
@@ -327,7 +327,7 @@ function ProfileSection({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-instructions">Instrucciones</Label>
+          <Label htmlFor="agent-instructions">Instruções</Label>
           <Textarea
             id="agent-instructions"
             rows={5}
@@ -347,7 +347,7 @@ function ProfileSection({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-greeting">Saludo</Label>
+          <Label htmlFor="agent-greeting">Saudação</Label>
           <Input
             id="agent-greeting"
             placeholder="Saludo para conversaciones nuevas"
@@ -356,14 +356,14 @@ function ProfileSection({
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="agent-reactivate">Cuándo vuelve la IA</Label>
+          <Label htmlFor="agent-reactivate">Quando a IA volta</Label>
           <p className="text-[12px] text-text-3">
             Cuando tu equipo contesta o el agente pasa la conversación a una persona, la IA se
             pausa en ese chat. Si el cliente vuelve a escribir y nadie del equipo le ha escrito en
             estas horas, la IA retoma sola.
           </p>
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span>Devolver la conversación a la IA si el equipo no escribe en</span>
+            <span>Devolver a conversa à IA se a equipe não escrever em</span>
             <Input
               id="agent-reactivate"
               type="number"
@@ -458,7 +458,7 @@ function KbSection({
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle>Knowledge base</CardTitle>
+            <CardTitle>Base de conhecimento</CardTitle>
             <CardDescription>
               La única fuente de verdad del agente: lo que no está aquí, no lo
               afirma.
@@ -529,7 +529,7 @@ function KbSection({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Eliminar entrada"
+                aria-label="Excluir entrada"
                 onClick={() => void remove(e.id)}
               >
                 <Trash2 className="h-4 w-4" />

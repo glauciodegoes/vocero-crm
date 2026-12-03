@@ -299,7 +299,7 @@ export function BookingsClient({
       const data = (await res?.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      return { ok: false, message: data?.error?.message ?? "No se pudo completar la acción" };
+      return { ok: false, message: data?.error?.message ?? "Não foi possível concluir a ação" };
     }
     await reload();
     return { ok: true };
@@ -357,7 +357,7 @@ export function BookingsClient({
             <div className="space-y-1 px-4 pb-2 sm:px-6">
               {loadError && (
                 <p role="alert" className="text-sm text-danger-text">
-                  No se pudieron cargar las citas.{" "}
+                  Não foi possível carregar as reuniões.{" "}
                   <button
                     type="button"
                     onClick={() => void reload()}
@@ -369,7 +369,7 @@ export function BookingsClient({
               )}
               {loaded?.truncated && (
                 <p className="text-sm text-warning-text">
-                  Este rango tiene demasiadas citas para mostrarlas todas: acórtalo para verlas
+                  Este intervalo tem reuniões demais para mostrar todas: reduza-o para vê-las
                   completas.
                 </p>
               )}
@@ -471,7 +471,7 @@ function StatusBar({
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2 text-xs text-text-3 sm:px-6">
       <span>
         <strong className="font-semibold text-text-2">{counts.sessions}</strong>{" "}
-        {counts.sessions === 1 ? "cita" : "citas"}
+        {counts.sessions === 1 ? "reunião" : "reuniões"}
         {counts.blocks > 0 && (
           <>
             {" · "}
@@ -491,10 +491,10 @@ function StatusBar({
             <Switch
               size="sm"
               checked={showTests}
-              label="Mostrar pruebas del Laboratorio"
+              label="Mostrar testes do Laboratório"
               onCheckedChange={onShowTests}
             />
-            <span>Mostrar pruebas{counts.tests > 0 ? ` (${counts.tests})` : ""}</span>
+            <span>Mostrar testes{counts.tests > 0 ? ` (${counts.tests})` : ""}</span>
           </div>
         )}
         <div className="flex items-center gap-2">
@@ -516,9 +516,9 @@ function Legend() {
   const items = [
     { label: "Agendada", dot: "rounded-full bg-brand" },
     { label: "Realizada", dot: "rounded-full bg-success" },
-    { label: "No asistió", dot: "rounded-full bg-warning" },
+    { label: "Não compareceu", dot: "rounded-full bg-warning" },
     // El rayado no se lee en un punto de 10 px: un cuadrito con borde sí.
-    { label: "Bloqueo", dot: "booking-hatch rounded-[3px] border border-text-3" },
+    { label: "Bloqueio", dot: "booking-hatch rounded-[3px] border border-text-3" },
   ];
   return (
     <span className="hidden items-center gap-3 lg:flex">

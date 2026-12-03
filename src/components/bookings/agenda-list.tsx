@@ -49,7 +49,7 @@ export function AgendaList({
         icon={CalendarDays}
         className="min-h-0 flex-1 rounded-lg border bg-card p-8"
         title={`Nada agendado del ${spanLabel(range)}`}
-        description="Aquí aparecen las citas que agenda la IA o tu equipo. El horario que se ofrece se configura en Ajustes → Agenda."
+        description="Aqui aparecem as reuniões agendadas pela IA ou pela sua equipe. O horário oferecido é configurado em Configurações → Agenda."
       />
     );
   }
@@ -90,13 +90,13 @@ export function AgendaList({
                     >
                       <span className="truncate">{bookingTitle(b)}</span>
                       {b.source === "ai" && b.kind === "session" && (
-                        <Sparkles aria-label="Agendó la IA" className="h-3.5 w-3.5 shrink-0 text-brand-text" />
+                        <Sparkles aria-label="Agendado pela IA" className="h-3.5 w-3.5 shrink-0 text-brand-text" />
                       )}
                     </span>
                     <span className="block truncate text-xs text-text-3">
                       {b.kind === "block"
-                        ? `Bloqueo · ${b.durationMinutes} min`
-                        : `${b.durationMinutes} min · ${b.source === "ai" ? "Agendó la IA" : "Manual"}${b.isTest ? " · Prueba" : ""}`}
+                        ? `Bloqueio · ${b.durationMinutes} min`
+                        : `${b.durationMinutes} min · ${b.source === "ai" ? "Agendado pela IA" : "Manual"}${b.isTest ? " · Teste" : ""}`}
                     </span>
                   </span>
                   {hasDeliveryIssue(b) && (
@@ -106,7 +106,7 @@ export function AgendaList({
                     <Video aria-label="Tiene enlace de reunión" className="hidden h-4 w-4 shrink-0 text-text-3 sm:block" />
                   )}
                   <span className="hidden shrink-0 text-xs font-medium text-text-2 sm:block">
-                    {b.kind === "block" ? (b.status === "cancelada" ? "Bloqueo quitado" : "Bloqueo") : STATUS_LABEL[b.status]}
+                    {b.kind === "block" ? (b.status === "cancelada" ? "Bloqueio removido" : "Bloqueio") : STATUS_LABEL[b.status]}
                   </span>
                 </button>
               </li>
