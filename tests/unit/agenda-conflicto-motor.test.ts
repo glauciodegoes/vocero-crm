@@ -24,12 +24,13 @@ const NUEVO_SLOT = "2026-08-05T16:00:00.000Z";
 
 const createMeeting = vi.fn(async () => ({ externalId: "evt_nuevo", joinUrl: "https://meet.test/x" }));
 const updateMeeting = vi.fn(async () => {});
+const deleteMeeting = vi.fn(async () => {});
 const hayConflicto = vi.fn(async (_s: string, _d: number, _ignorar?: string | null) => false);
 const bindConnector = vi.fn(async () => ({
   id: "google",
   createMeeting,
   updateMeeting,
-  deleteMeeting: async () => {},
+  deleteMeeting,
   testConnection: async () => ({ ok: true }),
   hayConflicto,
 }));
@@ -78,14 +79,15 @@ vi.mock("@/lib/db", () => ({
       }),
     }),
     update: () => ({
-      set: (v: Record<string, unknown>) => ({
-        where: () => ({
-          returning: () => {
-            updates.push(v);
-            return Promise.resolve([{ ...CITA_EXISTENTE, ...v }]);
-          },
-        }),
-      }),
+      set: (v: Record<string, unknown>) => {
+        // Se registra al fijar los valores: hay updates sin .returning().
+        updates.push(v);
+        return {
+          where: () => ({
+            returning: () => Promise.resolve([{ ...CITA_EXISTENTE, ...v }]),
+          }),
+        };
+      },
     }),
   }),
   schema: {
@@ -120,6 +122,9 @@ beforeEach(() => {
   inserts = 0;
   createMeeting.mockClear();
   updateMeeting.mockClear();
+  updateMeeting.mockImplementation(async () => {});
+  deleteMeeting.mockReset();
+  deleteMeeting.mockImplementation(async () => {});
   hayConflicto.mockReset();
   hayConflicto.mockResolvedValue(false);
   bindConnector.mockClear();
@@ -143,7 +148,7 @@ describe("motor de agenda: conflicto en el calendario del dueño", () => {
   it("al crear, con conflicto NO se crea el evento y la cita queda con enlace pendiente", async () => {
     hayConflicto.mockResolvedValueOnce(true);
     await reservarNueva();
-    expect(hayConflicto).toHaveBeenCalledWith(SLOT, 30);
+    expect(hayConflicto).toHaveBeenCalledWith(SLOT, 30, null);
     expect(createMeeting).not.toHaveBeenCalled();
     const entrega = updates.find((u) => "linkPending" in u);
     expect(entrega).toMatchObject({ externalRef: null, meetingLink: null, linkPending: true });
@@ -154,10 +159,12 @@ describe("motor de agenda: conflicto en el calendario del dueño", () => {
     expect(createMeeting).toHaveBeenCalledOnce();
   });
 
-  it("si la consulta de conflicto falla, la reunión se crea igual", async () => {
+  it("si la consulta de disponibilidad falla, NO se crea el evento ni se confirma enlace", async () => {
     hayConflicto.mockRejectedValueOnce(new Error("Google caído"));
     await reservarNueva();
-    expect(createMeeting).toHaveBeenCalledOnce();
+    expect(createMeeting).not.toHaveBeenCalled();
+    const entrega = updates.find((u) => "linkPending" in u);
+    expect(entrega).toMatchObject({ meetingLink: null, linkPending: true });
   });
 
   it("al reagendar con conflicto se rechaza ANTES de tocar la base ni el proveedor", async () => {
@@ -182,5 +189,44 @@ describe("motor de agenda: conflicto en el calendario del dueño", () => {
     expect(hayConflicto).toHaveBeenCalledWith(NUEVO_SLOT, 30, "evt_1");
     expect(updates.length).toBeGreaterThan(0);
     expect(updateMeeting).toHaveBeenCalledOnce();
+  });
+
+  it("reagendar con la agenda no verificada se rechaza sin tocar base ni proveedor", async () => {
+    const { rescheduleBooking, BookingError } = await import("@/server/agenda/service");
+    selectRows.push([CITA_EXISTENTE]);
+    hayConflicto.mockRejectedValueOnce(new Error("timeout"));
+    await expect(
+      rescheduleBooking({ organizationId: "org_1", bookingId: "bk_1", startUtc: NUEVO_SLOT })
+    ).rejects.toSatisfy((e: unknown) => e instanceof BookingError && e.code === "calendar_unavailable");
+    expect(updates).toHaveLength(0);
+    expect(updateMeeting).not.toHaveBeenCalled();
+  });
+
+  it("si el proveedor no puede mover el evento, la base conserva el horario original", async () => {
+    const { rescheduleBooking, BookingError } = await import("@/server/agenda/service");
+    selectRows.push([CITA_EXISTENTE]);
+    updateMeeting.mockRejectedValueOnce(new Error("Google 503"));
+    await expect(
+      rescheduleBooking({ organizationId: "org_1", bookingId: "bk_1", startUtc: NUEVO_SLOT })
+    ).rejects.toSatisfy((e: unknown) => e instanceof BookingError && e.code === "calendar_unavailable");
+    expect(updates).toHaveLength(0);
+  });
+
+  it("cancelar: si el proveedor no borra el evento, la cita sigue activa", async () => {
+    const { cancelBooking, BookingError } = await import("@/server/agenda/service");
+    selectRows.push([CITA_EXISTENTE]);
+    deleteMeeting.mockRejectedValueOnce(new Error("Google 500"));
+    await expect(
+      cancelBooking({ organizationId: "org_1", bookingId: "bk_1" })
+    ).rejects.toSatisfy((e: unknown) => e instanceof BookingError && e.code === "calendar_unavailable");
+    expect(updates.some((u) => u.status === "cancelada")).toBe(false);
+  });
+
+  it("cancelar: con el evento borrado, la cita queda cancelada", async () => {
+    const { cancelBooking } = await import("@/server/agenda/service");
+    selectRows.push([CITA_EXISTENTE]);
+    await cancelBooking({ organizationId: "org_1", bookingId: "bk_1" });
+    expect(deleteMeeting).toHaveBeenCalledWith("evt_1");
+    expect(updates.some((u) => u.status === "cancelada")).toBe(true);
   });
 });

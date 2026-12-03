@@ -52,6 +52,8 @@ export function bookingErrorStatus(code: BookingError["code"]): number {
     case "link_unavailable":
     case "calendar_conflict":
       return 409;
+    case "calendar_unavailable":
+      return 503;
     case "confirmation_required":
       return 422;
   }

@@ -255,11 +255,11 @@ describe("P0 Sophia: la IA no duplica citas", () => {
     insertThrows = null;
   });
 
-  it("la IA no crea una segunda cita si el contacto ya tiene una activa", async () => {
+  it("la IA no duplica la misma reunión: mismo horario → already_booked, sin insertar", async () => {
     const { createSessionBooking, BookingError } = await import("@/server/agenda/service");
     selectRows.push([{ contactId: "ct_1", isTest: false }]); // conversación
     selectRows.push([{ name: "Ana" }]); // nombre
-    selectRows.push([{ id: "bk_existente" }]); // ya tiene cita activa
+    selectRows.push([{ id: "bk_existente", scheduledAt: new Date(SLOT) }]); // misma hora activa
 
     const promise = createSessionBooking({
       organizationId: "org_1",
@@ -273,11 +273,29 @@ describe("P0 Sophia: la IA no duplica citas", () => {
     expect(inserted).toHaveLength(0);
   });
 
+  it("la IA ante otra hora con cita activa pide aclaración (ambiguous), sin insertar", async () => {
+    const { createSessionBooking, BookingError } = await import("@/server/agenda/service");
+    selectRows.push([{ contactId: "ct_1", isTest: false }]);
+    selectRows.push([{ name: "Ana" }]);
+    selectRows.push([{ id: "bk_existente", scheduledAt: new Date("2026-08-06T10:00:00.000Z") }]);
+
+    const promise = createSessionBooking({
+      organizationId: "org_1",
+      conversationId: "cv_1",
+      startUtc: SLOT,
+      source: "ai",
+      requireOffer: false,
+    });
+    await expect(promise).rejects.toBeInstanceOf(BookingError);
+    await promise.catch((err) => expect(err.code).toBe("ambiguous"));
+    expect(inserted).toHaveLength(0);
+  });
+
   it("el operador sí puede crear una segunda cita con permitirAdicional", async () => {
     const { createSessionBooking } = await import("@/server/agenda/service");
     selectRows.push([{ contactId: "ct_1", isTest: false }]);
     selectRows.push([{ name: "Ana" }]);
-    selectRows.push([{ id: "bk_existente" }]); // existe, pero no bloquea al operador
+    selectRows.push([{ id: "bk_existente", scheduledAt: new Date("2026-08-06T10:00:00.000Z") }]); // existe, pero no bloquea al operador
     selectRows.push([{ id: "ld_1" }]);
 
     await createSessionBooking({
