@@ -139,7 +139,7 @@ export function ConnectorCredentials({
       return;
     }
     if (mode === "test") {
-      setMessage({ kind: "ok", text: "Conexión correcta" });
+      setMessage({ kind: "ok", text: "Conexão realizada com sucesso" });
       return;
     }
     const data = (await res.json()) as { connection: Connection };

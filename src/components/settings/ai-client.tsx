@@ -157,7 +157,7 @@ export function AiClient() {
     setMensaje({
       kind: "ok",
       text: data.reactivada
-        ? `Conexión correcta (${data.latencyMs} ms). Tu llave vuelve a estar activa.`
+        ? `Conexão realizada com sucesso (${data.latencyMs} ms). Sua chave voltou a ficar ativa.`
         : t("ia.conexao_ok", { ms: data.latencyMs }) + (token.trim() ? t("ia.pulse_salvar") : "."),
     });
   }
