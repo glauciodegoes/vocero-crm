@@ -39,6 +39,15 @@ const createMeeting = vi.fn(async () => ({
   joinUrl: settings.meetingLink,
 }));
 
+/** Mock de transacción: la misma instancia actúa como `tx`. */
+function withTx<T extends Record<string, unknown>>(d: T): T & { transaction: (fn: (t: T) => unknown) => unknown; execute: (q?: unknown) => Promise<unknown[]> } {
+  const out = d as T & { transaction: (fn: (t: T) => unknown) => unknown; execute: (q?: unknown) => Promise<unknown[]> };
+  out.transaction = (fn) => fn(out);
+  out.execute = async (q?: unknown) => { executed.push(q); return []; };
+  return out;
+}
+const executed: unknown[] = [];
+
 vi.mock("@/server/agenda/settings", () => ({
   getSettings: async () => settings,
 }));
@@ -92,7 +101,7 @@ function chain(rows: unknown[]) {
 }
 
 vi.mock("@/lib/db", () => ({
-  getDb: () => ({
+  getDb: () => withTx({
     select: () => chain(selectRows.shift() ?? []),
     insert: () => ({
       values: (v: unknown) => ({

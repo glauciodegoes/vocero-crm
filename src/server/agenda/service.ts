@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { scoped } from "@/lib/db/tenant";
@@ -164,26 +164,6 @@ export async function createSessionBooking(input: {
 
   // REGLA 0: la IA no crea una segunda cita activa para el contacto. Reagendar
   // significa mover la reunión existente (ver rescheduleForConversation).
-  // Sin restricción global: solo se frena la duplicidad accidental. Mismo
-  // instante = la misma reunión (no se crea otra). Otro horario = ambiguo: la
-  // IA debe preguntar si es un reagendamiento o una reunión adicional.
-  if (input.source === "ai" && !input.permitirAdicional && contactId) {
-    const activas = await citasActivasDelContacto(input.organizationId, contactId, input.now);
-    const instante = Date.parse(input.startUtc);
-    if (activas.some((a) => a.scheduledAt.getTime() === instante)) {
-      throw new BookingError(
-        "already_booked",
-        "Esa reunión ya está agendada en ese horario"
-      );
-    }
-    if (activas.length > 0) {
-      throw new BookingError(
-        "ambiguous",
-        "El contacto ya tiene una reunión activa en otro horario: ¿quiere reagendarla o es una reunión adicional?"
-      );
-    }
-  }
-
   // REGLA 0b: la IA no confirma una reunión sin enlace de videollamada válido.
   if (
     input.source === "ai" &&
@@ -229,44 +209,71 @@ export async function createSessionBooking(input: {
     );
   }
 
-  const leadRows = await db
-    .select({ id: schema.lead.id })
-    .from(schema.lead)
-    .where(
-      scoped(
-        schema.lead.organizationId,
-        input.organizationId,
-        eq(schema.lead.contactId, contactId)
-      )
-    )
-    .limit(1);
-
   let booking: BookingRow;
   try {
-    const inserted = await db
-      .insert(schema.booking)
-      .values({
-        id: newId("booking"),
-        organizationId: input.organizationId,
-        kind: "session",
-        source: input.source === "ai" ? "ai" : "manual",
-        contactId,
-        conversationId: input.conversationId ?? null,
-        leadId: leadRows[0]?.id ?? null,
-        scheduledAt: new Date(slot.startUtc),
-        durationMinutes: settings.slotMinutes,
-        // Copia histórica: si el negocio cambia de conector, esta cita conserva
-        // el que le tocó y sigue hablando con él al moverse o cancelarse.
-        connector: settings.connector,
-        isTest,
-        notes: input.notes ?? null,
-      })
-      .returning();
-    booking = inserted[0]!;
+    booking = await db.transaction(async (tx) => {
+      // Trava por contacto: dos reservas simultáneas del mismo contacto se
+      // serializan aquí. La segunda lee la cita de la primera y pide aclaración
+      // (o confirma el mismo horario), en vez de crear una duplicada.
+      if (contactId) {
+        await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${contactId}))`);
+      }
+
+    // Sin restricción global: solo se frena la duplicidad accidental. Mismo
+    // instante = la misma reunión (no se crea otra). Otro horario = ambiguo: la
+    // IA debe preguntar si es un reagendamiento o una reunión adicional.
+    if (input.source === "ai" && !input.permitirAdicional && contactId) {
+      const activas = await citasActivasDelContacto(input.organizationId, contactId, input.now, tx);
+      const instante = Date.parse(input.startUtc);
+      if (activas.some((a) => a.scheduledAt.getTime() === instante)) {
+        throw new BookingError(
+          "already_booked",
+          "Esa reunión ya está agendada en ese horario"
+        );
+      }
+      if (activas.length > 0) {
+        throw new BookingError(
+          "ambiguous",
+          "El contacto ya tiene una reunión activa en otro horario: ¿quiere reagendarla o es una reunión adicional?"
+        );
+      }
+    }
+
+      const leadRows = await tx
+        .select({ id: schema.lead.id })
+        .from(schema.lead)
+        .where(
+          scoped(
+            schema.lead.organizationId,
+            input.organizationId,
+            eq(schema.lead.contactId, contactId)
+          )
+        )
+        .limit(1);
+
+      const inserted = await tx
+        .insert(schema.booking)
+        .values({
+          id: newId("booking"),
+          organizationId: input.organizationId,
+          kind: "session",
+          source: input.source === "ai" ? "ai" : "manual",
+          contactId,
+          conversationId: input.conversationId ?? null,
+          leadId: leadRows[0]?.id ?? null,
+          scheduledAt: new Date(slot.startUtc),
+          durationMinutes: settings.slotMinutes,
+          // Copia histórica: si el negocio cambia de conector, esta cita conserva
+          // el que le tocó y sigue hablando con él al moverse o cancelarse.
+          connector: settings.connector,
+          isTest,
+          notes: input.notes ?? null,
+        })
+        .returning();
+      return inserted[0]!;
+    });
   } catch (err) {
-    // REGLA 2 (segunda mitad): la llave única cierra la carrera exacta. Dos
-    // confirmaciones simultáneas del mismo instante — la perdedora sale por
-    // aquí, sin cita creada.
+    // REGLA 2 (segunda mitad): la llave única cierra la carrera del mismo instante.
     if (isUniqueViolation(err)) {
       throw new BookingError(
         "slot_taken",
@@ -730,10 +737,23 @@ export async function cancelBooking(input: {
     }
   }
 
-  await db
-    .update(schema.booking)
-    .set({ status: "cancelada", updatedAt: new Date() })
-    .where(eq(schema.booking.id, booking.id));
+  try {
+    await db
+      .update(schema.booking)
+      .set({ status: "cancelada", updatedAt: new Date() })
+      .where(eq(schema.booking.id, booking.id));
+  } catch (err) {
+    // Ventana conocida: el evento ya se borró en el proveedor y la base falló.
+    // La cita queda activa sin evento; reintentar la cancelación lo concilia
+    // (el borrado es idempotente). Queda registrado para revisión.
+    console.error(
+      `[agenda] PENDIENTE: evento borrado en el proveedor y cita ${booking.id} sigue activa; reintentar la cancelación: ${err}`
+    );
+    throw new BookingError(
+      "calendar_unavailable",
+      "El evento se borró pero la cita no pudo cancelarse; reintente la cancelación"
+    );
+  }
 
   publish(input.organizationId, {
     type: "booking.updated",
@@ -1088,10 +1108,10 @@ export const ACTIVE_STATUSES = ["agendada", "realizada"] as const;
 async function citasActivasDelContacto(
   organizationId: string,
   contactId: string,
-  now = new Date()
+  now = new Date(),
+  executor: Pick<ReturnType<typeof getDb>, "select"> = getDb()
 ): Promise<{ id: string; scheduledAt: Date }[]> {
-  const db = getDb();
-  return db
+  return executor
     .select({ id: schema.booking.id, scheduledAt: schema.booking.scheduledAt })
     .from(schema.booking)
     .where(

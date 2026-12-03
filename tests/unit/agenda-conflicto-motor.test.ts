@@ -35,6 +35,15 @@ const bindConnector = vi.fn(async () => ({
   hayConflicto,
 }));
 
+/** Mock de transacción: la misma instancia actúa como `tx`. */
+function withTx<T extends Record<string, unknown>>(d: T): T & { transaction: (fn: (t: T) => unknown) => unknown; execute: (q?: unknown) => Promise<unknown[]> } {
+  const out = d as T & { transaction: (fn: (t: T) => unknown) => unknown; execute: (q?: unknown) => Promise<unknown[]> };
+  out.transaction = (fn) => fn(out);
+  out.execute = async (q?: unknown) => { executed.push(q); return []; };
+  return out;
+}
+const executed: unknown[] = [];
+
 vi.mock("@/server/agenda/settings", () => ({ getSettings: async () => settings }));
 vi.mock("@/server/agenda/availability", () => ({
   findSlot: async (_org: string, startUtc: string) => ({ startUtc, endUtc: "…", label: "x" }),
@@ -59,6 +68,10 @@ vi.mock("@/server/events/bus", () => ({ publish: () => {} }));
 const selectRows: unknown[][] = [];
 let updates: Record<string, unknown>[] = [];
 let inserts = 0;
+/** Cuántas sentencias (trava) se habían ejecutado cuando se insertó la cita. */
+let lockAtInsert = -1;
+/** Hace fallar la próxima escritura de la base (simula caída tras un efecto externo). */
+let failNextWrite = false;
 
 function chain(rows: unknown[]) {
   const c: Record<string, unknown> = {};
@@ -68,12 +81,13 @@ function chain(rows: unknown[]) {
 }
 
 vi.mock("@/lib/db", () => ({
-  getDb: () => ({
+  getDb: () => withTx({
     select: () => chain(selectRows.shift() ?? []),
     insert: () => ({
       values: (v: Record<string, unknown>) => ({
         returning: () => {
           inserts += 1;
+          lockAtInsert = executed.length;
           return Promise.resolve([{ ...v, scheduledAt: new Date(SLOT), externalRef: null, linkPending: false }]);
         },
       }),
@@ -83,9 +97,15 @@ vi.mock("@/lib/db", () => ({
         // Se registra al fijar los valores: hay updates sin .returning().
         updates.push(v);
         return {
-          where: () => ({
-            returning: () => Promise.resolve([{ ...CITA_EXISTENTE, ...v }]),
-          }),
+          where: () => {
+            if (failNextWrite) {
+              failNextWrite = false;
+              return Promise.reject(new Error("base caída"));
+            }
+            return Object.assign(Promise.resolve(undefined), {
+              returning: () => Promise.resolve([{ ...CITA_EXISTENTE, ...v }]),
+            });
+          },
         };
       },
     }),
@@ -120,6 +140,9 @@ beforeEach(() => {
   selectRows.length = 0;
   updates = [];
   inserts = 0;
+  executed.length = 0;
+  lockAtInsert = -1;
+  failNextWrite = false;
   createMeeting.mockClear();
   updateMeeting.mockClear();
   updateMeeting.mockImplementation(async () => {});
@@ -227,6 +250,46 @@ describe("motor de agenda: conflicto en el calendario del dueño", () => {
     selectRows.push([CITA_EXISTENTE]);
     await cancelBooking({ organizationId: "org_1", bookingId: "bk_1" });
     expect(deleteMeeting).toHaveBeenCalledWith("evt_1");
+    expect(updates.some((u) => u.status === "cancelada")).toBe(true);
+  });
+
+  it("la trava por contacto se toma dentro de la transacción y antes de insertar", async () => {
+    await reservarNueva();
+    expect(executed.length).toBeGreaterThanOrEqual(1);
+    expect(JSON.stringify(executed[0])).toContain("pg_advisory_xact_lock");
+    expect(lockAtInsert).toBeGreaterThanOrEqual(1);
+  });
+
+  it("dos reservas del mismo contacto en horarios distintos: la segunda pide aclaración", async () => {
+    const { createSessionBooking, BookingError } = await import("@/server/agenda/service");
+    // La primera ya está en la base (cita activa en otro horario).
+    selectRows.push([{ contactId: "ct_1", isTest: false }]);
+    selectRows.push([{ name: "Cliente real" }]);
+    selectRows.push([{ id: "bk_primera", scheduledAt: new Date("2026-08-05T18:00:00.000Z") }]);
+    const promise = createSessionBooking({
+      organizationId: "org_1",
+      conversationId: "cv_real",
+      startUtc: SLOT,
+      source: "ai",
+      requireOffer: true,
+    });
+    await expect(promise).rejects.toBeInstanceOf(BookingError);
+    await promise.catch((e) => expect(e.code).toBe("ambiguous"));
+    expect(inserts).toBe(0);
+  });
+
+  it("cancelar: si el evento se borra y la base falla, se informa y reintentar concilia", async () => {
+    const { cancelBooking, BookingError } = await import("@/server/agenda/service");
+    selectRows.push([CITA_EXISTENTE]);
+    failNextWrite = true;
+    await expect(
+      cancelBooking({ organizationId: "org_1", bookingId: "bk_1" })
+    ).rejects.toSatisfy((e: unknown) => e instanceof BookingError && e.code === "calendar_unavailable");
+    expect(deleteMeeting).toHaveBeenCalledWith("evt_1");
+
+    // Reintento: el borrado sigue siendo idempotente y la cita queda cancelada.
+    selectRows.push([CITA_EXISTENTE]);
+    await cancelBooking({ organizationId: "org_1", bookingId: "bk_1" });
     expect(updates.some((u) => u.status === "cancelada")).toBe(true);
   });
 });
