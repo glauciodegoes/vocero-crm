@@ -32,6 +32,7 @@ const createSchema = z.object({
 const rescheduleSchema = z.object({
   conversationId: z.string().min(1),
   startUtc: z.string().min(1),
+  bookingId: z.string().min(1).optional(),
 });
 
 export async function POST(req: Request) {
@@ -69,6 +70,7 @@ export async function PATCH(req: Request) {
       organizationId: gate.organizationId,
       conversationId: body.data.conversationId,
       startUtc: body.data.startUtc,
+      bookingId: body.data.bookingId ?? null,
     });
     // 200 y no 201: mover una cita no crea un recurso nuevo.
     return Response.json(bookingPayload(result));

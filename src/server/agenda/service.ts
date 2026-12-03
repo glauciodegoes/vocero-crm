@@ -45,7 +45,11 @@ export type BookingErrorCode =
   | "slot_taken"
   | "slot_not_offered"
   | "not_found"
-  | "invalid";
+  | "invalid"
+  /** La IA intentó crear una segunda cita activa: debe reagendar la existente. */
+  | "already_booked"
+  /** Hay más de una cita activa y no se indicó cuál mover. */
+  | "ambiguous";
 
 export class BookingError extends Error {
   code: BookingErrorCode;
@@ -95,6 +99,11 @@ export async function createSessionBooking(input: {
    * que reserva sin oferta previa.
    */
   requireOffer: boolean;
+  /**
+   * Solo para el operador: permite una segunda cita activa para el mismo contacto
+   * (caso legítimo). La IA nunca la usa: reagenda la existente.
+   */
+  permitirAdicional?: boolean;
   now?: Date;
 }): Promise<BookingResult> {
   const db = getDb();
@@ -133,6 +142,17 @@ export async function createSessionBooking(input: {
     throw new BookingError("invalid", "La cita necesita un contacto");
   }
   contactName = await getContactName(input.organizationId, contactId);
+
+  // REGLA 0: la IA no crea una segunda cita activa para el contacto. Reagendar
+  // significa mover la reunión existente (ver rescheduleForConversation).
+  if (input.source === "ai" && !input.permitirAdicional && contactId) {
+    if (await hasActiveBooking(input.organizationId, contactId, input.now)) {
+      throw new BookingError(
+        "already_booked",
+        "El contacto ya tiene una cita activa: para cambiarla, reagéndela"
+      );
+    }
+  }
 
   // REGLA 1: solo se reserva lo que se ofreció.
   if (input.requireOffer) {
@@ -356,6 +376,8 @@ export async function rescheduleForConversation(input: {
   organizationId: string;
   conversationId: string;
   startUtc: string;
+  /** Cita concreta a mover. Obligatoria cuando hay más de una activa. */
+  bookingId?: string | null;
   now?: Date;
 }): Promise<BookingResult> {
   const db = getDb();
@@ -400,10 +422,21 @@ export async function rescheduleForConversation(input: {
         )
       )
     )
-    .orderBy(asc(schema.booking.scheduledAt))
-    .limit(1);
+    .orderBy(asc(schema.booking.scheduledAt));
 
-  const target = rows[0];
+  let target = rows[0];
+  if (input.bookingId) {
+    target = rows.find((r) => r.id === input.bookingId);
+    if (!target) {
+      throw new BookingError("not_found", "Esa cita no está activa para este contacto");
+    }
+  } else if (rows.length > 1) {
+    throw new BookingError(
+      "ambiguous",
+      "Hay más de una cita activa: indique cuál reagendar",
+      []
+    );
+  }
   if (!target) {
     throw new BookingError("not_found", "No hay una cita activa que mover");
   }

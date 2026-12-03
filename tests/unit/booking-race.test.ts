@@ -144,6 +144,8 @@ function primeLookups() {
   // 1) la conversación, 2) el nombre del contacto, 3) el lead
   selectRows.push([{ contactId: "ct_1", isTest: false }]);
   selectRows.push([{ name: "Ana" }]);
+  // REGLA 0 (IA): ¿ya tiene cita activa? En esta suite, no.
+  selectRows.push([]);
   selectRows.push([{ id: "ld_1" }]);
 }
 
@@ -240,5 +242,49 @@ describe("la carrera del hueco", () => {
       expect(err.slots[0].startUtc).toBe(SLOT);
     });
     expect(inserted).toHaveLength(0);
+  });
+});
+
+describe("P0 Sophia: la IA no duplica citas", () => {
+  beforeEach(() => {
+    selectRows.length = 0;
+    inserted.length = 0;
+    insertThrows = null;
+  });
+
+  it("la IA no crea una segunda cita si el contacto ya tiene una activa", async () => {
+    const { createSessionBooking, BookingError } = await import("@/server/agenda/service");
+    selectRows.push([{ contactId: "ct_1", isTest: false }]); // conversación
+    selectRows.push([{ name: "Ana" }]); // nombre
+    selectRows.push([{ id: "bk_existente" }]); // ya tiene cita activa
+
+    const promise = createSessionBooking({
+      organizationId: "org_1",
+      conversationId: "cv_1",
+      startUtc: SLOT,
+      source: "ai",
+      requireOffer: false,
+    });
+    await expect(promise).rejects.toBeInstanceOf(BookingError);
+    await promise.catch((err) => expect(err.code).toBe("already_booked"));
+    expect(inserted).toHaveLength(0);
+  });
+
+  it("el operador sí puede crear una segunda cita con permitirAdicional", async () => {
+    const { createSessionBooking } = await import("@/server/agenda/service");
+    selectRows.push([{ contactId: "ct_1", isTest: false }]);
+    selectRows.push([{ name: "Ana" }]);
+    selectRows.push([{ id: "bk_existente" }]); // existe, pero no bloquea al operador
+    selectRows.push([{ id: "ld_1" }]);
+
+    await createSessionBooking({
+      organizationId: "org_1",
+      conversationId: "cv_1",
+      startUtc: SLOT,
+      source: "manual",
+      requireOffer: false,
+      permitirAdicional: true,
+    });
+    expect(inserted).toHaveLength(1);
   });
 });
