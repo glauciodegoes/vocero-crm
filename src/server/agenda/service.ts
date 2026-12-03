@@ -540,7 +540,12 @@ export async function cancelForConversation(input: {
   bookingId?: string | null;
   confirmation: boolean;
   now?: Date;
-}): Promise<{ bookingId: string; status: "cancelada"; label: string }> {
+}): Promise<{
+  bookingId: string;
+  status: "cancelada";
+  oportunidadeParaAcompanhamento: true;
+  label: string;
+}> {
   if (input.confirmation !== true) {
     throw new BookingError(
       "confirmation_required",
@@ -618,6 +623,20 @@ export async function cancelForConversation(input: {
     );
   }
 
+  // Señal de seguimiento: el lead sube por actividad, sin cambiar su etapa.
+  // Cancelar no es perder la oportunidad.
+  await db
+    .update(schema.lead)
+    .set({ lastActivityAt: new Date() })
+    .where(
+      scoped(
+        schema.lead.organizationId,
+        input.organizationId,
+        eq(schema.lead.contactId, conv.contactId)
+      )
+    )
+    .catch(() => {});
+
   publish(input.organizationId, {
     type: "booking.updated",
     data: { bookingId: target.id },
@@ -625,6 +644,7 @@ export async function cancelForConversation(input: {
   return {
     bookingId: target.id,
     status: "cancelada",
+    oportunidadeParaAcompanhamento: true,
     label: labelInTz(target.scheduledAt.toISOString(), settings.timezone),
   };
 }

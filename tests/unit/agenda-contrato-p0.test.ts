@@ -44,3 +44,21 @@ describe("P0 Sophia: cancelar exige confirmación", () => {
     await promise.catch((err) => expect(err.code).toBe("confirmation_required"));
   });
 });
+
+describe("P0 Sophia: política de etapas para la IA", () => {
+  it("las etapas humanas quedan fuera del alcance de la IA", async () => {
+    const { politicaDeEtapaParaIA } = await import("@/server/bot/stage");
+    for (const n of ["Diagnóstico", "Proposta comercial", "Negociação", "Cliente", "Perdido"]) {
+      expect(politicaDeEtapaParaIA(n), n).toBe("humano");
+    }
+  });
+
+  it("Reunião agendada exige cita activa; Novo, Em conversa, Interessado y Qualificação quedan a la IA", async () => {
+    const { politicaDeEtapaParaIA } = await import("@/server/bot/stage");
+    expect(politicaDeEtapaParaIA("Reunião agendada")).toBe("reuniao_agendada");
+    for (const n of ["Novo", "Em conversa", "Interessado", "Qualificação"]) {
+      expect(politicaDeEtapaParaIA(n), n).toBe("ia");
+    }
+  });
+});
+

@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, gte } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
 import { herramientasEfectivas } from "@/lib/agent-roles";
@@ -64,7 +64,13 @@ export type ResultadoEtapa =
   | {
       ok: false;
       status: 409;
-      code: "ai_paused" | "herramienta_apagada" | "etapa_no_permitida" | "etapa_requiere_reunion";
+      code:
+        | "ai_paused"
+        | "herramienta_apagada"
+        | "etapa_no_permitida"
+        | "etapa_requiere_reunion"
+        | "etapa_reservada_humano"
+        | "etapa_requiere_reunion_agendada";
       message: string;
     }
   | { ok: false; status: 422; code: "etapa_desconocida"; message: string };
@@ -73,6 +79,46 @@ function listaParaElModelo(stages: readonly { name: string }[]): string {
   return stages.length
     ? `Puedes moverlo a: ${stages.map((s) => s.name).join(", ")}.`
     : "No hay etapas a las que puedas moverlo.";
+}
+
+/** Quién puede mover el lead a una etapa, según la arquitectura aprobada (03/12/2026). */
+export type PoliticaEtapaIA = "ia" | "humano" | "reuniao_agendada";
+
+function normalizaEtapa(nombre: string): string {
+  return nombre.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
+/**
+ * Diagnóstico, Proposta, Negociação, Cliente y Perdido dependen de hechos reales
+ * y de validación humana: la IA no los alcanza. "Reunião agendada" exige una cita
+ * activa. Novo, Em conversa, Interessado y Qualificação quedan a la IA.
+ */
+export function politicaDeEtapaParaIA(nombre: string): PoliticaEtapaIA {
+  const n = normalizaEtapa(nombre);
+  if (/(diagnostico|proposta|negocia|cliente|perdid)/.test(n)) return "humano";
+  if (n.includes("reuniao agendad")) return "reuniao_agendada";
+  return "ia";
+}
+
+async function tieneReunionActiva(organizationId: string, contactId: string): Promise<boolean> {
+  const db = getDb();
+  const rows = await db
+    .select({ id: schema.booking.id })
+    .from(schema.booking)
+    .where(
+      scoped(
+        schema.booking.organizationId,
+        organizationId,
+        and(
+          eq(schema.booking.contactId, contactId),
+          eq(schema.booking.kind, "session"),
+          eq(schema.booking.status, "agendada"),
+          gte(schema.booking.scheduledAt, new Date())
+        )
+      )
+    )
+    .limit(1);
+  return rows.length > 0;
 }
 
 /** Etapas que solo se alcanzan después de una reunión realizada (diagnóstico). */
@@ -179,6 +225,28 @@ export async function moverEtapaPorElCerebro(input: {
       code: "etapa_no_permitida",
       message: `No puedes mover al lead a «${destino.name}»: solo hacia adelante y a etapas abiertas. ${listaParaElModelo(siguientes)}`,
     };
+  }
+
+  // Protecciones del backend (no del prompt): la IA no alcanza etapas humanas,
+  // y "Reunião agendada" exige una cita activa del contacto.
+  if (destino.id !== lead.stageId) {
+    const politica = politicaDeEtapaParaIA(destino.name);
+    if (politica === "humano") {
+      return {
+        ok: false,
+        status: 409,
+        code: "etapa_reservada_humano",
+        message: `«${destino.name}» la define el equipo humano, no la IA.`,
+      };
+    }
+    if (politica === "reuniao_agendada" && !(await tieneReunionActiva(organizationId, conv.contactId))) {
+      return {
+        ok: false,
+        status: 409,
+        code: "etapa_requiere_reunion_agendada",
+        message: `Para pasar a «${destino.name}» debe haber una reunión agendada con el contacto.`,
+      };
+    }
   }
 
   // Regla del backend, no del prompt: Negociación solo después de reunión realizada.
