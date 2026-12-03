@@ -1,76 +1,141 @@
 name: Imagen
 
-# La imagen Docker de la instancia.
+# Imagem Docker oficial do GD5 CRM (Vocero CRM).
 #
-# - En cada PR y en cada push a main se CONSTRUYE sin publicar. Atrapa lo que
-#   `pnpm build` no ve: el Dockerfile, el entrypoint y la etapa runner. Hasta
-#   ahora el CI nunca construía la imagen, y el primero en enterarse de un
-#   Dockerfile roto era quien desplegaba.
-# - Al crear un tag `vX.Y.Z` se PUBLICA en GitHub Container Registry:
-#   ghcr.io/kevinrivm/vocero-crm:X.Y.Z (y X.Y, y `latest` si no es
-#   prerelease). Es lo que instala el starter: Coolify descarga la imagen en
-#   vez de construirla en el VPS (minutos de build y RAM que un VPS chico no
-#   tiene).
+# - Em PR e em push para `main` ou para a branch de consolidação, a imagem é
+#   apenas CONSTRUÍDA (job `construir`). Nada é publicado.
+# - Ao criar a tag `vX.Y.Z`, o job `publicar` envia a imagem para
+#   ghcr.io/glauciodegoes/vocero-crm (repositório do próprio workflow) com as
+#   tags `X.Y.Z`, `X.Y` e `sha-<commit>`. A tag `latest` é desativada de
+#   propósito: a implantação deve sempre apontar para uma versão ou um digest.
+# - Publicar NÃO implanta. Nenhum servidor é atualizado por este workflow.
+#   A troca em produção segue a skill `publicac-a-o-em-produc-a-o-do-vocero-crm`
+#   (backup, autorização do responsável, testes).
+# - Proteção contra publicação acidental: o job `publicar` roda no ambiente
+#   `ghcr-publicacao`, e a versão da tag precisa ser igual à versão do
+#   package.json. Configure revisores obrigatórios nesse ambiente (ver skill
+#   `gd5-deploy-container-registry`).
 #
-# El commit se hornea como build arg (SOURCE_COMMIT): es lo que hace que
-# /api/health diga `commitVerified: true`.
+# Labels OCI: o metadata-action grava org.opencontainers.image.{title,source,
+# revision,created,version} em cada imagem publicada.
+# O commit também é gravado no build arg SOURCE_COMMIT, que faz
+# /api/health indicar `commitVerified: true`.
+
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, openbot/consolidacao-crm-2026-12]
     tags: ["v*"]
 
-# Tres pushes seguidos a un PR no necesitan tres builds: manda el último. En
-# main y en los tags no se cancela nada.
+# Três pushes seguidos a um PR não precisam de três builds: vale o último.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Padrão mínimo: leitura do código. A escrita no registro fica só no job de
+# publicação.
 permissions:
   contents: read
-  # Solo se usa al publicar (tags). En un PR desde un fork GitHub lo baja a
-  # lectura por su cuenta.
-  packages: write
 
 jobs:
-  imagen:
-    name: docker build${{ startsWith(github.ref, 'refs/tags/v') && ' · publicar' || '' }}
+  construir:
+    name: docker build (sem publicar)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
       - uses: docker/setup-buildx-action@v4
 
-      - name: Entrar a GHCR (solo al publicar)
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: docker/login-action@v4
+      # Só amd64: é o que rodam os servidores da GD5. arm64 emulado com QEMU
+      # multiplica o tempo de build e fica para quando houver necessidade.
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: false
+          build-args: |
+            SOURCE_COMMIT=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  publicar:
+    name: publicar imagem · ${{ github.ref_name }}
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: construir
+    runs-on: ubuntu-latest
+    # Ambiente com revisão obrigatória: a publicação pausa até aprovação
+    # manual. Criar o ambiente e exigir revisor é ação do responsável no
+    # GitHub (Settings > Environments).
+    environment: ghcr-publicacao
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Conferir versão da tag com package.json
+        run: |
+          VERSAO_TAG="${GITHUB_REF_NAME#v}"
+          VERSAO_PKG="$(node -p "require('./package.json').version")"
+          echo "tag=$VERSAO_TAG package.json=$VERSAO_PKG"
+          if [ "$VERSAO_TAG" != "$VERSAO_PKG" ]; then
+            echo "::error::A tag v$VERSAO_TAG não corresponde à versão $VERSAO_PKG do package.json. Publicação cancelada."
+            exit 1
+          fi
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Etiquetas
+      - name: Etiquetas e labels
         id: meta
         uses: docker/metadata-action@v6
         with:
           images: ghcr.io/${{ github.repository }}
+          flavor: |
+            latest=false
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=ref,event=pr
-            type=sha
+            type=sha,format=long,prefix=sha-
+          labels: |
+            org.opencontainers.image.title=Vocero CRM
+            org.opencontainers.image.vendor=GD5 Ads
 
-      # Solo amd64 por ahora: es lo que corren los VPS de la guía. arm64
-      # (Oracle, Ampere) emulado con QEMU multiplica el tiempo del build; se
-      # agrega cuando haya quien lo instale.
-      - uses: docker/build-push-action@v7
+      - name: Construir e publicar
+        id: build
+        uses: docker/build-push-action@v7
         with:
           context: .
           platforms: linux/amd64
-          push: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             SOURCE_COMMIT=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Registrar digest e procedimento
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          {
+            echo "## Imagem publicada (não implantada)"
+            echo ""
+            echo "- Repositório: \`ghcr.io/${{ github.repository }}\`"
+            echo "- Commit de origem: \`$COMMIT\`"
+            echo "- Digest SHA-256: \`$DIGEST\`"
+            echo "- Tags:"
+            echo "$TAGS" | sed 's/^/  - `/; s/$/`/'
+            echo ""
+            echo "Rollback: reimplantar o digest anterior registrado no histórico de publicação."
+          } >> "$GITHUB_STEP_SUMMARY"
