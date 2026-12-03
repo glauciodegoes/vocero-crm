@@ -55,7 +55,9 @@ export type BookingErrorCode =
   /** Cancelar exige confirmación explícita del cliente. */
   | "confirmation_required"
   /** El calendario del dueño ya tiene otro compromiso en ese horario. */
-  | "calendar_conflict";
+  | "calendar_conflict"
+  /** No se pudo consultar o escribir en el calendario: no se confirma nada. */
+  | "calendar_unavailable";
 
 export class BookingError extends Error {
   code: BookingErrorCode;
@@ -162,11 +164,22 @@ export async function createSessionBooking(input: {
 
   // REGLA 0: la IA no crea una segunda cita activa para el contacto. Reagendar
   // significa mover la reunión existente (ver rescheduleForConversation).
+  // Sin restricción global: solo se frena la duplicidad accidental. Mismo
+  // instante = la misma reunión (no se crea otra). Otro horario = ambiguo: la
+  // IA debe preguntar si es un reagendamiento o una reunión adicional.
   if (input.source === "ai" && !input.permitirAdicional && contactId) {
-    if (await hasActiveBooking(input.organizationId, contactId, input.now)) {
+    const activas = await citasActivasDelContacto(input.organizationId, contactId, input.now);
+    const instante = Date.parse(input.startUtc);
+    if (activas.some((a) => a.scheduledAt.getTime() === instante)) {
       throw new BookingError(
         "already_booked",
-        "El contacto ya tiene una cita activa: para cambiarla, reagéndela"
+        "Esa reunión ya está agendada en ese horario"
+      );
+    }
+    if (activas.length > 0) {
+      throw new BookingError(
+        "ambiguous",
+        "El contacto ya tiene una reunión activa en otro horario: ¿quiere reagendarla o es una reunión adicional?"
       );
     }
   }
@@ -357,12 +370,46 @@ export async function rescheduleBooking(input: {
   if (!slot) {
     throw new BookingError("slot_taken", "Ese horario ya no está disponible");
   }
-  // Antes de tocar la base: si el proveedor muestra otro compromiso, no se mueve.
-  if (await hayConflictoEnProveedor(booking, settings, slot.startUtc)) {
-    throw new BookingError(
-      "calendar_conflict",
-      "El calendario del dueño ya tiene otro compromiso en ese horario"
-    );
+  // Orden: primero el proveedor, después la base. Si el proveedor no confirma,
+  // la reunión original queda como estaba.
+  const conEvento = !booking.isTest && !!booking.externalRef;
+  const connectorId = (booking.connector ?? settings.connector) as ConnectorId;
+  let conn: Awaited<ReturnType<typeof bindConnector>> | null = null;
+  if (conEvento) {
+    const estado = await estadoAgendaProveedor({
+      organizationId: booking.organizationId,
+      connectorId,
+      settings,
+      startUtc: slot.startUtc,
+      durationMinutes: booking.durationMinutes,
+      ignorarRef: booking.externalRef,
+    });
+    if (estado === "ocupado") {
+      throw new BookingError(
+        "calendar_conflict",
+        "El calendario del dueño ya tiene otro compromiso en ese horario"
+      );
+    }
+    if (estado === "indisponible") {
+      throw new BookingError(
+        "calendar_unavailable",
+        "No se pudo verificar el calendario; la reunión sigue en su horario original"
+      );
+    }
+    try {
+      conn = await bindConnector(input.organizationId, connectorId, settings);
+      await conn.updateMeeting(booking.externalRef!, {
+        startUtc: slot.startUtc,
+        durationMinutes: booking.durationMinutes,
+        timezone: settings.timezone,
+      });
+    } catch (err) {
+      console.warn(`[agenda] no se pudo mover la reunión en ${connectorId}: ${err}`);
+      throw new BookingError(
+        "calendar_unavailable",
+        "No se pudo actualizar el calendario; la reunión sigue en su horario original"
+      );
+    }
   }
 
   let next: BookingRow;
@@ -374,22 +421,21 @@ export async function rescheduleBooking(input: {
       .returning();
     next = updated[0]!;
   } catch (err) {
+    // La base no aceptó el cambio: se devuelve el evento a su horario original.
+    if (conn && booking.externalRef) {
+      await conn
+        .updateMeeting(booking.externalRef, {
+          startUtc: booking.scheduledAt.toISOString(),
+          durationMinutes: booking.durationMinutes,
+          timezone: settings.timezone,
+        })
+        .catch((e) => console.warn(`[agenda] no se pudo revertir el evento: ${e}`));
+    }
     if (isUniqueViolation(err)) {
       throw new BookingError("slot_taken", "Ese horario acaba de ocuparse");
     }
     throw err;
   }
-
-  // Mover la reunión en el proveedor conserva el enlace: es la MISMA reunión,
-  // en otra hora. Un fallo aquí no deshace nada — el enlace anterior sigue
-  // sirviendo en la práctica.
-  await withConnector(next, settings, async (conn, externalRef) => {
-    await conn.updateMeeting(externalRef, {
-      startUtc: slot.startUtc,
-      durationMinutes: next.durationMinutes,
-      timezone: settings.timezone,
-    });
-  });
 
   publish(input.organizationId, {
     type: "booking.updated",
@@ -667,15 +713,27 @@ export async function cancelBooking(input: {
   const booking = await getOwnBooking(input.organizationId, input.bookingId);
   if (booking.status === "cancelada") return;
 
+  const settings = await getSettings(input.organizationId);
+  // Primero el proveedor: si no borra el evento, la cita no se cancela en el CRM
+  // (así no queda un evento vivo sin cita, ni una cita cancelada con evento).
+  if (!booking.isTest && booking.externalRef) {
+    const connectorId = (booking.connector ?? settings.connector) as ConnectorId;
+    try {
+      const conn = await bindConnector(input.organizationId, connectorId, settings);
+      await conn.deleteMeeting(booking.externalRef);
+    } catch (err) {
+      console.warn(`[agenda] no se pudo borrar la reunión en ${connectorId}: ${err}`);
+      throw new BookingError(
+        "calendar_unavailable",
+        "No se pudo cancelar el evento en el calendario; la cita sigue activa"
+      );
+    }
+  }
+
   await db
     .update(schema.booking)
     .set({ status: "cancelada", updatedAt: new Date() })
     .where(eq(schema.booking.id, booking.id));
-
-  const settings = await getSettings(input.organizationId);
-  await withConnector(booking, settings, async (conn, externalRef) => {
-    await conn.deleteMeeting(externalRef);
-  });
 
   publish(input.organizationId, {
     type: "booking.updated",
@@ -766,21 +824,20 @@ async function deliverMeeting(
     // Si la cita YA tiene reunión, esto es un reintento: se vuelve a leer, no
     // se crea otra. Sin esta rama, reintentar el enlace de un evento de Google
     // dejaría al dueño con dos citas en su calendario.
-    // Antes de crear el evento se mira el calendario del dueño. Si ya hay algo
-    // ocupado, no se crea nada en el proveedor: la cita queda con el enlace
-    // pendiente y se reintenta cuando el hueco esté libre. Si la consulta falla,
-    // se crea igual: la base ya es la verdad.
-    if (!booking.externalRef && conn.hayConflicto) {
-      const choca = await conn
-        .hayConflicto(booking.scheduledAt.toISOString(), booking.durationMinutes)
-        .catch((err) => {
-          console.warn(`[agenda] no se pudo consultar conflictos: ${err}`);
-          return false;
-        });
-      if (choca) {
-        console.warn(
-          `[agenda] el calendario del dueño tiene un conflicto; la reunión no se creó`
-        );
+    // Antes de crear el evento se consulta el calendario. Sin respuesta clara
+    // (ocupado o indisponible) no se crea nada: la cita queda con enlace
+    // pendiente y la IA no confirma reunión ni enlace.
+    if (!booking.externalRef) {
+      const estado = await estadoAgendaProveedor({
+        organizationId: booking.organizationId,
+        connectorId,
+        settings,
+        startUtc: booking.scheduledAt.toISOString(),
+        durationMinutes: booking.durationMinutes,
+        ignorarRef: null,
+      });
+      if (estado !== "libre") {
+        console.warn(`[agenda] reunión no creada en ${connectorId}: agenda ${estado}`);
         return await persistDelivery(booking.id, {
           externalRef: null,
           meetingLink: null,
@@ -1027,6 +1084,64 @@ async function advanceLeadStage(
 export const ACTIVE_STATUSES = ["agendada", "realizada"] as const;
 
 /** ¿Hay alguna cita activa para este contacto? Lo usa el agente. */
+/** Citas activas y futuras del contacto (para duplicidad e intención). */
+async function citasActivasDelContacto(
+  organizationId: string,
+  contactId: string,
+  now = new Date()
+): Promise<{ id: string; scheduledAt: Date }[]> {
+  const db = getDb();
+  return db
+    .select({ id: schema.booking.id, scheduledAt: schema.booking.scheduledAt })
+    .from(schema.booking)
+    .where(
+      scoped(
+        schema.booking.organizationId,
+        organizationId,
+        and(
+          eq(schema.booking.contactId, contactId),
+          eq(schema.booking.kind, "session"),
+          eq(schema.booking.status, "agendada"),
+          gte(schema.booking.scheduledAt, now)
+        )
+      )
+    )
+    .limit(10);
+}
+
+/** Estado del calendario del proveedor para un horario. */
+export type EstadoAgenda = "libre" | "ocupado" | "indisponible";
+
+/**
+ * Consulta el calendario del proveedor. Un conector sin consulta de
+ * disponibilidad (enlace fijo, Zoom) cuenta como libre. Si la consulta falla,
+ * el resultado es "indisponible": nadie confirma sobre una agenda no verificada.
+ */
+async function estadoAgendaProveedor(args: {
+  organizationId: string;
+  connectorId: ConnectorId;
+  settings: CalendarSettings;
+  startUtc: string;
+  durationMinutes: number;
+  ignorarRef: string | null;
+}): Promise<EstadoAgenda> {
+  let conn: Awaited<ReturnType<typeof bindConnector>>;
+  try {
+    conn = await bindConnector(args.organizationId, args.connectorId, args.settings);
+  } catch (err) {
+    console.warn(`[agenda] no se pudo resolver ${args.connectorId}: ${err}`);
+    return "indisponible";
+  }
+  if (!conn.hayConflicto) return "libre";
+  try {
+    const choca = await conn.hayConflicto(args.startUtc, args.durationMinutes, args.ignorarRef);
+    return choca ? "ocupado" : "libre";
+  } catch (err) {
+    console.warn(`[agenda] consulta de disponibilidad fallida en ${args.connectorId}: ${err}`);
+    return "indisponible";
+  }
+}
+
 export async function hasActiveBooking(
   organizationId: string,
   contactId: string,
