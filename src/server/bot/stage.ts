@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
 import { herramientasEfectivas } from "@/lib/agent-roles";
@@ -64,7 +64,7 @@ export type ResultadoEtapa =
   | {
       ok: false;
       status: 409;
-      code: "ai_paused" | "herramienta_apagada" | "etapa_no_permitida";
+      code: "ai_paused" | "herramienta_apagada" | "etapa_no_permitida" | "etapa_requiere_reunion";
       message: string;
     }
   | { ok: false; status: 422; code: "etapa_desconocida"; message: string };
@@ -73,6 +73,12 @@ function listaParaElModelo(stages: readonly { name: string }[]): string {
   return stages.length
     ? `Puedes moverlo a: ${stages.map((s) => s.name).join(", ")}.`
     : "No hay etapas a las que puedas moverlo.";
+}
+
+/** Etapas que solo se alcanzan después de una reunión realizada (diagnóstico). */
+export function exigeReunionRealizada(nombreEtapa: string): boolean {
+  const n = nombreEtapa.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return n.includes("negocia");
 }
 
 export async function moverEtapaPorElCerebro(input: {
@@ -173,6 +179,33 @@ export async function moverEtapaPorElCerebro(input: {
       code: "etapa_no_permitida",
       message: `No puedes mover al lead a «${destino.name}»: solo hacia adelante y a etapas abiertas. ${listaParaElModelo(siguientes)}`,
     };
+  }
+
+  // Regla del backend, no del prompt: Negociación solo después de reunión realizada.
+  if (destino.id !== lead.stageId && exigeReunionRealizada(destino.name)) {
+    const realizada = await db
+      .select({ id: schema.booking.id })
+      .from(schema.booking)
+      .where(
+        scoped(
+          schema.booking.organizationId,
+          organizationId,
+          and(
+            eq(schema.booking.contactId, conv.contactId),
+            eq(schema.booking.kind, "session"),
+            eq(schema.booking.status, "realizada")
+          )
+        )
+      )
+      .limit(1);
+    if (realizada.length === 0) {
+      return {
+        ok: false,
+        status: 409,
+        code: "etapa_requiere_reunion",
+        message: `No puedes mover al lead a «${destino.name}» antes de realizar la reunión de diagnóstico.`,
+      };
+    }
   }
 
   const res = await moveLeadToStage({

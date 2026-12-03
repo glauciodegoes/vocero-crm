@@ -49,7 +49,10 @@ export function bookingErrorStatus(code: BookingError["code"]): number {
     case "already_booked":
       return 409;
     case "ambiguous":
+    case "link_unavailable":
       return 409;
+    case "confirmation_required":
+      return 422;
   }
 }
 

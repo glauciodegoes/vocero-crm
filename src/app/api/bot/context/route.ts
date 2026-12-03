@@ -7,6 +7,7 @@ import { findContactByIdentity } from "@/server/inbox/identity";
 import { isWindowOpen, windowRemainingMs } from "@/server/inbox/window";
 import { windowMsFor } from "@/server/channels/capabilities";
 import { citasParaContexto } from "@/server/agenda/context";
+import { capacidadesDelAgente } from "@/server/agenda/capacidades";
 import { anuncioDelContacto } from "@/server/attribution/store";
 import { siguientesDelLead } from "@/server/bot/stage";
 
@@ -125,6 +126,7 @@ export async function GET(req: Request) {
     : [];
 
   return Response.json({
+    capabilities: capacidadesDelAgente(),
     contact: {
       id: contact.id,
       name: contact.name,

@@ -49,7 +49,11 @@ export type BookingErrorCode =
   /** La IA intentó crear una segunda cita activa: debe reagendar la existente. */
   | "already_booked"
   /** Hay más de una cita activa y no se indicó cuál mover. */
-  | "ambiguous";
+  | "ambiguous"
+  /** Enlace fijo sin URL válida: la IA no confirma la reunión. */
+  | "link_unavailable"
+  /** Cancelar exige confirmación explícita del cliente. */
+  | "confirmation_required";
 
 export class BookingError extends Error {
   code: BookingErrorCode;
@@ -83,6 +87,17 @@ export type BookingResult = {
 
 /** Cuántas alternativas se devuelven cuando el hueco se ocupó. */
 const FRESH_ALTERNATIVES = 3;
+
+/** Enlace válido: URL https absoluta. Sin esto no se confirma una videollamada. */
+export function enlaceValido(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    const u = new URL(url.trim());
+    return u.protocol === "https:" && u.hostname.length > 0;
+  } catch {
+    return false;
+  }
+}
 
 export async function createSessionBooking(input: {
   organizationId: string;
@@ -152,6 +167,18 @@ export async function createSessionBooking(input: {
         "El contacto ya tiene una cita activa: para cambiarla, reagéndela"
       );
     }
+  }
+
+  // REGLA 0b: la IA no confirma una reunión sin enlace de videollamada válido.
+  if (
+    input.source === "ai" &&
+    settings.connector === "enlace-fijo" &&
+    !enlaceValido(settings.meetingLink)
+  ) {
+    throw new BookingError(
+      "link_unavailable",
+      "No hay un enlace de videollamada válido configurado: la reunión no puede confirmarse"
+    );
   }
 
   // REGLA 1: solo se reserva lo que se ofreció.
@@ -449,6 +476,157 @@ export async function rescheduleForConversation(input: {
   });
   await clearOffers(input.organizationId, input.conversationId).catch(() => {});
   return result;
+}
+
+/** Citas activas del contacto de una conversación, con su token de selección. */
+export async function listActiveForConversation(input: {
+  organizationId: string;
+  conversationId: string;
+  now?: Date;
+}): Promise<
+  Array<{ selectionToken: string; label: string; startUtc: string; meetingLink: string | null }>
+> {
+  const db = getDb();
+  const now = input.now ?? new Date();
+  const convRows = await db
+    .select({ contactId: schema.conversation.contactId })
+    .from(schema.conversation)
+    .where(
+      scoped(
+        schema.conversation.organizationId,
+        input.organizationId,
+        eq(schema.conversation.id, input.conversationId)
+      )
+    )
+    .limit(1);
+  const conv = convRows[0];
+  if (!conv) throw new BookingError("not_found", "Conversación no encontrada");
+
+  const rows = await db
+    .select()
+    .from(schema.booking)
+    .where(
+      scoped(
+        schema.booking.organizationId,
+        input.organizationId,
+        and(
+          eq(schema.booking.contactId, conv.contactId),
+          eq(schema.booking.kind, "session"),
+          eq(schema.booking.status, "agendada"),
+          gte(schema.booking.scheduledAt, now)
+        )
+      )
+    )
+    .orderBy(asc(schema.booking.scheduledAt));
+
+  const settings = await getSettings(input.organizationId);
+  return rows.map((r) => ({
+    selectionToken: r.id,
+    label: labelInTz(r.scheduledAt.toISOString(), settings.timezone),
+    startUtc: r.scheduledAt.toISOString(),
+    meetingLink: r.meetingLink ?? null,
+  }));
+}
+
+/**
+ * Cancela la cita activa del contacto. Exige confirmación explícita, verifica el
+ * efecto antes de responder y NO cambia la etapa del lead: cancelar no es perder
+ * la oportunidad.
+ */
+export async function cancelForConversation(input: {
+  organizationId: string;
+  conversationId: string;
+  selectionToken?: string | null;
+  bookingId?: string | null;
+  confirmation: boolean;
+  now?: Date;
+}): Promise<{ bookingId: string; status: "cancelada"; label: string }> {
+  if (input.confirmation !== true) {
+    throw new BookingError(
+      "confirmation_required",
+      "Se requiere confirmación explícita del cliente para cancelar"
+    );
+  }
+  const db = getDb();
+  const now = input.now ?? new Date();
+  const convRows = await db
+    .select({ contactId: schema.conversation.contactId })
+    .from(schema.conversation)
+    .where(
+      scoped(
+        schema.conversation.organizationId,
+        input.organizationId,
+        eq(schema.conversation.id, input.conversationId)
+      )
+    )
+    .limit(1);
+  const conv = convRows[0];
+  if (!conv) throw new BookingError("not_found", "Conversación no encontrada");
+
+  const rows = await db
+    .select()
+    .from(schema.booking)
+    .where(
+      scoped(
+        schema.booking.organizationId,
+        input.organizationId,
+        and(
+          eq(schema.booking.contactId, conv.contactId),
+          eq(schema.booking.kind, "session"),
+          eq(schema.booking.status, "agendada"),
+          gte(schema.booking.scheduledAt, now)
+        )
+      )
+    )
+    .orderBy(asc(schema.booking.scheduledAt));
+
+  const wanted = input.selectionToken ?? input.bookingId ?? null;
+  let target = rows[0];
+  if (wanted) {
+    target = rows.find((r) => r.id === wanted);
+    if (!target) {
+      throw new BookingError("not_found", "Esa cita no está activa para este contacto");
+    }
+  } else if (rows.length > 1) {
+    throw new BookingError(
+      "ambiguous",
+      "Hay más de una cita activa: indique cuál cancelar",
+      []
+    );
+  }
+  if (!target) throw new BookingError("not_found", "No hay una cita activa que cancelar");
+
+  const settings = await getSettings(input.organizationId);
+  await cancelBooking({ organizationId: input.organizationId, bookingId: target.id });
+
+  // Verificar el efecto antes de confirmar al cliente.
+  const after = await db
+    .select({ status: schema.booking.status })
+    .from(schema.booking)
+    .where(
+      scoped(
+        schema.booking.organizationId,
+        input.organizationId,
+        eq(schema.booking.id, target.id)
+      )
+    )
+    .limit(1);
+  if (after[0]?.status !== "cancelada") {
+    throw new BookingError(
+      "invalid",
+      "La cancelación no quedó registrada; no se debe confirmar al cliente"
+    );
+  }
+
+  publish(input.organizationId, {
+    type: "booking.updated",
+    data: { bookingId: target.id },
+  });
+  return {
+    bookingId: target.id,
+    status: "cancelada",
+    label: labelInTz(target.scheduledAt.toISOString(), settings.timezone),
+  };
 }
 
 /** Idempotente: cancelar una cita ya cancelada no falla ni cambia nada. */

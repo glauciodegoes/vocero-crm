@@ -33,6 +33,8 @@ const rescheduleSchema = z.object({
   conversationId: z.string().min(1),
   startUtc: z.string().min(1),
   bookingId: z.string().min(1).optional(),
+  selectionToken: z.string().min(1).optional(),
+  confirmation: z.boolean().optional(),
 });
 
 export async function POST(req: Request) {
@@ -65,12 +67,17 @@ export async function PATCH(req: Request) {
   const body = await parseBody(req, rescheduleSchema);
   if (!body.ok) return body.response;
 
+  // Con token de selección (contrato agenda_v2) reagendar exige confirmación explícita.
+  if (body.data.selectionToken && body.data.confirmation !== true) {
+    return apiError(422, "confirmation_required", "Se requiere confirmación explícita del cliente para reagendar");
+  }
+
   try {
     const result = await rescheduleForConversation({
       organizationId: gate.organizationId,
       conversationId: body.data.conversationId,
       startUtc: body.data.startUtc,
-      bookingId: body.data.bookingId ?? null,
+      bookingId: body.data.bookingId ?? body.data.selectionToken ?? null,
     });
     // 200 y no 201: mover una cita no crea un recurso nuevo.
     return Response.json(bookingPayload(result));
