@@ -81,9 +81,12 @@ const inserted: unknown[] = [];
 
 function chain(rows: unknown[]) {
   const c: Record<string, unknown> = {};
-  for (const m of ["from", "where", "orderBy", "leftJoin", "innerJoin"]) {
+  for (const m of ["from", "where", "leftJoin", "innerJoin"]) {
     c[m] = () => c;
   }
+  // `orderBy` puede terminar la consulta (await directo, como en el funil) o
+  // seguir con `.limit`: en ambos casos devuelve las filas.
+  c.orderBy = () => Object.assign(Promise.resolve(rows), { limit: () => Promise.resolve(rows) });
   c.limit = () => Promise.resolve(rows);
   return c;
 }
