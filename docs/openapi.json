@@ -800,6 +800,18 @@
                   "startUtc": {
                     "type": "string",
                     "format": "date-time"
+                  },
+                  "selectionToken": {
+                    "type": "string",
+                    "description": "Id de la cita elegida (token de list_bookings). Con él, la confirmación es obligatoria."
+                  },
+                  "confirmation": {
+                    "type": "boolean",
+                    "description": "Confirmación explícita del cliente. Obligatoria con selectionToken."
+                  },
+                  "bookingId": {
+                    "type": "string",
+                    "description": "Cita concreta a reagendar, si hay más de una activa."
                   }
                 }
               }
@@ -849,14 +861,24 @@
     },
     "/api/bot/webchat-retencao": {
       "post": {
-        "summary": "Retención del chat web (90 días)",
-        "description": "Ejecución de la retención de sesiones de webchat. Sin programación automática en producción: solo se ejecuta cuando se autoriza explícitamente.",
+        "summary": "Rutina de retención del webchat (expurga conversaciones antiguas)",
+        "description": "Protegida por la clave del bot. La usa una rutina programada; no la llama el cerebro en conversación.",
         "responses": {
           "200": {
-            "description": "Resultado de la retención"
+            "description": "Resumen de la purga.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
           },
           "401": {
-            "description": "No autorizado"
+            "description": "Clave del bot ausente o inválida."
+          },
+          "409": {
+            "description": "La instancia no tiene organización (code: no_org)."
           }
         }
       }
