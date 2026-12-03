@@ -9,7 +9,9 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, openbot/consolidacao-crm-2026-12]
+  # Reutilizado por imagen.yml: a publicação só ocorre se estes gates passarem.
+  workflow_call:
 
 # Tres pushes seguidos a un PR no necesitan tres corridas: manda la última.
 # En `main` no se cancela nada — ahí el historial de qué pasó importa.
