@@ -29,6 +29,8 @@ export type MeetingRequest = {
   /** Zona IANA del negocio: el proveedor la usa para mostrarla a los suyos. */
   timezone: string;
   notes?: string;
+  /** Correo del cliente: si existe, el proveedor le envía la invitación. */
+  attendeeEmail?: string | null;
 };
 
 export type MeetingResult = {
@@ -71,6 +73,21 @@ export type AgendaConnector<Creds> = {
    * Un conector cuyo enlace llega de inmediato —Zoom— no la necesita.
    */
   refreshMeeting?(creds: Creds, externalId: string): Promise<MeetingResult>;
+
+  /**
+   * OPCIONAL: ¿hay eventos ocupados en el calendario del dueño durante el
+   * intervalo? `ignorarRef` excluye la propia reunión (reagendar no choca
+   * consigo mismo). Eventos cancelados o marcados "libre" no cuentan.
+   *
+   * Se usa ANTES de crear el evento del proveedor. Si falla, el motor no bloquea
+   * la cita: la base ya es la verdad y el conflicto solo se registra.
+   */
+  hayConflicto?(
+    creds: Creds,
+    startUtc: string,
+    durationMinutes: number,
+    ignorarRef?: string | null
+  ): Promise<boolean>;
 };
 
 /**
