@@ -49,10 +49,10 @@ const MEDIA_LABELS: Record<string, string> = {
 };
 
 /** 074 — Un mensaje que llegó pero que la bandeja no puede enseñar. */
-export const NO_SOPORTADO = "Este mensaje no se puede mostrar aquí. Revísalo desde el teléfono";
+export const NO_SOPORTADO = "Esta mensagem não pode ser exibida aqui. Veja-a pelo celular.";
 
 /** 074 — Lo que el botón escribe en la caja de responder (no lo envía). */
-export const PEDIR_EN_TEXTO = "¿Me lo puedes mandar en texto?";
+export const PEDIR_EN_TEXTO = "Você pode me enviar em texto?";
 
 /** Tipos de la vista previa que se marcan como «no se puede mostrar». */
 const SIN_VISTA_PREVIA = new Set(["unsupported", "unknown", "order", "poll"]);

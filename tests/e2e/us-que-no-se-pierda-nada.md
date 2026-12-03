@@ -67,7 +67,7 @@ node --env-file=<env> scripts/e2e-que-no-se-pierda-nada.mjs
 
 18. El hilo de WhatsApp enseña «Editado» y «Ver el original» con el texto
     primero; una edición nueva se pinta **sin recargar** (SSE).
-19. El no soportado dice «Revísalo desde el teléfono»; «Pedírselo en texto»
+19. El no soportado dice «Revísalo desde el teléfono»; «Solicitar envio em texto»
     escribe «¿Me lo puedes mandar en texto?» en la caja y el outbox del
     wa-mock no cambia.
 20. Las tres fotos de Instagram se ven en el hilo (imágenes cargadas).

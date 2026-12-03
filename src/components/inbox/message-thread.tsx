@@ -665,7 +665,7 @@ export function MessageThread({
                         onClick={onAskPlainText}
                         className="mt-1.5 flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs text-brand-ink hover:bg-subtle"
                       >
-                        <Reply className="h-3.5 w-3.5" strokeWidth={1.7} /> Pedírselo en texto
+                        <Reply className="h-3.5 w-3.5" strokeWidth={1.7} /> Solicitar envio em texto
                       </button>
                     )}
                   </span>
