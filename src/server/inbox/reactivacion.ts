@@ -96,12 +96,10 @@ export function decidirVuelta(
     return { motivo: "sin_equipo", horas };
   }
 
-  // Pausa manual sin traspaso: sin fecha es indefinida; con fecha, hasta que
-  // venza. Si alguien del equipo escribió en las últimas N horas, sigue
-  // siendo suya.
-  if (c.aiPausedUntil === null || vigente) return null;
-  if (equipoReciente(0)) return null;
-  return { motivo: "pausa_vencida", horas: null };
+  // Pausa manual sin traspaso: explícita e sem expiração automática (política
+  // aprovada em 04/12/2026). Inclusive pausas legadas com data (ai_paused_until):
+  // a origem delas é ambígua, então ficam com o humano até uma ação explícita.
+  return null;
 }
 
 export type DuracionPausa = "1h" | "manana" | "indefinida";

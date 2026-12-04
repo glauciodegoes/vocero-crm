@@ -74,9 +74,10 @@ describe("decidirVuelta — traspaso a una persona", () => {
 });
 
 describe("decidirVuelta — pausa manual con fecha", () => {
-  it("vuelve al vencer", () => {
+  it("no vuelve al vencer: la pausa manual no expira sola", () => {
     const c = estado({ aiEnabled: false, aiPausedUntil: hace(0.1) });
-    expect(decidirVuelta(c, { horas: null, now: AHORA })).toEqual({ motivo: "pausa_vencida", horas: null });
+    expect(decidirVuelta(c, { horas: null, now: AHORA })).toBeNull();
+    expect(decidirVuelta(c, { horas: 1, now: AHORA })).toBeNull();
   });
 
   it("vigente, no vuelve aunque el traspaso ya cumpla las N horas", () => {
