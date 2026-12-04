@@ -11,7 +11,7 @@ const db = () => getDb();
 
 async function contar(where: ReturnType<typeof sql>) {
   const r = await db().execute(sql`select count(*)::int as n from conversion_event where organization_id = ${ORG} and ${where}`);
-  return (r as unknown as Array<{ n: number }>)[0].n;
+  return (r as unknown as Array<{ n: number }>)[0]?.n ?? -1;
 }
 
 beforeAll(async () => {
@@ -52,6 +52,6 @@ describe("conversão por oportunidade (ciclo) — banco isolado", () => {
 
   it("total de conversões registradas: 4 linhas, uma por oportunidade e evento", async () => {
     const r = await db().select({ n: sql<number>`count(*)::int` }).from(schema.conversionEvent).where(eq(schema.conversionEvent.organizationId, ORG));
-    expect(r[0].n).toBe(4);
+    expect(r[0]?.n).toBe(4);
   });
 });
