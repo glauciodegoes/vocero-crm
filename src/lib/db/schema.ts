@@ -1469,6 +1469,35 @@ export const quickReply = pgTable(
  * que já tem lead, sem reabrir oportunidades nem mudar o estágio. Independente de
  * `lead_stage_event`, para não distorcer os indicadores de vendas.
  */
+/**
+ * 0037 — Ciclo comercial: identidade persistente de uma oportunidade por contato.
+ * Um ciclo aberto por contato (índice único parcial). Fechar não apaga nada: uma
+ * nova solicitação posterior ao fechamento abre um ciclo novo e o anterior fica no histórico.
+ */
+export const commercialCycle = pgTable(
+  "commercial_cycle",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    contactId: text("contact_id")
+      .notNull()
+      .references(() => contact.id, { onDelete: "restrict" }),
+    openedAt: timestamp("opened_at").notNull().defaultNow(),
+    closedAt: timestamp("closed_at"),
+    closeReason: text("close_reason"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("commercial_cycle_open_uq")
+      .on(t.organizationId, t.contactId)
+      .where(sql`${t.closedAt} is null`),
+    index("commercial_cycle_contact_idx").on(t.organizationId, t.contactId, t.openedAt),
+    check("commercial_cycle_close_ck", sql`${t.closedAt} is null or ${t.closedAt} >= ${t.openedAt}`),
+  ]
+);
+
 export const commercialActivity = pgTable(
   "commercial_activity",
   {
@@ -1496,8 +1525,11 @@ export const commercialActivity = pgTable(
     createdAt: timestamp("created_at").notNull().defaultNow(),
     /** Quando a equipe comercial foi sinalizada (evento em tempo real). */
     teamNotifiedAt: timestamp("team_notified_at"),
+    /** Ciclo comercial (oportunidade) ao qual a atividade pertence. Null = histórico anterior à migração 0037. */
+    cycleId: text("cycle_id").references(() => commercialCycle.id, { onDelete: "set null" }),
   },
   (t) => [
+    index("commercial_activity_cycle_idx").on(t.cycleId),
     index("commercial_activity_contact_idx").on(t.organizationId, t.contactId, t.occurredAt),
     uniqueIndex("commercial_activity_submission_uq")
       .on(t.organizationId, t.submissionId)

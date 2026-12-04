@@ -4,6 +4,7 @@ import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { scoped } from "@/lib/db/tenant";
 import { publish } from "@/server/events/bus";
+import { cicloParaChegada } from "@/server/ciclos";
 
 /**
  * Atividades comerciais: solicitações legítimas de um contato que já tem lead.
@@ -98,6 +99,8 @@ export async function registrarAtividade(
     .where(scoped(schema.lead.organizationId, organizationId, eq(schema.lead.contactId, contactId)))
     .limit(1);
 
+  const cicloId = await cicloParaChegada(organizationId, contactId, now);
+
   const inserido = await db
     .insert(schema.commercialActivity)
     .values({
@@ -105,6 +108,7 @@ export async function registrarAtividade(
       organizationId,
       contactId,
       leadId: lead?.id ?? null,
+      cycleId: cicloId,
       type: input.type,
       submissionId: input.submissionId,
       source: input.source ?? null,

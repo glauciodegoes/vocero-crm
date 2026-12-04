@@ -260,6 +260,13 @@
       "when": 1796135886529,
       "tag": "0036_ia_reativada_em",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796200000000,
+      "tag": "0037_ciclos_comerciais",
+      "breakpoints": true
     }
   ]
 }
