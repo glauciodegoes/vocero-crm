@@ -4,6 +4,7 @@ import { newId } from "@/lib/db/ids";
 import { scoped } from "@/lib/db/tenant";
 import type { LossReason, StageChangeSource } from "@/lib/types";
 import { reportStageChange } from "@/server/attribution/conversions";
+import { deveFecharCiclo, fecharCicloAberto } from "@/server/ciclos";
 
 /**
  * La ÚNICA puerta que escribe `lead.stage_id`.
@@ -142,6 +143,17 @@ export async function moveLeadToStage(input: MoveInput): Promise<MoveResult> {
         lossReason: target.kind === "lost" ? input.lossReason ?? null : null,
         lossNote: target.kind === "lost" ? input.lossNote ?? null : null,
       });
+
+      // Ciclos comerciais: etapa final fecha a oportunidade aberta do contato, na mesma transação.
+      if (deveFecharCiclo(target.kind)) {
+        await fecharCicloAberto(
+          input.organizationId,
+          leadRow.contactId,
+          target.kind === "won" ? "etapa_ganha" : "etapa_perdida",
+          occurredAt,
+          tx
+        );
+      }
     }
 
     return { ok: true as const, lead: leadRow, changed };

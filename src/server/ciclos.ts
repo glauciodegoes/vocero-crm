@@ -83,15 +83,26 @@ export async function cicloParaChegada(
   return ganhador.id;
 }
 
-/** Fecha o ciclo aberto do contato (sem apagar nada). Retorna true se havia ciclo aberto. */
+/** Etapa terminal fecha a oportunidade; etapa aberta não fecha nada. */
+export function deveFecharCiclo(tipoDeEtapa: "open" | "won" | "lost"): boolean {
+  return tipoDeEtapa === "won" || tipoDeEtapa === "lost";
+}
+
+type Executor = Pick<ReturnType<typeof getDb>, "update">;
+
+/**
+ * Fecha o ciclo aberto do contato (sem apagar nada). Retorna true se havia ciclo aberto.
+ * Aceita a transação de quem move o lead: fechamento e movimento na mesma operação.
+ */
 export async function fecharCicloAberto(
   organizationId: string,
   contactId: string,
   motivo: string,
-  agora: Date = new Date()
+  agora: Date = new Date(),
+  executor: Executor = getDb()
 ): Promise<boolean> {
   const c = schema.commercialCycle;
-  const fechados = await getDb()
+  const fechados = await executor
     .update(c)
     .set({ closedAt: agora, closeReason: motivo })
     .where(scoped(c.organizationId, organizationId, and(eq(c.contactId, contactId), isNull(c.closedAt))))
