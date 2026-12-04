@@ -4,8 +4,7 @@ import { scoped } from "@/lib/db/tenant";
 import { isWindowOpen, replyWindow, windowRemainingMs } from "@/server/inbox/window";
 import { capabilitiesFor, windowMsFor } from "@/server/channels/capabilities";
 import type { ConversationDto } from "@/lib/types";
-import { businessTimezone } from "@/server/analytics/period";
-import { finDePausa, type DuracionPausa } from "@/server/inbox/reactivacion";
+import type { DuracionPausa } from "@/server/inbox/reactivacion";
 import { aFecha, esperaConVentana, esperaDesdeSql } from "@/server/inbox/esperando";
 import type { EsperaDto } from "@/lib/esperando";
 
@@ -228,12 +227,9 @@ export async function updateConversation(
   const set: Record<string, unknown> = { updatedAt: new Date() };
   if (patch.aiEnabled !== undefined) {
     set.aiEnabled = patch.aiEnabled;
-    // «Hasta mañana» es en la zona del negocio: la de su agenda.
-    set.aiPausedUntil = patch.aiEnabled
-      ? null
-      : patch.pauseFor && patch.pauseFor !== "indefinida"
-        ? finDePausa(patch.pauseFor, await businessTimezone(organizationId))
-        : null;
+    // Política (04/12/2026): pausa manual explícita não expira sozinha. Sempre indefinida;
+    // a duração enviada pelo cliente é ignorada para não criar retorno automático.
+    set.aiPausedUntil = null;
   }
   if (patch.reactivate) {
     set.handoffAt = null;

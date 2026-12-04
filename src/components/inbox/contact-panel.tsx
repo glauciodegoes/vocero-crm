@@ -39,19 +39,13 @@ type DuracionPausa = "1h" | "manana" | "indefinida";
 
 /** 076 — Las tres duraciones de la pausa manual. */
 const OPCIONES_PAUSA: { valor: DuracionPausa; etiqueta: string }[] = [
-  { valor: "1h", etiqueta: "1 hora" },
-  { valor: "manana", etiqueta: "Até amanhã" },
   { valor: "indefinida", etiqueta: "Indefinida" },
 ];
 
 /** «En pausa hasta las 15:30», «… hasta mañana, 09:00» o «En pausa». */
-function textoPausaHasta(iso: string | null): string {
-  if (!iso) return "En pausa";
-  const fin = new Date(iso);
-  if (fin.getTime() <= Date.now()) return "Em pausa · volta quando o cliente escrever";
-  const hora = fin.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false });
-  const mismoDia = fin.toDateString() === new Date().toDateString();
-  return mismoDia ? `En pausa hasta las ${hora}` : `En pausa hasta mañana, ${hora}`;
+function textoPausaHasta(_iso: string | null): string {
+  // Pausa manual não volta sozinha: qualquer data legada não promete retorno automático.
+  return "En pausa · sin retorno automático";
 }
 
 export function ContactPanel({
