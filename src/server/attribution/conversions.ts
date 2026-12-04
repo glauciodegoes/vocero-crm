@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { scoped } from "@/lib/db/tenant";
@@ -44,27 +44,34 @@ export async function emitConversion(
   organizationId: string,
   conversationId: string,
   eventName: string,
-  customData?: Record<string, unknown>
+  customData?: Record<string, unknown>,
+  commercialCycleId: string | null = null
 ): Promise<EmitOutcome> {
   try {
     const db = getDb();
 
-    // Dedup atómico: si ya existe ese evento para esta conversación, no-op.
+    // Dedup atómico por oportunidad: una conversión por ciclo y evento; sin ciclo, el índice anterior.
+    const ce = schema.conversionEvent;
     const inserted = await db
-      .insert(schema.conversionEvent)
+      .insert(ce)
       .values({
         id: newId("conversionEvent"),
         organizationId,
         conversationId,
         eventName,
+        commercialCycleId,
       })
-      .onConflictDoNothing({
-        target: [
-          schema.conversionEvent.organizationId,
-          schema.conversionEvent.conversationId,
-          schema.conversionEvent.eventName,
-        ],
-      })
+      .onConflictDoNothing(
+        commercialCycleId
+          ? {
+              target: [ce.organizationId, ce.commercialCycleId, ce.eventName],
+              where: sql`${ce.commercialCycleId} is not null`,
+            }
+          : {
+              target: [ce.organizationId, ce.conversationId, ce.eventName],
+              where: sql`${ce.commercialCycleId} is null`,
+            }
+      )
       .returning();
 
     const event = inserted[0];
@@ -217,12 +224,28 @@ export async function reportStageChange(input: {
     // atribuir (p. ej. un prospecto capturado a mano que nunca escribió).
     if (!row) return;
 
+    // Oportunidad: el ciclo más reciente del contacto (en una compra ya fue cerrado en la misma transacción).
+    const [ultimoCiclo] = await db
+      .select({ id: schema.commercialCycle.id })
+      .from(schema.commercialCycle)
+      .where(
+        scoped(
+          schema.commercialCycle.organizationId,
+          input.organizationId,
+          eq(schema.commercialCycle.contactId, input.contactId)
+        )
+      )
+      .orderBy(desc(schema.commercialCycle.openedAt))
+      .limit(1);
+    const cicloId = ultimoCiclo?.id ?? null;
+
     if (isWon) {
       await emitConversion(
         input.organizationId,
         row.conversationId,
         PURCHASE_EVENT,
-        purchaseCustomData(row)
+        purchaseCustomData(row),
+        cicloId
       );
       return;
     }
@@ -231,7 +254,8 @@ export async function reportStageChange(input: {
       input.organizationId,
       row.conversationId,
       QUALIFIED_EVENT,
-      { lead_stage: "qualified" }
+      { lead_stage: "qualified" },
+      cicloId
     );
   } catch (err) {
     console.warn(`[capi] reportStageChange(${input.leadId}) falló: ${err}`);

@@ -1151,6 +1151,10 @@ export const conversionEvent = pgTable(
     attributionId: text("attribution_id").references(() => adAttribution.id, {
       onDelete: "set null",
     }),
+    /** Oportunidad comercial a la que pertenece la conversión (ciclo). Nula solo en filas anteriores. */
+    commercialCycleId: text("commercial_cycle_id").references(() => commercialCycle.id, {
+      onDelete: "set null",
+    }),
     /** Nombre del catálogo de Meta tal cual (`QualifiedLead`, `Purchase`). */
     eventName: text("event_name").notNull(),
     status: text("status", { enum: ["pending", "sent", "failed", "skipped"] })
@@ -1170,11 +1174,14 @@ export const conversionEvent = pgTable(
     // El dedup ES este índice: la fila se inserta ANTES de hablar con Meta y
     // con ON CONFLICT DO NOTHING. Dos movimientos simultáneos del mismo lead
     // no pueden mandar dos compras.
-    uniqueIndex("conversion_event_org_conv_name_uq").on(
-      t.organizationId,
-      t.conversationId,
-      t.eventName
-    ),
+    // Sin ciclo (filas anteriores): una por conversación y evento.
+    uniqueIndex("conversion_event_org_conv_name_uq")
+      .on(t.organizationId, t.conversationId, t.eventName)
+      .where(sql`${t.commercialCycleId} is null`),
+    // Con ciclo: una por oportunidad comercial legítima y evento (nueva oportunidad = nueva conversión).
+    uniqueIndex("conversion_event_org_cycle_name_uq")
+      .on(t.organizationId, t.commercialCycleId, t.eventName)
+      .where(sql`${t.commercialCycleId} is not null`),
     index("conversion_event_org_created_idx").on(
       t.organizationId,
       t.createdAt
