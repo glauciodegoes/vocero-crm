@@ -1,4 +1,5 @@
 import { cicloParaChegada } from "@/server/ciclos";
+import { recuperarSubmissaoParcial } from "@/server/submissao-recuperacao";
 import { conSesion } from "@/server/http/compartido";
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -188,6 +189,22 @@ export const POST = conSesion(async (session, req: Request) => {
 
   // 003: la identidad WhatsApp se deriva del teléfono normalizado.
   const phone = normalizeMx(body.data.phone);
+
+  // Recuperación de falha parcial (P0.5): contato ya gravado sin su submissión. Caso exacto; el resto sigue igual.
+  if (body.data.submissionId) {
+    const recuperada = await recuperarSubmissaoParcial({
+      organizationId: orgId,
+      phone,
+      submissionId: body.data.submissionId,
+      eventId: body.data.eventId ?? null,
+      source: (body.data.attribution ?? {}) as Record<string, unknown>,
+      consent: (body.data.consent ?? {}) as Record<string, unknown>,
+      answers: { name: body.data.name, company: body.data.company ?? null, email: body.data.email ?? null, phone },
+    });
+    if (recuperada) {
+      return Response.json({ code: "recovered", contact: { id: recuperada.contactId }, lead: { id: recuperada.leadId } }, { status: 200 });
+    }
+  }
   const notasBase = body.data.notes ?? "";
   const notas = body.data.company
     ? `Empresa: ${body.data.company}${notasBase ? "\n" + notasBase : ""}`
