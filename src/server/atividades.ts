@@ -5,6 +5,8 @@ import { newId } from "@/lib/db/ids";
 import { scoped } from "@/lib/db/tenant";
 import { publish } from "@/server/events/bus";
 import { cicloParaChegada } from "@/server/ciclos";
+import { garantirConversaFormulario } from "@/server/formulario/conversa";
+import { emitirLeadCaptacao, eventIdCaptacao } from "@/server/attribution/conversions";
 
 /**
  * Atividades comerciais: solicitações legítimas de um contato que já tem lead.
@@ -56,6 +58,15 @@ export const atividadeSchema = z
       })
       .strict()
       .optional(),
+    consent: z
+      .object({
+        privacy_acknowledged: z.boolean().optional(),
+        privacy_version: curto(64).optional(),
+        campaigns: z.boolean().optional(),
+        promotional: z.boolean().optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -72,6 +83,8 @@ export type RegistroAtividade = {
   leadId: string | null;
   duplicate: boolean;
   notified: boolean;
+  /** event_id canônico da oportunidade (ciclo atual); null quando não há submissão. */
+  eventId: string | null;
 };
 
 /** Registra uma nova solicitação como atividade do contato (e do lead, se existir). */
@@ -91,7 +104,11 @@ export async function registrarAtividade(
   if (!contato) throw new AtividadeError(404, "not_found", "Contacto no encontrado");
 
   const existente = await buscarPorSubmissao(organizationId, input.submissionId);
-  if (existente) return { id: existente.id, leadId: existente.leadId, duplicate: true, notified: existente.teamNotifiedAt !== null };
+  if (existente) {
+    // Reenvio: garante a oportunidade (submissão + Lead) de atividades criadas antes desta regra. Idempotente.
+    const eventId = existente.cycleId ? await registrarOportunidade(organizationId, contactId, existente.leadId, existente.cycleId, input, now) : null;
+    return { id: existente.id, leadId: existente.leadId, duplicate: true, notified: existente.teamNotifiedAt !== null, eventId };
+  }
 
   const [lead] = await db
     .select({ id: schema.lead.id })
@@ -127,8 +144,12 @@ export async function registrarAtividade(
     // Corrida com outro envio da mesma submissão: o outro já registrou.
     const vencedor = await buscarPorSubmissao(organizationId, input.submissionId);
     if (!vencedor) throw new AtividadeError(409, "conflict", "Submissão em processamento");
-    return { id: vencedor.id, leadId: vencedor.leadId, duplicate: true, notified: vencedor.teamNotifiedAt !== null };
+    const eventId = vencedor.cycleId ? await registrarOportunidade(organizationId, contactId, vencedor.leadId, vencedor.cycleId, input, now) : null;
+    return { id: vencedor.id, leadId: vencedor.leadId, duplicate: true, notified: vencedor.teamNotifiedAt !== null, eventId };
   }
+
+  // Oportunidade desta submissão: submissão no ciclo atual + um único Lead elegível (ver registrarOportunidade).
+  const eventId = await registrarOportunidade(organizationId, contactId, lead?.id ?? null, cicloId, input, now);
 
   const id = inserido[0]!.id;
   // Sinalização à equipe: falha de notificação não desfaz o registro; fica sem team_notified_at para nova tentativa.
@@ -143,7 +164,52 @@ export async function registrarAtividade(
   } catch {
     notified = false;
   }
-  return { id, leadId: lead?.id ?? null, duplicate: false, notified };
+  return { id, leadId: lead?.id ?? null, duplicate: false, notified, eventId };
+}
+
+/**
+ * Abertura legítima de oportunidade: grava a submissão no ciclo informado e, somente quando ela é nova,
+ * emite o Lead elegível desse ciclo (não depende de a conversa já existir nem de ser criada aqui).
+ * Idempotente por (organização, submissionId) e, na emissão, pela unicidade (organização, ciclo, evento).
+ * Devolve o event_id canônico do ciclo para o chamador (site) usar no navegador.
+ */
+async function registrarOportunidade(
+  organizationId: string,
+  contactId: string,
+  leadId: string | null,
+  cicloId: string,
+  input: AtividadeInput,
+  now: Date
+): Promise<string> {
+  const db = getDb();
+  const novos = await db
+    .insert(schema.leadSubmission)
+    .values({
+      id: newId("leadsub"),
+      organizationId,
+      submissionId: input.submissionId,
+      eventId: null,
+      commercialCycleId: cicloId,
+      contactId,
+      leadId,
+      source: (input.attribution ?? {}) as Record<string, unknown>,
+      consent: (input.consent ?? {}) as Record<string, unknown>,
+      answers: {
+        name: input.data?.name ?? null,
+        company: input.data?.company ?? null,
+        email: input.data?.email ?? null,
+        phone: null,
+      },
+    })
+    .onConflictDoNothing({
+      target: [schema.leadSubmission.organizationId, schema.leadSubmission.submissionId],
+    })
+    .returning({ id: schema.leadSubmission.id });
+  if (novos.length > 0) {
+    const conversa = await garantirConversaFormulario(organizationId, contactId, now);
+    if (conversa) void emitirLeadCaptacao(organizationId, conversa.id, cicloId);
+  }
+  return eventIdCaptacao(organizationId, cicloId);
 }
 
 async function buscarPorSubmissao(organizationId: string, submissionId: string) {
@@ -151,6 +217,7 @@ async function buscarPorSubmissao(organizationId: string, submissionId: string) 
     .select({
       id: schema.commercialActivity.id,
       leadId: schema.commercialActivity.leadId,
+      cycleId: schema.commercialActivity.cycleId,
       teamNotifiedAt: schema.commercialActivity.teamNotifiedAt,
     })
     .from(schema.commercialActivity)
