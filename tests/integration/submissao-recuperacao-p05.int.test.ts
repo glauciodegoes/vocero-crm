@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { cicloParaChegada } from "@/server/ciclos";
 import { createLeadForContact } from "@/server/inbox/lead-activity";

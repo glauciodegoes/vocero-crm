@@ -1,7 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
-import { newId } from "@/lib/db/ids";
 import { atividadeSchema, registrarAtividade } from "@/server/atividades";
 import { eventIdCaptacao } from "@/server/attribution/conversions";
 import { recuperarSubmissaoParcial } from "@/server/submissao-recuperacao";

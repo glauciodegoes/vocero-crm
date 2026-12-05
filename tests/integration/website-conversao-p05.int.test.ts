@@ -82,23 +82,24 @@ describe("P0.5 — conversão de website (sem ctwa_clid), com consentimento e pr
   });
 
   it("payload web: action_source website, telefone e e-mail hasheados, nenhum dado em claro", () => {
-    const corpo = buildWebsitePayload({ eventName: "Lead", eventTime: 1, eventId: "gd5c-x", eventSourceUrl: "https://gd5.com.br/assessoria", phone: "5521999990000", email: "Lead@Example.com" }) as { data: Array<Record<string, any>> };
-    const d = corpo.data[0]!;
+    const corpo = buildWebsitePayload({ eventName: "Lead", eventTime: 1, eventId: "gd5c-x", eventSourceUrl: "https://gd5.com.br/assessoria", phone: "5521999990000", email: "Lead@Example.com" });
+    const d = (corpo.data as Array<Record<string, unknown>>)[0]!;
+    const userData = d.user_data as { ph: string[]; em: string[]; ctwa_clid?: string };
     expect(d.action_source).toBe("website");
     expect(d.event_source_url).toBe("https://gd5.com.br/assessoria");
     expect(d.event_id).toBe("gd5c-x");
-    expect(d.user_data.ph).toEqual([normalizarTelefonoHash("21999990000")]);
-    expect(d.user_data.em[0]).toMatch(/^[a-f0-9]{64}$/);
+    expect(userData.ph).toEqual([normalizarTelefonoHash("21999990000")]);
+    expect(userData.em[0]).toMatch(/^[a-f0-9]{64}$/);
     expect(JSON.stringify(d)).not.toContain("5521999990000");
     expect(JSON.stringify(d)).not.toContain("lead@example.com");
-    expect(d.user_data.ctwa_clid).toBeUndefined();
+    expect(userData.ctwa_clid).toBeUndefined();
   });
 
   it("sem consentimento de campanhas: não envia, motivo registrado (contato ≠ campanha)", async () => {
     const cv = await contatoComFormulario({ consent: { privacy_acknowledged: true, privacy_version: "v1", campaigns: false, promotional: true } });
     expect(await emitConversion(ORG, cv, LEAD_CAPTACAO_EVENT)).toBe("skipped");
     expect(web.fn).not.toHaveBeenCalled();
-    expect((await linhas(cv))[0]!.error).toContain("consentimiento de campañas");
+    expect((await linhas(cv))[0]!.error).toBe("consentimento de campanhas ausente, inválido ou recusado: envio publicitário bloqueado");
   });
 
   it("sem reconhecimento de privacidade registrado: não presume consentimento", async () => {
@@ -117,7 +118,7 @@ describe("P0.5 — conversão de website (sem ctwa_clid), com consentimento e pr
     const cv = await contatoComFormulario({ consent: null });
     expect(await emitConversion(ORG, cv, LEAD_CAPTACAO_EVENT)).toBe("skipped");
     expect(web.fn).not.toHaveBeenCalled();
-    expect((await linhas(cv))[0]!.error).toContain("sin ctwa_clid");
+    expect((await linhas(cv))[0]!.error).toBe("sem formulário com consentimento registrado: envio publicitário bloqueado");
   });
 
   it("ambiente de homologação (CONVERSOES_ENVIO=simulado): nenhum envio, linha skipped, nunca sent", async () => {
