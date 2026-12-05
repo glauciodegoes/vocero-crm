@@ -84,11 +84,11 @@ export type CapiAck = {
   raw: unknown;
 };
 
-/** Fronteira de rede: com CONVERSOES_ENVIO=simulado nenhum envio sai (homologação). */
+/** Fronteira de rede (fail-closed): só envia com CONVERSOES_ENVIO=real explícito. Ausente ou inválido = bloqueado. */
 export function envioRealPermitido(): boolean {
-  return process.env.CONVERSOES_ENVIO !== "simulado";
+  return process.env.CONVERSOES_ENVIO === "real";
 }
-const MOTIVO_ENVIO_BLOQUEADO = "envio real bloqueado (CONVERSOES_ENVIO=simulado)";
+const MOTIVO_ENVIO_BLOQUEADO = "envio real bloqueado (CONVERSOES_ENVIO não é real)";
 
 export async function sendBusinessMessagingEvent(input: {
   datasetId: string;

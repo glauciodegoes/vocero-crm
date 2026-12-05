@@ -100,12 +100,13 @@ async function enviarEvento(event: FilaConversion): Promise<EmitOutcome> {
   const db = getDb();
   const { organizationId, conversationId } = event;
 
-  // Guarda de homologação: CONVERSOES_ENVIO=simulado impede qualquer envio real (staging).
+  // Guarda fail-closed: só envia com CONVERSOES_ENVIO=real explícito. Ausente, simulado ou inválido = skipped.
   // Não grava "sent": a linha fica skipped com o motivo, para não haver conversão fictícia.
-  if (process.env.CONVERSOES_ENVIO === "simulado") {
+  if (process.env.CONVERSOES_ENVIO !== "real") {
+    const motivo = process.env.CONVERSOES_ENVIO === "simulado" ? MOTIVO_AMBIENTE_SIMULADO : MOTIVO_ENVIO_NAO_HABILITADO;
     await db
       .update(schema.conversionEvent)
-      .set({ status: "skipped", error: MOTIVO_AMBIENTE_SIMULADO, leaseUntil: null })
+      .set({ status: "skipped", error: motivo, leaseUntil: null })
       .where(eq(schema.conversionEvent.id, event.id));
     return "skipped";
   }
@@ -157,6 +158,7 @@ const MOTIVO_QUALIFICACAO_WEB =
 
 const MOTIVO_AMBIENTE_SIMULADO =
   "ambiente de homologação (CONVERSOES_ENVIO=simulado): envio real bloqueado";
+const MOTIVO_ENVIO_NAO_HABILITADO = "envio real não habilitado (CONVERSOES_ENVIO ausente ou diferente de real): fail-closed";
 
 /** Nome do evento web: o evento de captação do site é "Lead"; a compra segue "Purchase". */
 function nomeEventoWeb(eventName: string): string {

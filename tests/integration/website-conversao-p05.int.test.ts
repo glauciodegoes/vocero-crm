@@ -49,7 +49,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   bm.fn.mockReset();
   web.fn.mockReset();
-  delete process.env.CONVERSOES_ENVIO;
+  process.env.CONVERSOES_ENVIO = "real"; // provedores são mocks: nenhum envio real
   await db().delete(schema.conversionEvent).where(eq(schema.conversionEvent.organizationId, ORG));
 });
 

@@ -18,6 +18,7 @@ const CV = "cv_p05_entrega";
 const db = () => getDb();
 
 beforeAll(async () => {
+  process.env.CONVERSOES_ENVIO = "real"; // provedores são mocks: nenhum envio real
   if (!String(process.env.DATABASE_URL ?? "").includes("vocero_teste_p04")) throw new Error("DATABASE_URL deve apontar para vocero_teste_p04");
   await db().insert(schema.organization).values({ id: ORG, name: "P0.5 entrega", slug: "p05-entrega" } as never).onConflictDoNothing();
   await db().insert(schema.contact).values({ id: CT, organizationId: ORG, channel: "whatsapp", waIdentity: "5500000006001", phone: "5500000006001", name: "Entrega" } as never).onConflictDoNothing();

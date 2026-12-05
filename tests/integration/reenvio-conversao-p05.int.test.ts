@@ -31,6 +31,7 @@ async function novaConversa(): Promise<string> {
 const linhas = (cv: string) => db().select().from(schema.conversionEvent).where(eq(schema.conversionEvent.conversationId, cv));
 
 beforeAll(async () => {
+  process.env.CONVERSOES_ENVIO = "real"; // provedores são mocks: nenhum envio real
   if (!String(process.env.DATABASE_URL ?? "").includes("vocero_teste_p04")) throw new Error("DATABASE_URL deve apontar para vocero_teste_p04");
   await db().insert(schema.organization).values({ id: ORG, name: "P0.5 reenvio", slug: "p05-reenvio" } as never).onConflictDoNothing();
 });
