@@ -13,7 +13,11 @@ async function criar(id: string, motivo: string, handoffAt: Date) {
   await db().insert(schema.contact).values({ id: `ct_${id}`, organizationId: ORG, channel: "whatsapp", waIdentity: `5500009${id.length}${Math.floor(Math.random() * 1e6)}`, phone: "5500000000000", name: `Teste ${id}` } as never);
   await db().insert(schema.conversation).values({ id, organizationId: ORG, contactId: `ct_${id}`, channel: "whatsapp", aiEnabled: false, handoffAt, handoffReason: motivo, lastTeamOutAt: handoffAt } as never);
 }
-const estado = async (id: string) => (await db().select().from(schema.conversation).where(eq(schema.conversation.id, id)))[0];
+const estado = async (id: string) => {
+  const [c] = await db().select().from(schema.conversation).where(eq(schema.conversation.id, id));
+  if (!c) throw new Error(`conversa ${id} não encontrada no teste`);
+  return c;
+};
 
 beforeAll(async () => {
   if (!String(process.env.DATABASE_URL ?? "").includes("vocero_teste_p04")) throw new Error("DATABASE_URL deve apontar para vocero_teste_p04");

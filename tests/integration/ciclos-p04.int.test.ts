@@ -27,8 +27,8 @@ describe("ciclos comerciais — homologação P0.4 (banco isolado)", () => {
     const id = await cicloParaChegada(ORG, C_NOVO, new Date("2026-12-01T10:00:00Z"));
     const linhas = await ciclosDe(C_NOVO);
     expect(linhas).toHaveLength(1);
-    expect(linhas[0].id).toBe(id);
-    expect(linhas[0].closedAt).toBeNull();
+    expect(linhas[0]!.id).toBe(id);
+    expect(linhas[0]!.closedAt).toBeNull();
   });
 
   it("reenvio com ciclo aberto deduplica no mesmo ciclo", async () => {
@@ -64,9 +64,9 @@ describe("ciclos comerciais — homologação P0.4 (banco isolado)", () => {
 
     const linhas = await ciclosDe(C_HIST);
     expect(linhas).toHaveLength(2);
-    expect(linhas[0].id).toBe(original);
-    expect(linhas[0].closedAt).not.toBeNull();
-    expect(linhas[0].closeReason).toBe("ganho");
-    expect(linhas[1].closedAt).toBeNull();
+    expect(linhas[0]!.id).toBe(original);
+    expect(linhas[0]!.closedAt).not.toBeNull();
+    expect(linhas[0]!.closeReason).toBe("ganho");
+    expect(linhas[1]!.closedAt).toBeNull();
   });
 });

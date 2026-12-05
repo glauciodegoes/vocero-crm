@@ -111,6 +111,17 @@ async function enviarEvento(event: FilaConversion): Promise<EmitOutcome> {
     return "skipped";
   }
 
+  // Consentimento de campanhas (decisão P05): nenhum evento publicitário sem consentimento registrado e válido,
+  // também no modo real. Bloqueado = skipped definitivo; não é reenviado depois de mudança de preferência.
+  const bloqueio = await bloqueioPorConsentimento(event);
+  if (bloqueio) {
+    await db
+      .update(schema.conversionEvent)
+      .set({ status: "skipped", error: bloqueio, leaseUntil: null })
+      .where(eq(schema.conversionEvent.id, event.id));
+    return "skipped";
+  }
+
   const attribution = await getAttributionForConversation(organizationId, conversationId);
   const settings = await getCapiSettings(organizationId);
   const credentials = await getCredentialsByOrg(organizationId);
@@ -151,6 +162,45 @@ async function enviarEvento(event: FilaConversion): Promise<EmitOutcome> {
     })
     .where(eq(schema.conversionEvent.id, event.id));
   return "skipped";
+}
+
+/**
+ * Pura e exportada: motivo pelo qual o consentimento registrado no formulário não autoriza envio publicitário
+ * (null = autorizado). Valores só são aceitos como `true` estrito; ausente, inválido ou recusado bloqueia.
+ */
+export function motivoBloqueioConsentimento(consent: unknown): string | null {
+  const c = (consent ?? {}) as Record<string, unknown>;
+  if (c.privacy_acknowledged !== true) {
+    return "consentimento de privacidade ausente ou inválido: envio publicitário bloqueado";
+  }
+  if (c.campaigns !== true) {
+    return "consentimento de campanhas ausente, inválido ou recusado: envio publicitário bloqueado";
+  }
+  return null;
+}
+
+/** Resolve o consentimento do formulário mais recente do contato da conversa. Sem formulário = bloqueado. */
+async function bloqueioPorConsentimento(event: FilaConversion): Promise<string | null> {
+  const db = getDb();
+  const conv = await db
+    .select({ contactId: schema.conversation.contactId })
+    .from(schema.conversation)
+    .where(eq(schema.conversation.id, event.conversationId))
+    .limit(1);
+  const contactId = conv[0]?.contactId ?? null;
+  if (!contactId) return "contato da conversa não encontrado: envio publicitário bloqueado";
+
+  const subs = await db
+    .select({ consent: schema.leadSubmission.consent })
+    .from(schema.leadSubmission)
+    .where(and(eq(schema.leadSubmission.organizationId, event.organizationId), eq(schema.leadSubmission.contactId, contactId)))
+    .orderBy(
+      sql`(${schema.leadSubmission.commercialCycleId} = ${event.commercialCycleId ?? null}) desc nulls last`,
+      desc(schema.leadSubmission.receivedAt)
+    )
+    .limit(1);
+  if (!subs[0]) return "sem formulário com consentimento registrado: envio publicitário bloqueado";
+  return motivoBloqueioConsentimento(subs[0].consent);
 }
 
 const MOTIVO_QUALIFICACAO_WEB =

@@ -18,6 +18,7 @@ async function criarConversa(id: string, datos: Partial<{ aiEnabled: boolean; ha
 }
 async function estado(id: string) {
   const [c] = await db().select().from(schema.conversation).where(eq(schema.conversation.id, id));
+  if (!c) throw new Error(`conversa ${id} não encontrada no teste`);
   return c;
 }
 
