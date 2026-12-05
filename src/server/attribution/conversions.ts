@@ -121,6 +121,14 @@ async function enviarEvento(event: FilaConversion): Promise<EmitOutcome> {
 
   // Caminho 2: origem website (formulário do site) sem ctwa_clid — evento web, com consentimento de campanhas.
   if (!attribution?.ctwaClid && settings) {
+    // Qualificação não vai ao Meta pelo site: o Lead web é a captação. Evita contar a mesma pessoa duas vezes.
+    if (event.eventName === QUALIFIED_EVENT) {
+      await db
+        .update(schema.conversionEvent)
+        .set({ status: "skipped", attributionId: null, error: MOTIVO_QUALIFICACAO_WEB, leaseUntil: null })
+        .where(eq(schema.conversionEvent.id, event.id));
+      return "skipped";
+    }
     const origem = await origemWebsite(event);
     if (!origem.ok) {
       await db
@@ -144,12 +152,31 @@ async function enviarEvento(event: FilaConversion): Promise<EmitOutcome> {
   return "skipped";
 }
 
+const MOTIVO_QUALIFICACAO_WEB =
+  "qualificação de origem web não enviada: o evento web de captação é Lead (sem contagem dupla)";
+
 const MOTIVO_AMBIENTE_SIMULADO =
   "ambiente de homologação (CONVERSOES_ENVIO=simulado): envio real bloqueado";
 
-/** Nome do evento web: a Assessoria reporta "Lead" para a qualificação; a compra segue "Purchase". */
+/** Nome do evento web: o evento de captação do site é "Lead"; a compra segue "Purchase". */
 function nomeEventoWeb(eventName: string): string {
-  return eventName === QUALIFIED_EVENT ? "Lead" : eventName;
+  return eventName;
+}
+
+/** Nome do evento de captação do site (o mesmo no navegador e no servidor). */
+export const LEAD_CAPTACAO_EVENT = "Lead";
+
+/**
+ * event_id canônico da captação de uma oportunidade: depende só do ciclo comercial e do evento.
+ * É o mesmo id que o CRM devolve na criação e que o navegador usa no dataLayer e no Pixel.
+ */
+export function eventIdCaptacao(organizationId: string, commercialCycleId: string): string {
+  return eventIdEstavel(organizationId, commercialCycleId, "", LEAD_CAPTACAO_EVENT);
+}
+
+/** Dispara o Lead de captação de uma conversa do formulário (idempotente por oportunidade). */
+export function emitirLeadCaptacao(organizationId: string, conversationId: string, commercialCycleId: string) {
+  return emitConversion(organizationId, conversationId, LEAD_CAPTACAO_EVENT, undefined, commercialCycleId);
 }
 
 type OrigemWeb =

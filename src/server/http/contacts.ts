@@ -1,4 +1,5 @@
 import { cicloParaChegada } from "@/server/ciclos";
+import { eventIdCaptacao } from "@/server/attribution/conversions";
 import { recuperarSubmissaoParcial } from "@/server/submissao-recuperacao";
 import { conSesion } from "@/server/http/compartido";
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
@@ -255,9 +256,11 @@ export const POST = conSesion(async (session, req: Request) => {
     );
   }
 
+  let eventIdCanonico: string | null = null;
   if (body.data.submissionId) {
     // Oportunidade: a chegada entra no ciclo aberto do contato ou abre um novo (regra de ciclos.ts).
     const cicloId = await cicloParaChegada(orgId, inserted[0].id);
+    eventIdCanonico = eventIdCaptacao(orgId, cicloId);
     try {
       await db.insert(schema.leadSubmission).values({
         id: newId("leadsub"),
@@ -278,7 +281,7 @@ export const POST = conSesion(async (session, req: Request) => {
   }
 
   return Response.json(
-    { contact: serializeContact(inserted[0]), lead: { id: lead.id } },
+    { contact: serializeContact(inserted[0]), lead: { id: lead.id }, eventId: eventIdCanonico },
     { status: 201 }
   );
 });
