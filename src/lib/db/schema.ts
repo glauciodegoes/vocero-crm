@@ -1775,6 +1775,8 @@ export const leadSubmission = pgTable(
     submissionId: text("submission_id").notNull(),
     /** Identificador do evento do navegador (dataLayer/Pixel). Único por organização quando informado. */
     eventId: text("event_id"),
+    /** Oportunidad comercial (ciclo) a la que pertence esta submissão. */
+    commercialCycleId: text("commercial_cycle_id").references(() => commercialCycle.id, { onDelete: "set null" }),
     contactId: text("contact_id").references(() => contact.id, { onDelete: "set null" }),
     leadId: text("lead_id"),
     source: jsonb("source").$type<Record<string, unknown>>().notNull(),

@@ -1,3 +1,4 @@
+import { cicloParaChegada } from "@/server/ciclos";
 import { conSesion } from "@/server/http/compartido";
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -167,16 +168,15 @@ export const POST = conSesion(async (session, req: Request) => {
   const orgId = session.organizationId;
 
   // Idempotencia: un submissionId ya recibido devuelve el resultado anterior.
-  if (body.data.submissionId) {
+  // Deduplicação do evento: o mesmo eventId (ou submissionId) não cria segundo contato, lead nem oportunidade.
+  if (body.data.submissionId || body.data.eventId) {
+    const criterio = body.data.submissionId
+      ? eq(schema.leadSubmission.submissionId, body.data.submissionId)
+      : eq(schema.leadSubmission.eventId, body.data.eventId!);
     const previa = await db
       .select({ contactId: schema.leadSubmission.contactId, leadId: schema.leadSubmission.leadId })
       .from(schema.leadSubmission)
-      .where(
-        and(
-          eq(schema.leadSubmission.organizationId, orgId),
-          eq(schema.leadSubmission.submissionId, body.data.submissionId)
-        )
-      )
+      .where(and(eq(schema.leadSubmission.organizationId, orgId), criterio))
       .limit(1);
     if (previa[0]) {
       return Response.json(
@@ -239,12 +239,15 @@ export const POST = conSesion(async (session, req: Request) => {
   }
 
   if (body.data.submissionId) {
+    // Oportunidade: a chegada entra no ciclo aberto do contato ou abre um novo (regra de ciclos.ts).
+    const cicloId = await cicloParaChegada(orgId, inserted[0].id);
     try {
       await db.insert(schema.leadSubmission).values({
         id: newId("leadsub"),
         organizationId: orgId,
         submissionId: body.data.submissionId,
         eventId: body.data.eventId ?? null,
+        commercialCycleId: cicloId,
         contactId: inserted[0].id,
         leadId: lead.id,
         source: (body.data.attribution ?? {}) as Record<string, unknown>,
