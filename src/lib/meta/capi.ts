@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { graphRequest } from "@/lib/meta/client";
 
 /**
@@ -153,4 +154,64 @@ export function buildEventPayload(
   }
 
   return { data: [data], partner_agent: PARTNER_AGENT };
+}
+
+/**
+ * Evento de WEBSITE (dataset web da operação, ex.: "GD5 Ads | Conversões Web").
+ * Não usa ctwa_clid: identifica pelo teléfono/e-mail hasheados (SHA-256, normalizados)
+ * y por la URL de origen. Solo se llama con consentimiento de campañas registrado
+ * (la validación está en conversions.ts, no aquí).
+ */
+export type WebsiteEvent = {
+  eventName: string;
+  eventTime: number;
+  /** Identificador canónico de la oportunidad comercial (igual en retries y recuperaciones). */
+  eventId: string;
+  eventSourceUrl: string;
+  phone?: string | null;
+  email?: string | null;
+  customData?: Record<string, unknown>;
+};
+
+const sha256 = (valor: string) => createHash("sha256").update(valor).digest("hex");
+
+/** Teléfono solo con dígitos, con código de país 55 si faltar (Brasil). */
+export function normalizarTelefonoHash(telefone: string): string | null {
+  let d = telefone.replace(/\D/g, "");
+  if (d.length === 10 || d.length === 11) d = `55${d}`;
+  if (d.length < 12 || d.length > 15) return null;
+  return sha256(d);
+}
+
+export function buildWebsitePayload(event: WebsiteEvent): Record<string, unknown> {
+  const userData: Record<string, unknown> = {};
+  const ph = event.phone ? normalizarTelefonoHash(event.phone) : null;
+  if (ph) userData.ph = [ph];
+  if (event.email) userData.em = [sha256(event.email.trim().toLowerCase())];
+  const data: Record<string, unknown> = {
+    event_name: event.eventName,
+    event_time: event.eventTime,
+    event_id: event.eventId,
+    action_source: "website",
+    event_source_url: event.eventSourceUrl,
+    user_data: userData,
+  };
+  if (event.customData && Object.keys(event.customData).length > 0) data.custom_data = event.customData;
+  return { data: [data], partner_agent: PARTNER_AGENT };
+}
+
+export async function sendWebsiteEvent(input: {
+  datasetId: string;
+  token: string;
+  event: WebsiteEvent;
+}): Promise<CapiAck> {
+  const res = await graphRequest<{ events_received?: number; fbtrace_id?: string }>(
+    `${input.datasetId}/events`,
+    { method: "POST", token: input.token, body: buildWebsitePayload(input.event) }
+  );
+  const eventsReceived = res?.events_received ?? 0;
+  if (eventsReceived < 1) {
+    throw new Error(`Meta respondió 200 pero events_received=${eventsReceived} (evento web descartado; fbtrace_id: ${res?.fbtrace_id ?? "n/d"})`);
+  }
+  return { eventsReceived, fbTraceId: res?.fbtrace_id ?? null, raw: res };
 }

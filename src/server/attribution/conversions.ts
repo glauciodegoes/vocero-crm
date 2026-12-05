@@ -3,7 +3,7 @@ import { and, desc, eq, isNull, lte, or, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { scoped } from "@/lib/db/tenant";
-import { sendBusinessMessagingEvent } from "@/lib/meta/capi";
+import { sendBusinessMessagingEvent, sendWebsiteEvent } from "@/lib/meta/capi";
 import { getCredentialsByOrg } from "@/server/whatsapp/credentials";
 import { atribucionEnabled } from "@/server/attribution/flag";
 import { getCapiSettings } from "@/server/attribution/settings";
@@ -99,22 +99,117 @@ type FilaConversion = typeof schema.conversionEvent.$inferSelect;
 async function enviarEvento(event: FilaConversion): Promise<EmitOutcome> {
   const db = getDb();
   const { organizationId, conversationId, eventName } = event;
-  const attribution = await getAttributionForConversation(organizationId, conversationId);
-  const settings = await getCapiSettings(organizationId);
-  const credentials = await getCredentialsByOrg(organizationId);
 
-  if (!attribution?.ctwaClid || !settings || !credentials) {
+  // Guarda de homologação: CONVERSOES_ENVIO=simulado impede qualquer envio real (staging).
+  // Não grava "sent": a linha fica skipped com o motivo, para não haver conversão fictícia.
+  if (process.env.CONVERSOES_ENVIO === "simulado") {
     await db
       .update(schema.conversionEvent)
-      .set({
-        status: "skipped",
-        attributionId: attribution?.id ?? null,
-        error: !attribution?.ctwaClid ? NO_CLID_REASON : NOT_CONFIGURED_REASON,
-      })
+      .set({ status: "skipped", error: MOTIVO_AMBIENTE_SIMULADO, leaseUntil: null })
       .where(eq(schema.conversionEvent.id, event.id));
     return "skipped";
   }
 
+  const attribution = await getAttributionForConversation(organizationId, conversationId);
+  const settings = await getCapiSettings(organizationId);
+  const credentials = await getCredentialsByOrg(organizationId);
+
+  // Caminho 1: conversa com ctwa_clid (anúncio de WhatsApp) — business_messaging, como antes.
+  if (attribution?.ctwaClid && settings && credentials) {
+    return enviarBusinessMessaging(event, attribution, settings, credentials);
+  }
+
+  // Caminho 2: origem website (formulário do site) sem ctwa_clid — evento web, com consentimento de campanhas.
+  if (!attribution?.ctwaClid && settings) {
+    const origem = await origemWebsite(event);
+    if (!origem.ok) {
+      await db
+        .update(schema.conversionEvent)
+        .set({ status: "skipped", attributionId: null, error: origem.motivo, leaseUntil: null })
+        .where(eq(schema.conversionEvent.id, event.id));
+      return "skipped";
+    }
+    return enviarWebsite(event, settings, origem);
+  }
+
+  await db
+    .update(schema.conversionEvent)
+    .set({
+      status: "skipped",
+      attributionId: attribution?.id ?? null,
+      error: !attribution?.ctwaClid ? NO_CLID_REASON : NOT_CONFIGURED_REASON,
+      leaseUntil: null,
+    })
+    .where(eq(schema.conversionEvent.id, event.id));
+  return "skipped";
+}
+
+const MOTIVO_AMBIENTE_SIMULADO =
+  "ambiente de homologação (CONVERSOES_ENVIO=simulado): envio real bloqueado";
+
+/** Nome do evento web: a Assessoria reporta "Lead" para a qualificação; a compra segue "Purchase". */
+function nomeEventoWeb(eventName: string): string {
+  return eventName === QUALIFIED_EVENT ? "Lead" : eventName;
+}
+
+type OrigemWeb =
+  | { ok: true; eventSourceUrl: string; phone: string | null; email: string | null }
+  | { ok: false; motivo: string };
+
+/**
+ * Resolve a origem web de uma conversão sem ctwa_clid. Exige, no formulário do contato:
+ * consentimento de privacidade, consentimento de CAMPANHAS (rastreamento publicitário — distinto do
+ * consentimento de contato) e URL de origem do site. Ausência de qualquer um = não envia, sem presumir.
+ */
+async function origemWebsite(event: FilaConversion): Promise<OrigemWeb> {
+  const db = getDb();
+  const conv = await db
+    .select({ contactId: schema.conversation.contactId })
+    .from(schema.conversation)
+    .where(eq(schema.conversation.id, event.conversationId))
+    .limit(1);
+  const contactId = conv[0]?.contactId ?? null;
+  if (!contactId) return { ok: false, motivo: `${NO_CLID_REASON}; contato da conversa não encontrado` };
+
+  const subs = await db
+    .select()
+    .from(schema.leadSubmission)
+    .where(and(eq(schema.leadSubmission.organizationId, event.organizationId), eq(schema.leadSubmission.contactId, contactId)))
+    .orderBy(
+      sql`(${schema.leadSubmission.commercialCycleId} = ${event.commercialCycleId ?? null}) desc nulls last`,
+      desc(schema.leadSubmission.receivedAt)
+    )
+    .limit(1);
+  const sub = subs[0];
+  if (!sub) return { ok: false, motivo: `${NO_CLID_REASON}; sem formulário do site associado ao contato` };
+
+  const consent = (sub.consent ?? {}) as Record<string, unknown>;
+  if (consent.privacy_acknowledged !== true) {
+    return { ok: false, motivo: "sin ctwa_clid: formulario sin reconocimiento de privacidad registrado; no se envía" };
+  }
+  if (consent.campaigns !== true) {
+    return { ok: false, motivo: "sin ctwa_clid: sin consentimiento de campañas registrado; evento web no enviado" };
+  }
+  const source = (sub.source ?? {}) as Record<string, unknown>;
+  const url = typeof source.page_url === "string" ? source.page_url : "";
+  if (!url.startsWith("https://gd5.com.br/")) {
+    return { ok: false, motivo: "sin ctwa_clid: URL de origen del formulario ausente o fuera del sitio" };
+  }
+  const answers = (sub.answers ?? {}) as Record<string, unknown>;
+  const phone = typeof answers.phone === "string" ? answers.phone : null;
+  const email = typeof answers.email === "string" ? answers.email : null;
+  if (!phone && !email) return { ok: false, motivo: "sin ctwa_clid: sin teléfono ni e-mail para identificar el evento web" };
+  return { ok: true, eventSourceUrl: url, phone, email };
+}
+
+async function enviarBusinessMessaging(
+  event: FilaConversion,
+  attribution: { id: string; ctwaClid: string | null },
+  settings: { datasetId: string; token: string },
+  credentials: { wabaId: string }
+): Promise<EmitOutcome> {
+  const db = getDb();
+  const { eventName, conversationId } = event;
   try {
     const ack = await sendBusinessMessagingEvent({
       datasetId: settings.datasetId,
@@ -122,38 +217,67 @@ async function enviarEvento(event: FilaConversion): Promise<EmitOutcome> {
       event: {
         eventName,
         eventTime: Math.floor(Date.now() / 1000),
-        ctwaClid: attribution.ctwaClid,
+        ctwaClid: attribution.ctwaClid!,
         wabaId: credentials.wabaId,
         customData: event.customData ?? undefined,
         eventId: event.eventId ?? undefined,
       },
     });
-    await db
-      .update(schema.conversionEvent)
-      .set({
-        status: "sent",
-        attributionId: attribution.id,
-        sentAt: new Date(),
-        fbTraceId: ack.fbTraceId,
-        error: null,
-        leaseUntil: null,
-      })
-      .where(eq(schema.conversionEvent.id, event.id));
+    await marcarEnviada(event.id, attribution.id, ack.fbTraceId);
     return "sent";
   } catch (err) {
-    const classe = classificarErroEnvio(err);
-    await db
-      .update(schema.conversionEvent)
-      .set({
-        status: "failed",
-        attributionId: attribution.id,
-        error: `[${classe}] ${err instanceof Error ? err.message : String(err)}`,
-        leaseUntil: null,
-      })
-      .where(eq(schema.conversionEvent.id, event.id));
+    await marcarFalha(event.id, attribution.id, err);
     console.warn(`[capi] fallo al reportar ${eventName} de ${conversationId}: ${err}`);
     return "failed";
   }
+}
+
+async function enviarWebsite(
+  event: FilaConversion,
+  settings: { datasetId: string; token: string },
+  origem: { eventSourceUrl: string; phone: string | null; email: string | null }
+): Promise<EmitOutcome> {
+  try {
+    const ack = await sendWebsiteEvent({
+      datasetId: settings.datasetId,
+      token: settings.token,
+      event: {
+        eventName: nomeEventoWeb(event.eventName),
+        eventTime: Math.floor(Date.now() / 1000),
+        eventId: event.eventId ?? "",
+        eventSourceUrl: origem.eventSourceUrl,
+        phone: origem.phone,
+        email: origem.email,
+        customData: event.customData ?? undefined,
+      },
+    });
+    await marcarEnviada(event.id, null, ack.fbTraceId);
+    return "sent";
+  } catch (err) {
+    await marcarFalha(event.id, null, err);
+    console.warn(`[capi] fallo al reportar web ${event.eventName} de ${event.conversationId}: ${err}`);
+    return "failed";
+  }
+}
+
+async function marcarEnviada(id: string, attributionId: string | null, fbTraceId: string | null) {
+  await getDb()
+    .update(schema.conversionEvent)
+    .set({ status: "sent", attributionId, sentAt: new Date(), fbTraceId, error: null, leaseUntil: null })
+    .where(eq(schema.conversionEvent.id, id));
+}
+
+async function marcarFalha(id: string, attributionId: string | null, err: unknown) {
+  const classe = classificarErroEnvio(err);
+  await getDb()
+    .update(schema.conversionEvent)
+    .set({
+      status: "failed",
+      attributionId,
+      error: `[${classe}] ${err instanceof Error ? err.message : String(err)}`,
+      leaseUntil: null,
+    })
+    .where(eq(schema.conversionEvent.id, id));
 }
 
 /**
