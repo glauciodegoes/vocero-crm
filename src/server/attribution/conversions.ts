@@ -98,7 +98,7 @@ type FilaConversion = typeof schema.conversionEvent.$inferSelect;
  */
 async function enviarEvento(event: FilaConversion): Promise<EmitOutcome> {
   const db = getDb();
-  const { organizationId, conversationId, eventName } = event;
+  const { organizationId, conversationId } = event;
 
   // Guarda de homologação: CONVERSOES_ENVIO=simulado impede qualquer envio real (staging).
   // Não grava "sent": a linha fica skipped com o motivo, para não haver conversão fictícia.
@@ -208,7 +208,6 @@ async function enviarBusinessMessaging(
   settings: { datasetId: string; token: string },
   credentials: { wabaId: string }
 ): Promise<EmitOutcome> {
-  const db = getDb();
   const { eventName, conversationId } = event;
   try {
     const ack = await sendBusinessMessagingEvent({
