@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lte, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
@@ -106,7 +106,7 @@ export async function registrarAtividade(
   const existente = await buscarPorSubmissao(organizationId, input.submissionId);
   if (existente) {
     // Reenvio: garante a oportunidade (submissão + Lead) de atividades criadas antes desta regra. Idempotente.
-    const eventId = existente.cycleId ? await registrarOportunidade(organizationId, contactId, existente.leadId, existente.cycleId, input, now) : null;
+    const eventId = await resolverOportunidadeExistente(organizationId, contactId, existente, input, now);
     return { id: existente.id, leadId: existente.leadId, duplicate: true, notified: existente.teamNotifiedAt !== null, eventId };
   }
 
@@ -144,7 +144,7 @@ export async function registrarAtividade(
     // Corrida com outro envio da mesma submissão: o outro já registrou.
     const vencedor = await buscarPorSubmissao(organizationId, input.submissionId);
     if (!vencedor) throw new AtividadeError(409, "conflict", "Submissão em processamento");
-    const eventId = vencedor.cycleId ? await registrarOportunidade(organizationId, contactId, vencedor.leadId, vencedor.cycleId, input, now) : null;
+    const eventId = await resolverOportunidadeExistente(organizationId, contactId, vencedor, input, now);
     return { id: vencedor.id, leadId: vencedor.leadId, duplicate: true, notified: vencedor.teamNotifiedAt !== null, eventId };
   }
 
@@ -212,12 +212,55 @@ async function registrarOportunidade(
   return eventIdCaptacao(organizationId, cicloId);
 }
 
+/**
+ * Recupera a oportunidade de uma atividade já existente (criada antes da regra de oportunidade).
+ * Só associa a um ciclo que cubra a data em que a atividade ocorreu; nunca cria ciclo retroativo.
+ * Sem ciclo que cubra a data, devolve null: a atividade continua registrada, sem Lead novo.
+ */
+async function resolverOportunidadeExistente(
+  organizationId: string,
+  contactId: string,
+  existente: { id: string; leadId: string | null; cycleId: string | null; occurredAt: Date },
+  input: AtividadeInput,
+  now: Date
+): Promise<string | null> {
+  let cicloId = existente.cycleId;
+  if (!cicloId) {
+    cicloId = await cicloQueCobre(organizationId, contactId, existente.occurredAt);
+    if (!cicloId) return null;
+    // Idempotente: só grava se ainda não houver ciclo (reenvios concorrentes não sobrescrevem).
+    await getDb()
+      .update(schema.commercialActivity)
+      .set({ cycleId: cicloId })
+      .where(and(eq(schema.commercialActivity.id, existente.id), isNull(schema.commercialActivity.cycleId)));
+  }
+  return registrarOportunidade(organizationId, contactId, existente.leadId, cicloId, input, now);
+}
+
+async function cicloQueCobre(organizationId: string, contactId: string, instante: Date): Promise<string | null> {
+  const c = schema.commercialCycle;
+  const [ciclo] = await getDb()
+    .select({ id: c.id })
+    .from(c)
+    .where(
+      scoped(
+        c.organizationId,
+        organizationId,
+        and(eq(c.contactId, contactId), lte(c.openedAt, instante), or(isNull(c.closedAt), gt(c.closedAt, instante)))
+      )
+    )
+    .orderBy(desc(c.openedAt))
+    .limit(1);
+  return ciclo?.id ?? null;
+}
+
 async function buscarPorSubmissao(organizationId: string, submissionId: string) {
   const [fila] = await getDb()
     .select({
       id: schema.commercialActivity.id,
       leadId: schema.commercialActivity.leadId,
       cycleId: schema.commercialActivity.cycleId,
+      occurredAt: schema.commercialActivity.occurredAt,
       teamNotifiedAt: schema.commercialActivity.teamNotifiedAt,
     })
     .from(schema.commercialActivity)
