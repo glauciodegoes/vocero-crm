@@ -1,4 +1,5 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { createHash } from "node:crypto";
+import { and, desc, eq, gt, isNull, lte, or, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { scoped } from "@/lib/db/tenant";
@@ -60,6 +61,9 @@ export async function emitConversion(
         conversationId,
         eventName,
         commercialCycleId,
+        eventId: eventIdEstavel(organizationId, commercialCycleId, conversationId, eventName),
+        customData: customData ?? null,
+        leaseUntil: new Date(Date.now() + LEASE_ENVIO_MS),
       })
       .onConflictDoNothing(
         commercialCycleId
@@ -77,7 +81,7 @@ export async function emitConversion(
     const event = inserted[0];
     if (!event) return "dedup";
 
-    return enviarEvento(event, customData);
+    return enviarEvento(event);
   } catch (err) {
     // Best-effort absoluto: ni siquiera un fallo de la base puede tumbar a
     // quien nos llamó (mover un lead de etapa).
@@ -92,10 +96,7 @@ type FilaConversion = typeof schema.conversionEvent.$inferSelect;
  * Envía una fila ya insertada (status pending/failed) y deja su desenlace.
  * Lo usan la emisión inicial y el reenvío de fallidas; no crea filas.
  */
-async function enviarEvento(
-  event: FilaConversion,
-  customData?: Record<string, unknown>
-): Promise<EmitOutcome> {
+async function enviarEvento(event: FilaConversion): Promise<EmitOutcome> {
   const db = getDb();
   const { organizationId, conversationId, eventName } = event;
   const attribution = await getAttributionForConversation(organizationId, conversationId);
@@ -123,7 +124,8 @@ async function enviarEvento(
         eventTime: Math.floor(Date.now() / 1000),
         ctwaClid: attribution.ctwaClid,
         wabaId: credentials.wabaId,
-        customData,
+        customData: event.customData ?? undefined,
+        eventId: event.eventId ?? undefined,
       },
     });
     await db
@@ -134,16 +136,19 @@ async function enviarEvento(
         sentAt: new Date(),
         fbTraceId: ack.fbTraceId,
         error: null,
+        leaseUntil: null,
       })
       .where(eq(schema.conversionEvent.id, event.id));
     return "sent";
   } catch (err) {
+    const classe = classificarErroEnvio(err);
     await db
       .update(schema.conversionEvent)
       .set({
         status: "failed",
         attributionId: attribution.id,
-        error: err instanceof Error ? err.message : String(err),
+        error: `[${classe}] ${err instanceof Error ? err.message : String(err)}`,
+        leaseUntil: null,
       })
       .where(eq(schema.conversionEvent.id, event.id));
     console.warn(`[capi] fallo al reportar ${eventName} de ${conversationId}: ${err}`);
@@ -151,30 +156,65 @@ async function enviarEvento(
   }
 }
 
-/** Ventana en la que una conversión fallida todavía se reintenta. */
+/**
+ * Ventana de reenvio: 24 h desde a criação da conversão. Dentro dela o mesmo `event_id`
+ * é reenviado; fora dela a conversão fica `failed` para revisão manual (não se envia algo antigo).
+ */
 export const VENTANA_REENVIO_HORAS = 24;
+/** Lease do envio: tempo máximo que um worker pode segurar uma linha antes de ela virar órfã. */
+export const LEASE_ENVIO_MS = 2 * 60 * 1000;
 
 /**
- * Reenvía conversiones `failed` (sin acuse) de la organización dentro de la ventana.
- * Cada fila se reclama con un UPDATE condicional (`failed` → `pending`): dos ejecuciones
- * concurrentes no envían la misma conversión dos veces. Las `sent` nunca se reenvían.
- * Limitación: una fila que quede en `pending` por caída del proceso no se reclama aquí.
+ * Classifica o erro do envio para decidir o reenvio:
+ * - `permanente`: Meta recusou o evento (token inválido, 4xx de validação, 200 com events_received=0).
+ *   Não é reenviada, para não insistir em algo que vai falhar de novo.
+ * - `ambigua`: timeout ou conexão cortada; o evento pode ter sido aceito. Reenvia com o MESMO
+ *   event_id, para que a deduplicação do Meta impeça a dupla contagem.
+ * - `temporaria`: erro de servidor ou rede; reenvia.
+ */
+export function classificarErroEnvio(err: unknown): "permanente" | "ambigua" | "temporaria" {
+  const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  if (/events_received=0|token|oauth|\b(400|401|403)\b|inválid|invalid|no está en el catálogo/.test(msg)) return "permanente";
+  if (/timeout|timed out|econnreset|socket hang up|aborted/.test(msg)) return "ambigua";
+  return "temporaria";
+}
+
+/** Identificador estável por oportunidade (ou conversa, sem ciclo) e evento: igual em retries e recuperações. */
+export function eventIdEstavel(
+  organizationId: string,
+  commercialCycleId: string | null,
+  conversationId: string,
+  eventName: string
+): string {
+  const chave = [organizationId, commercialCycleId ?? `conv:${conversationId}`, eventName].join("|");
+  return `gd5c-${createHash("sha256").update(chave).digest("hex").slice(0, 32)}`;
+}
+
+/**
+ * Reenvia conversões `failed` (não permanentes) e linhas `pending` órfãs (lease vencido) da
+ * organização, dentro da janela. Claim atômico com lease: duas execuções concorrentes não
+ * enviam a mesma linha. `sent` nunca é reenviada.
  */
 export async function reenviarConversoesFalhas(
   organizationId: string,
   limite = 20
-): Promise<{ tentadas: number; enviadas: number; falharam: number }> {
+): Promise<{ tentadas: number; enviadas: number; falharam: number; orfasReclamadas: number }> {
   const db = getDb();
   const ce = schema.conversionEvent;
+  const agora = sql`now()`;
+  const janela = sql`${ce.createdAt} > now() - interval '${sql.raw(String(VENTANA_REENVIO_HORAS))} hours'`;
   const candidatas = await db
     .select()
     .from(ce)
     .where(
       and(
         eq(ce.organizationId, organizationId),
-        eq(ce.status, "failed"),
-        sql`${ce.sentAt} is null`,
-        sql`${ce.createdAt} > now() - interval '${sql.raw(String(VENTANA_REENVIO_HORAS))} hours'`
+        isNull(ce.sentAt),
+        janela,
+        or(
+          and(eq(ce.status, "failed"), sql`(${ce.error} is null or ${ce.error} not like '[permanente]%')`),
+          and(eq(ce.status, "pending"), or(isNull(ce.leaseUntil), lte(ce.leaseUntil, agora)))
+        )
       )
     )
     .orderBy(ce.createdAt)
@@ -183,19 +223,30 @@ export async function reenviarConversoesFalhas(
   let tentadas = 0;
   let enviadas = 0;
   let falharam = 0;
+  let orfasReclamadas = 0;
   for (const c of candidatas) {
+    const orfa = c.status === "pending";
     const reclamada = await db
       .update(ce)
-      .set({ status: "pending" })
-      .where(and(eq(ce.id, c.id), eq(ce.status, "failed")))
+      .set({ status: "pending", leaseUntil: new Date(Date.now() + LEASE_ENVIO_MS) })
+      .where(
+        and(
+          eq(ce.id, c.id),
+          isNull(ce.sentAt),
+          orfa
+            ? and(eq(ce.status, "pending"), or(isNull(ce.leaseUntil), lte(ce.leaseUntil, agora)))
+            : eq(ce.status, "failed")
+        )
+      )
       .returning();
     if (!reclamada[0]) continue;
     tentadas++;
+    if (orfa) orfasReclamadas++;
     const desenlace = await enviarEvento(reclamada[0]);
     if (desenlace === "sent") enviadas++;
     if (desenlace === "failed") falharam++;
   }
-  return { tentadas, enviadas, falharam };
+  return { tentadas, enviadas, falharam, orfasReclamadas };
 }
 
 /**

@@ -1169,8 +1169,17 @@ export const conversionEvent = pgTable(
     fbTraceId: text("fb_trace_id"),
     sentAt: timestamp("sent_at"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
+    /** Valor original de la conversión (0040). Nulo en filas anteriores: el reenvío no lo inventa. */
+    customData: jsonb("custom_data").$type<Record<string, unknown> | null>(),
+    /** Identificador estable del evento (0040), enviado a Meta; igual en retries y recuperaciones. */
+    eventId: text("event_id"),
+    /** Claim de reenvío (0040): una fila pending con lease vencido es huérfana y puede reclamarse. */
+    leaseUntil: timestamp("lease_until"),
   },
   (t) => [
+    uniqueIndex("conversion_event_org_event_id_uq")
+      .on(t.organizationId, t.eventId)
+      .where(sql`${t.eventId} is not null`),
     // El dedup ES este índice: la fila se inserta ANTES de hablar con Meta y
     // con ON CONFLICT DO NOTHING. Dos movimientos simultáneos del mismo lead
     // no pueden mandar dos compras.

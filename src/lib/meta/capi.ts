@@ -31,6 +31,8 @@ export type BusinessMessagingEvent = {
    * cumplibles se queda en cero para siempre, sin decir por qué.
    */
   customData?: Record<string, unknown>;
+  /** Identificador del evento para deduplicación en Meta (estable por conversión). */
+  eventId?: string;
 };
 
 /**
@@ -133,6 +135,7 @@ export function buildEventPayload(
   const data: Record<string, unknown> = {
     event_name: event.eventName,
     event_time: event.eventTime,
+    ...(event.eventId ? { event_id: event.eventId } : {}),
     action_source: "business_messaging",
     messaging_channel: "whatsapp",
     // Hacia Meta NO viaja teléfono, nombre ni texto del contacto: solo el
