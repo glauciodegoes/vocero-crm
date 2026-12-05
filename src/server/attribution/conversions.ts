@@ -77,68 +77,125 @@ export async function emitConversion(
     const event = inserted[0];
     if (!event) return "dedup";
 
-    const attribution = await getAttributionForConversation(
-      organizationId,
-      conversationId
-    );
-    const settings = await getCapiSettings(organizationId);
-    const credentials = await getCredentialsByOrg(organizationId);
-
-    if (!attribution?.ctwaClid || !settings || !credentials) {
-      await db
-        .update(schema.conversionEvent)
-        .set({
-          status: "skipped",
-          attributionId: attribution?.id ?? null,
-          error: !attribution?.ctwaClid ? NO_CLID_REASON : NOT_CONFIGURED_REASON,
-        })
-        .where(eq(schema.conversionEvent.id, event.id));
-      return "skipped";
-    }
-
-    try {
-      const ack = await sendBusinessMessagingEvent({
-        datasetId: settings.datasetId,
-        token: settings.token,
-        event: {
-          eventName,
-          eventTime: Math.floor(Date.now() / 1000),
-          ctwaClid: attribution.ctwaClid,
-          wabaId: credentials.wabaId,
-          customData,
-        },
-      });
-      await db
-        .update(schema.conversionEvent)
-        .set({
-          status: "sent",
-          attributionId: attribution.id,
-          sentAt: new Date(),
-          fbTraceId: ack.fbTraceId,
-          error: null,
-        })
-        .where(eq(schema.conversionEvent.id, event.id));
-      return "sent";
-    } catch (err) {
-      await db
-        .update(schema.conversionEvent)
-        .set({
-          status: "failed",
-          attributionId: attribution.id,
-          error: err instanceof Error ? err.message : String(err),
-        })
-        .where(eq(schema.conversionEvent.id, event.id));
-      console.warn(
-        `[capi] fallo al reportar ${eventName} de ${conversationId}: ${err}`
-      );
-      return "failed";
-    }
+    return enviarEvento(event, customData);
   } catch (err) {
     // Best-effort absoluto: ni siquiera un fallo de la base puede tumbar a
     // quien nos llamó (mover un lead de etapa).
     console.warn(`[capi] emitConversion(${eventName}) falló: ${err}`);
     return "error";
   }
+}
+
+type FilaConversion = typeof schema.conversionEvent.$inferSelect;
+
+/**
+ * Envía una fila ya insertada (status pending/failed) y deja su desenlace.
+ * Lo usan la emisión inicial y el reenvío de fallidas; no crea filas.
+ */
+async function enviarEvento(
+  event: FilaConversion,
+  customData?: Record<string, unknown>
+): Promise<EmitOutcome> {
+  const db = getDb();
+  const { organizationId, conversationId, eventName } = event;
+  const attribution = await getAttributionForConversation(organizationId, conversationId);
+  const settings = await getCapiSettings(organizationId);
+  const credentials = await getCredentialsByOrg(organizationId);
+
+  if (!attribution?.ctwaClid || !settings || !credentials) {
+    await db
+      .update(schema.conversionEvent)
+      .set({
+        status: "skipped",
+        attributionId: attribution?.id ?? null,
+        error: !attribution?.ctwaClid ? NO_CLID_REASON : NOT_CONFIGURED_REASON,
+      })
+      .where(eq(schema.conversionEvent.id, event.id));
+    return "skipped";
+  }
+
+  try {
+    const ack = await sendBusinessMessagingEvent({
+      datasetId: settings.datasetId,
+      token: settings.token,
+      event: {
+        eventName,
+        eventTime: Math.floor(Date.now() / 1000),
+        ctwaClid: attribution.ctwaClid,
+        wabaId: credentials.wabaId,
+        customData,
+      },
+    });
+    await db
+      .update(schema.conversionEvent)
+      .set({
+        status: "sent",
+        attributionId: attribution.id,
+        sentAt: new Date(),
+        fbTraceId: ack.fbTraceId,
+        error: null,
+      })
+      .where(eq(schema.conversionEvent.id, event.id));
+    return "sent";
+  } catch (err) {
+    await db
+      .update(schema.conversionEvent)
+      .set({
+        status: "failed",
+        attributionId: attribution.id,
+        error: err instanceof Error ? err.message : String(err),
+      })
+      .where(eq(schema.conversionEvent.id, event.id));
+    console.warn(`[capi] fallo al reportar ${eventName} de ${conversationId}: ${err}`);
+    return "failed";
+  }
+}
+
+/** Ventana en la que una conversión fallida todavía se reintenta. */
+export const VENTANA_REENVIO_HORAS = 24;
+
+/**
+ * Reenvía conversiones `failed` (sin acuse) de la organización dentro de la ventana.
+ * Cada fila se reclama con un UPDATE condicional (`failed` → `pending`): dos ejecuciones
+ * concurrentes no envían la misma conversión dos veces. Las `sent` nunca se reenvían.
+ * Limitación: una fila que quede en `pending` por caída del proceso no se reclama aquí.
+ */
+export async function reenviarConversoesFalhas(
+  organizationId: string,
+  limite = 20
+): Promise<{ tentadas: number; enviadas: number; falharam: number }> {
+  const db = getDb();
+  const ce = schema.conversionEvent;
+  const candidatas = await db
+    .select()
+    .from(ce)
+    .where(
+      and(
+        eq(ce.organizationId, organizationId),
+        eq(ce.status, "failed"),
+        sql`${ce.sentAt} is null`,
+        sql`${ce.createdAt} > now() - interval '${sql.raw(String(VENTANA_REENVIO_HORAS))} hours'`
+      )
+    )
+    .orderBy(ce.createdAt)
+    .limit(limite);
+
+  let tentadas = 0;
+  let enviadas = 0;
+  let falharam = 0;
+  for (const c of candidatas) {
+    const reclamada = await db
+      .update(ce)
+      .set({ status: "pending" })
+      .where(and(eq(ce.id, c.id), eq(ce.status, "failed")))
+      .returning();
+    if (!reclamada[0]) continue;
+    tentadas++;
+    const desenlace = await enviarEvento(reclamada[0]);
+    if (desenlace === "sent") enviadas++;
+    if (desenlace === "failed") falharam++;
+  }
+  return { tentadas, enviadas, falharam };
 }
 
 /**
