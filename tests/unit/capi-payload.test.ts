@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * 016 — El evento que sale hacia Meta.
@@ -26,7 +26,11 @@ const EVENT = {
   wabaId: "WABA-1",
 };
 
+// Guarda fail-closed (737b6f6): sem CONVERSOES_ENVIO=real nenhum evento sai.
+// Aqui o transporte está mockado; habilitar "real" só permite testar o payload e o acuse.
+const ENVIO_ORIGINAL = process.env.CONVERSOES_ENVIO;
 beforeEach(() => {
+  process.env.CONVERSOES_ENVIO = "real";
   graphRequest.mockReset();
 });
 
@@ -161,5 +165,28 @@ describe("el acuse de Meta", () => {
         event: EVENT,
       })
     ).rejects.toThrow(/events_received=0/);
+  });
+});
+
+describe("guarda fail-closed do envio", () => {
+  afterEach(() => {
+    if (ENVIO_ORIGINAL === undefined) delete process.env.CONVERSOES_ENVIO;
+    else process.env.CONVERSOES_ENVIO = ENVIO_ORIGINAL;
+  });
+
+  it("com CONVERSOES_ENVIO=simulado nenhum evento sai para a rede", async () => {
+    process.env.CONVERSOES_ENVIO = "simulado";
+    await expect(
+      sendBusinessMessagingEvent({ datasetId: "ds_1", token: "tok", event: EVENT })
+    ).rejects.toThrow(/envio real bloqueado/);
+    expect(graphRequest).not.toHaveBeenCalled();
+  });
+
+  it("com a variável ausente também não envia", async () => {
+    delete process.env.CONVERSOES_ENVIO;
+    await expect(
+      sendBusinessMessagingEvent({ datasetId: "ds_1", token: "tok", event: EVENT })
+    ).rejects.toThrow(/envio real bloqueado/);
+    expect(graphRequest).not.toHaveBeenCalled();
   });
 });
