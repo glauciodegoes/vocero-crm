@@ -53,9 +53,9 @@ describe("P0.5 — evento e submissão associados à oportunidade", () => {
     const cicloId = await cicloParaChegada(ORG, CT_B, new Date());
     await db().insert(schema.leadSubmission).values(linhaSubmissao("ls_assoc_1", "sub-p05-0001", "evt-p05-0001", cicloId, CT_B));
     const [linha] = await db().select().from(schema.leadSubmission).where(eq(schema.leadSubmission.id, "ls_assoc_1"));
-    expect(linha.eventId).toBe("evt-p05-0001");
-    expect(linha.commercialCycleId).toBe(cicloId);
-    expect(linha.submissionId).toBe("sub-p05-0001");
+    expect(linha!.eventId).toBe("evt-p05-0001");
+    expect(linha!.commercialCycleId).toBe(cicloId);
+    expect(linha!.submissionId).toBe("sub-p05-0001");
   });
 });
 
@@ -73,7 +73,7 @@ describe("P0.5 — deduplicação e retries (transações desfeitas)", () => {
     expect(rejeitadas.every((r) => String((r.reason as { code?: string; cause?: { code?: string } }).cause?.code ?? (r.reason as { code?: string }).code) === "23505")).toBe(true);
     const contagem = await db().select({ n: sql<number>`count(*)::int` }).from(schema.leadSubmission)
       .where(and(eq(schema.leadSubmission.organizationId, ORG), eq(schema.leadSubmission.eventId, "evt-conc-0001")));
-    expect(contagem[0].n).toBe(1);
+    expect(contagem[0]!.n).toBe(1);
   });
 
   it("reenvio do mesmo event_id dentro da transação é rejeitado e a transação é desfeita", async () => {

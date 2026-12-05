@@ -52,12 +52,12 @@ describe("P0.5 — recuperação de falha parcial", () => {
     const r = await recuperarSubmissaoParcial(base("sub-recup-0001", "evt-recup-0001"));
     expect(r).not.toBeNull();
     expect(r!.contactId).toBe("ct_p05_recup");
-    expect(r!.leadId).toBe(leadAntes.id);
+    expect(r!.leadId).toBe(leadAntes!.id);
     const [linha] = await submissoes("sub-recup-0001");
-    expect(linha.eventId).toBe("evt-recup-0001");
-    expect(linha.commercialCycleId).toBe(r!.cicloId);
-    expect(linha.contactId).toBe("ct_p05_recup");
-    expect(linha.leadId).toBe(leadAntes.id);
+    expect(linha!.eventId).toBe("evt-recup-0001");
+    expect(linha!.commercialCycleId).toBe(r!.cicloId);
+    expect(linha!.contactId).toBe("ct_p05_recup");
+    expect(linha!.leadId).toBe(leadAntes!.id);
     const leads = await db().select({ id: schema.lead.id }).from(schema.lead).where(eq(schema.lead.contactId, "ct_p05_recup"));
     expect(leads).toHaveLength(1);
   });
@@ -86,6 +86,6 @@ describe("P0.5 — recuperação de falha parcial", () => {
     expect(await submissoes("sub-recup-0004")).toHaveLength(1);
     const ciclo = await cicloParaChegada(ORG, "ct_p05_recup");
     const [linha] = await submissoes("sub-recup-0004");
-    expect(linha.commercialCycleId).toBe(ciclo);
+    expect(linha!.commercialCycleId).toBe(ciclo);
   });
 });

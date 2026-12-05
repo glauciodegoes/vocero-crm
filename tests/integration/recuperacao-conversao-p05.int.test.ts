@@ -55,10 +55,10 @@ describe("P0.5 — prevenção de conversões fictícias", () => {
     expect(resultado).toBe("skipped");
     const [linha] = await db().select().from(schema.conversionEvent)
       .where(and(eq(schema.conversionEvent.organizationId, ORG), eq(schema.conversionEvent.commercialCycleId, ciclo)));
-    expect(linha.status).toBe("skipped");
-    expect(linha.error).toBeTruthy();
-    expect(linha.sentAt).toBeNull();
-    expect(linha.fbTraceId).toBeNull();
+    expect(linha!.status).toBe("skipped");
+    expect(linha!.error).toBeTruthy();
+    expect(linha!.sentAt).toBeNull();
+    expect(linha!.fbTraceId).toBeNull();
   });
 
   it("cinco emissões simultâneas da mesma oportunidade geram uma única linha (dedup por ciclo)", async () => {
