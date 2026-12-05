@@ -7,6 +7,7 @@ import { publish } from "@/server/events/bus";
 import { cicloParaChegada } from "@/server/ciclos";
 import { garantirConversaFormulario } from "@/server/formulario/conversa";
 import { emitirLeadCaptacao, eventIdCaptacao } from "@/server/attribution/conversions";
+import { gravarComEventoCanonico } from "@/server/lead-submission-evento";
 
 /**
  * Atividades comerciais: solicitações legítimas de um contato que já tem lead.
@@ -182,29 +183,31 @@ async function registrarOportunidade(
   now: Date
 ): Promise<string> {
   const db = getDb();
-  const novos = await db
-    .insert(schema.leadSubmission)
-    .values({
-      id: newId("leadsub"),
-      organizationId,
-      submissionId: input.submissionId,
-      eventId: null,
-      commercialCycleId: cicloId,
-      contactId,
-      leadId,
-      source: (input.attribution ?? {}) as Record<string, unknown>,
-      consent: (input.consent ?? {}) as Record<string, unknown>,
-      answers: {
-        name: input.data?.name ?? null,
-        company: input.data?.company ?? null,
-        email: input.data?.email ?? null,
-        phone: null,
-      },
-    })
-    .onConflictDoNothing({
-      target: [schema.leadSubmission.organizationId, schema.leadSubmission.submissionId],
-    })
-    .returning({ id: schema.leadSubmission.id });
+  const novos = await gravarComEventoCanonico(eventIdCaptacao(organizationId, cicloId), (eventId) =>
+    db
+      .insert(schema.leadSubmission)
+      .values({
+        id: newId("leadsub"),
+        organizationId,
+        submissionId: input.submissionId,
+        eventId,
+        commercialCycleId: cicloId,
+        contactId,
+        leadId,
+        source: (input.attribution ?? {}) as Record<string, unknown>,
+        consent: (input.consent ?? {}) as Record<string, unknown>,
+        answers: {
+          name: input.data?.name ?? null,
+          company: input.data?.company ?? null,
+          email: input.data?.email ?? null,
+          phone: null,
+        },
+      })
+      .onConflictDoNothing({
+        target: [schema.leadSubmission.organizationId, schema.leadSubmission.submissionId],
+      })
+      .returning({ id: schema.leadSubmission.id })
+  );
   if (novos.length > 0) {
     const conversa = await garantirConversaFormulario(organizationId, contactId, now);
     if (conversa) void emitirLeadCaptacao(organizationId, conversa.id, cicloId);

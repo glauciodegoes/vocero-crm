@@ -3,6 +3,8 @@ import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { cicloParaChegada } from "@/server/ciclos";
 import { createLeadForContact } from "@/server/inbox/lead-activity";
+import { eventIdCaptacao } from "@/server/attribution/conversions";
+import { gravarComEventoCanonico } from "@/server/lead-submission-evento";
 
 export type SubmissaoRecuperada = { contactId: string; leadId: string | null; cicloId: string };
 
@@ -60,18 +62,20 @@ export async function recuperarSubmissaoParcial(input: {
 
   const cicloId = await cicloParaChegada(org, contato.id);
   try {
-    await db.insert(schema.leadSubmission).values({
-      id: newId("leadsub"),
-      organizationId: org,
-      submissionId: input.submissionId,
-      eventId: input.eventId ?? null,
-      commercialCycleId: cicloId,
-      contactId: contato.id,
-      leadId,
-      source: input.source,
-      consent: input.consent,
-      answers: input.answers,
-    });
+    await gravarComEventoCanonico(eventIdCaptacao(org, cicloId), (eventId) =>
+      db.insert(schema.leadSubmission).values({
+        id: newId("leadsub"),
+        organizationId: org,
+        submissionId: input.submissionId,
+        eventId,
+        commercialCycleId: cicloId,
+        contactId: contato.id,
+        leadId,
+        source: input.source,
+        consent: input.consent,
+        answers: input.answers,
+      })
+    );
   } catch (err) {
     // Corrida com outro reenvio do mesmo evento ou submissão: quem ganhou já gravou.
     if (String((err as { code?: string; cause?: { code?: string } })?.cause?.code ?? (err as { code?: string })?.code ?? "") === "23505") return null;

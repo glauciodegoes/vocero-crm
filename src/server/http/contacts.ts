@@ -1,5 +1,6 @@
 import { cicloParaChegada } from "@/server/ciclos";
 import { eventIdCaptacao } from "@/server/attribution/conversions";
+import { gravarComEventoCanonico } from "@/server/lead-submission-evento";
 import { recuperarSubmissaoParcial } from "@/server/submissao-recuperacao";
 import { conSesion } from "@/server/http/compartido";
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
@@ -262,18 +263,21 @@ export const POST = conSesion(async (session, req: Request) => {
     const cicloId = await cicloParaChegada(orgId, inserted[0].id);
     eventIdCanonico = eventIdCaptacao(orgId, cicloId);
     try {
-      await db.insert(schema.leadSubmission).values({
-        id: newId("leadsub"),
-        organizationId: orgId,
-        submissionId: body.data.submissionId,
-        eventId: body.data.eventId ?? null,
-        commercialCycleId: cicloId,
-        contactId: inserted[0].id,
-        leadId: lead.id,
-        source: (body.data.attribution ?? {}) as Record<string, unknown>,
-        consent: (body.data.consent ?? {}) as Record<string, unknown>,
-        answers: { name: body.data.name, company: body.data.company ?? null, email: body.data.email ?? null, phone },
-      });
+      const contatoId = inserted[0].id;
+      await gravarComEventoCanonico(eventIdCanonico, (eventId) =>
+        db.insert(schema.leadSubmission).values({
+          id: newId("leadsub"),
+          organizationId: orgId,
+          submissionId: body.data.submissionId!,
+          eventId,
+          commercialCycleId: cicloId,
+          contactId: contatoId,
+          leadId: lead.id,
+          source: (body.data.attribution ?? {}) as Record<string, unknown>,
+          consent: (body.data.consent ?? {}) as Record<string, unknown>,
+          answers: { name: body.data.name, company: body.data.company ?? null, email: body.data.email ?? null, phone },
+        })
+      );
     } catch (err) {
       // Carrera con el mismo submissionId: otra petición ganó la inserción.
       if (!String((err as { code?: string })?.code ?? "").startsWith("23505")) throw err;
