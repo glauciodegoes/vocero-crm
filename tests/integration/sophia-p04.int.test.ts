@@ -23,7 +23,7 @@ async function estado(id: string) {
 
 beforeAll(async () => {
   if (!String(process.env.DATABASE_URL ?? "").includes("vocero_teste_p04")) throw new Error("DATABASE_URL deve apontar para vocero_teste_p04");
-  await db().execute(sql`truncate table ia_vuelta, commercial_activity, commercial_cycle, message, conversation, contact, agent_profile, organization restart identity cascade`);
+  await db().execute(sql`delete from organization where id = ${ORG}`);
   await db().insert(schema.organization).values({ id: ORG, name: "Sophia P0.4", slug: "sophia-p04" } as never);
   await db().insert(schema.agentProfile).values({ id: "ap_sophia_p04", organizationId: ORG, enabled: true, reactivateAfterHours: 24 } as never);
 });

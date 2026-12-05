@@ -84,11 +84,18 @@ export type CapiAck = {
   raw: unknown;
 };
 
+/** Fronteira de rede: com CONVERSOES_ENVIO=simulado nenhum envio sai (homologação). */
+export function envioRealPermitido(): boolean {
+  return process.env.CONVERSOES_ENVIO !== "simulado";
+}
+const MOTIVO_ENVIO_BLOQUEADO = "envio real bloqueado (CONVERSOES_ENVIO=simulado)";
+
 export async function sendBusinessMessagingEvent(input: {
   datasetId: string;
   token: string;
   event: BusinessMessagingEvent;
 }): Promise<CapiAck> {
+  if (!envioRealPermitido()) throw new Error(MOTIVO_ENVIO_BLOQUEADO);
   // Validar ANTES de armar el payload: un nombre fuera del catálogo se rechaza
   // con un 400 opaco, así que se falla aquí y con el motivo escrito.
   if (!isMetaBusinessMessagingEvent(input.event.eventName)) {
@@ -205,6 +212,7 @@ export async function sendWebsiteEvent(input: {
   token: string;
   event: WebsiteEvent;
 }): Promise<CapiAck> {
+  if (!envioRealPermitido()) throw new Error(MOTIVO_ENVIO_BLOQUEADO);
   const res = await graphRequest<{ events_received?: number; fbtrace_id?: string }>(
     `${input.datasetId}/events`,
     { method: "POST", token: input.token, body: buildWebsitePayload(input.event) }

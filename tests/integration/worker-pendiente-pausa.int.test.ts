@@ -27,7 +27,8 @@ async function q(texto: ReturnType<typeof sql>) {
   return db().execute(texto);
 }
 
-describe("worker de despacho real (homologación)", () => {
+// Só roda contra o banco de homologação do Oliver (exige vocero_homolog_oliver). Fora dele, pulado com motivo.
+describe.skipIf(!String(process.env.DATABASE_URL ?? "").includes("vocero_homolog_oliver"))("worker de despacho real (homologación)", () => {
   beforeAll(async () => {
     if (!String(process.env.DATABASE_URL ?? "").includes("vocero_homolog_oliver")) {
       throw new Error("DATABASE_URL no apunta a vocero_homolog_oliver");

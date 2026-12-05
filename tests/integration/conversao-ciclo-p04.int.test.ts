@@ -16,7 +16,7 @@ async function contar(where: ReturnType<typeof sql>) {
 
 beforeAll(async () => {
   if (!String(process.env.DATABASE_URL ?? "").includes("vocero_teste_p04")) throw new Error("DATABASE_URL deve apontar para vocero_teste_p04");
-  await db().execute(sql`truncate table conversion_event, commercial_cycle, message, conversation, contact, organization restart identity cascade`);
+  await db().execute(sql`delete from organization where id = ${ORG}`);
   await db().insert(schema.organization).values({ id: ORG, name: "Conv ciclo P0.4", slug: "conv-ciclo-p04" } as never);
   await db().insert(schema.contact).values({ id: CONTATO, organizationId: ORG, channel: "whatsapp", waIdentity: "5500000007001", phone: "5500000007001", name: "Teste conversão ciclo" } as never);
   await db().insert(schema.conversation).values({ id: CONV, organizationId: ORG, contactId: CONTATO, channel: "whatsapp", aiEnabled: false } as never);

@@ -10,7 +10,7 @@ vi.mock("@/lib/meta/capi", async () => ({
   sendBusinessMessagingEvent: bm.fn,
   sendWebsiteEvent: web.fn,
 }));
-vi.mock("@/server/attribution/settings", () => ({ getCapiSettings: async () => ({ datasetId: "dataset-simulado", token: "simulado", qualifiedStageId: null }) }));
+vi.mock("@/server/attribution/settings", () => ({ getCapiSettings: async () => ({ datasetId: "1804985750763898", token: "simulado", qualifiedStageId: null }) }));
 vi.mock("@/server/whatsapp/credentials", () => ({ getCredentialsByOrg: async () => null }));
 vi.mock("@/server/attribution/store", () => ({ getAttributionForConversation: async () => null }));
 
@@ -161,5 +161,23 @@ describe("P0.5 — conversão de website (sem ctwa_clid), com consentimento e pr
   it("navegador: nenhuma emissão independente — só o caminho do servidor existe nesta versão", () => {
     // Por desenho: nenhum endpoint do CRM aceita evento vindo do navegador para conversão. Verificado no código.
     expect(typeof capi.sendWebsiteEvent).toBe("function");
+  });
+
+  it("dataset oficial 1804985750763898 é o usado no envio web (configuração simulada)", async () => {
+    const cv = await contatoComFormulario({});
+    web.fn.mockResolvedValueOnce({ fbTraceId: "trace-ds" });
+    await emitConversion(ORG, cv, QUALIFIED_EVENT);
+    expect(web.fn.mock.calls[0]![0].datasetId).toBe("1804985750763898");
+  });
+
+  it("fronteira de rede: com CONVERSOES_ENVIO=simulado, o envio real é recusado mesmo chamando a função", async () => {
+    const real = await vi.importActual<typeof import("@/lib/meta/capi")>("@/lib/meta/capi");
+    process.env.CONVERSOES_ENVIO = "simulado";
+    await expect(
+      real.sendWebsiteEvent({ datasetId: "1804985750763898", token: "t", event: { eventName: "Lead", eventTime: 1, eventId: "gd5c-x", eventSourceUrl: "https://gd5.com.br/a" } })
+    ).rejects.toThrow("envio real bloqueado");
+    await expect(
+      real.sendBusinessMessagingEvent({ datasetId: "d", token: "t", event: { eventName: "Purchase", eventTime: 1, ctwaClid: "c", wabaId: "w" } })
+    ).rejects.toThrow("envio real bloqueado");
   });
 });

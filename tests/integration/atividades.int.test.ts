@@ -18,7 +18,7 @@ const entrada = (sub: string, extra: Partial<Record<string, unknown>> = {}) =>
 
 beforeAll(async () => {
   const d = db();
-  await d.execute(sql`truncate table commercial_activity, lead_stage_event, lead_submission, lead, contact, pipeline_stage, organization restart identity cascade`);
+  await d.execute(sql`delete from organization where id in (${ORG_A}, ${ORG_B})`);
   await d.insert(schema.organization).values([{ id: ORG_A, name: "Teste A", slug: "teste-a" }, { id: ORG_B, name: "Teste B", slug: "teste-b" }]);
   await d.insert(schema.pipelineStage).values({ id: ETAPA_A, organizationId: ORG_A, name: "Novo", position: 0, kind: "open" } as never);
   await d.insert(schema.contact).values([

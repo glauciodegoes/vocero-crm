@@ -298,7 +298,7 @@ export const LEASE_ENVIO_MS = 2 * 60 * 1000;
  */
 export function classificarErroEnvio(err: unknown): "permanente" | "ambigua" | "temporaria" {
   const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
-  if (/events_received=0|token|oauth|\b(400|401|403)\b|inválid|invalid|no está en el catálogo/.test(msg)) return "permanente";
+  if (/events_received=0|bloqueado|token|oauth|\b(400|401|403)\b|inválid|invalid|no está en el catálogo/.test(msg)) return "permanente";
   if (/timeout|timed out|econnreset|socket hang up|aborted/.test(msg)) return "ambigua";
   return "temporaria";
 }

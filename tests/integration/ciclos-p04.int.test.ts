@@ -13,7 +13,7 @@ const db = () => getDb();
 beforeAll(async () => {
   const d = db();
   if (!String(process.env.DATABASE_URL ?? "").includes("vocero_teste_p04")) throw new Error("DATABASE_URL deve apontar para vocero_teste_p04");
-  await d.execute(sql`truncate table commercial_cycle, commercial_activity, lead_stage_event, lead_submission, lead, contact, pipeline_stage, organization restart identity cascade`);
+  await d.execute(sql`delete from organization where id = ${ORG}`);
   await d.insert(schema.organization).values({ id: ORG, name: "Ciclos P0.4", slug: "ciclos-p04" } as never);
   await d.insert(schema.contact).values([C_NOVO, C_CORRIDA, C_HIST].map((id, i) => ({ id, organizationId: ORG, channel: "whatsapp", waIdentity: `550000000020${i}`, phone: `550000000020${i}`, name: id } as never)));
 });
