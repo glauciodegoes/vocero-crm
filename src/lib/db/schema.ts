@@ -1773,6 +1773,8 @@ export const leadSubmission = pgTable(
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
     submissionId: text("submission_id").notNull(),
+    /** Identificador do evento do navegador (dataLayer/Pixel). Único por organização quando informado. */
+    eventId: text("event_id"),
     contactId: text("contact_id").references(() => contact.id, { onDelete: "set null" }),
     leadId: text("lead_id"),
     source: jsonb("source").$type<Record<string, unknown>>().notNull(),
@@ -1782,6 +1784,7 @@ export const leadSubmission = pgTable(
   },
   (t) => [
     uniqueIndex("lead_submission_org_submission_uq").on(t.organizationId, t.submissionId),
+    uniqueIndex("lead_submission_org_event_uq").on(t.organizationId, t.eventId).where(sql`${t.eventId} is not null`),
     index("lead_submission_contact_idx").on(t.contactId),
   ]
 );

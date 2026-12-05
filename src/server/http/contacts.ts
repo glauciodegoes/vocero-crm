@@ -126,6 +126,7 @@ const createSchema = z.object({
    * devuelve el resultado anterior y no crea otro contacto ni otro lead.
    */
   submissionId: z.string().trim().regex(/^[A-Za-z0-9-]{8,64}$/, "submissionId inválido").optional(),
+  eventId: z.string().trim().regex(/^[A-Za-z0-9:-]{8,80}$/, "eventId inválido").optional(),
   /** Atribución comercial tal como llegó (UTMs, GCLID, FBCLID, página, origen). */
   attribution: z
     .object({
@@ -243,6 +244,7 @@ export const POST = conSesion(async (session, req: Request) => {
         id: newId("leadsub"),
         organizationId: orgId,
         submissionId: body.data.submissionId,
+        eventId: body.data.eventId ?? null,
         contactId: inserted[0].id,
         leadId: lead.id,
         source: (body.data.attribution ?? {}) as Record<string, unknown>,
