@@ -89,15 +89,23 @@ export const DELETE = withAuth(async (session, req: Request, ctx: Params) => {
   let agente: ResultadoOlvido = "no_aplica";
   const deletedAt = new Date();
   for (const conversacion of resultado.conversaciones) {
-    const aviso = await avisarOlvido(
-      construirEventoOlvido({
-        eventId: newId("olvido"),
-        organization: resultado.organization,
-        conversation: conversacion,
-        contact: resultado.contact,
-        deletedAt,
-      })
-    );
+    const evento = construirEventoOlvido({
+      eventId: newId("olvido"),
+      organization: resultado.organization,
+      conversation: conversacion,
+      contact: resultado.contact,
+      deletedAt,
+    });
+    // Mismo evento (mismo event_id, el cerebro lo trata de forma idempotente): un segundo intento
+    // inmediato cubre fallos transitorios. Si no se confirma, queda identificable en el registro.
+    let aviso = await avisarOlvido(evento);
+    if (aviso === "sin_confirmar") aviso = await avisarOlvido(evento);
+    if (aviso === "sin_confirmar") {
+      // Solo ids (sin datos personales): permite localizar y reenviar el aviso de esta eliminación.
+      console.warn(
+        `[olvido] SIN_CONFIRMAR event_id=${evento.eventId ?? "?"} org=${session.organizationId} conversation=${conversacion.id} deleted_at=${deletedAt.toISOString()}`
+      );
+    }
     if (aviso === "sin_confirmar" || agente === "no_aplica") agente = aviso;
   }
 
