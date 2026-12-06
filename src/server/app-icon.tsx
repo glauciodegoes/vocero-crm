@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
 import { DEFAULT_BRANDING, resolveAccentSet, type Branding } from "@/lib/branding";
 import {
@@ -5,6 +7,7 @@ import {
   BRAND_MARK_BODY,
   BRAND_MARK_STROKE,
   BRAND_MARK_TAIL,
+  isGd5Name,
   isVoceroName,
 } from "@/lib/brand";
 import { FAVICON_ASSET, faviconInitial } from "@/lib/favicon";
@@ -45,6 +48,14 @@ async function logoSubido(
   organizationId: string | null,
   branding: Branding
 ): Promise<string | null> {
+  if (isGd5Name(branding.name)) {
+    try {
+      const svg = await readFile(path.join(process.cwd(), "public", "brand", "gd5ads-simbolo.svg"));
+      return `data:image/svg+xml;base64,${svg.toString("base64")}`;
+    } catch {
+      /* sem o arquivo: cai no comportamento anterior */
+    }
+  }
   if (!organizationId || !branding.favicon) return null;
   if (!DIBUJABLES.has(branding.favicon.mime)) return null;
   try {
@@ -73,7 +84,7 @@ function dibujo(
   const fondo = vocero
     ? `linear-gradient(135deg, ${accent}, ${hover})`
     : logo
-      ? "#ffffff"
+      ? isGd5Name(branding.name) ? "#110E18" : "#ffffff"
       : accent;
 
   return (

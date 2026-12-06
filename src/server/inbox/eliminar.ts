@@ -174,6 +174,29 @@ export async function eliminarConversacion(
             eq(schema.commercialActivity.contactId, contact.id)
           )
         );
+      // As submissões do formulário guardam as respostas da pessoa (nome, e-mail, empresa).
+      // Como a referência ao contato é SET NULL, sem este passo os dados ficariam órfãos no banco.
+      await tx
+        .delete(schema.leadSubmission)
+        .where(
+          scoped(
+            schema.leadSubmission.organizationId,
+            organizationId,
+            eq(schema.leadSubmission.contactId, contact.id)
+          )
+        );
+      // Os ciclos comerciais também prendem o contato (RESTRICT). Todo lead do formulário tem um:
+      // sem apagá-los a exclusão falhava. As referências a eles (atividades, submissões, conversões)
+      // são SET NULL, então nada mais fica preso.
+      await tx
+        .delete(schema.commercialCycle)
+        .where(
+          scoped(
+            schema.commercialCycle.organizationId,
+            organizationId,
+            eq(schema.commercialCycle.contactId, contact.id)
+          )
+        );
       await tx
         .delete(schema.contact)
         .where(

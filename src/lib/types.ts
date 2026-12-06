@@ -8,7 +8,7 @@ export type ConversationDto = {
   id: string;
   /** 014: canal de la conversacion, para el distintivo de la bandeja. */
   channel: Channel;
-  contact: { id: string; name: string; phone: string | null };
+  contact: { id: string; name: string; phone: string | null; /** Arquivado: sai das pestanas normais da Bandeja. */ archivedAt?: string | null };
   stageName: string | null;
   aiEnabled: boolean;
   handoffAt: string | null;

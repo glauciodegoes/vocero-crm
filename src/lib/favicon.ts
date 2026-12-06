@@ -3,6 +3,8 @@ import {
   BRAND_MARK_BODY,
   BRAND_MARK_STROKE,
   BRAND_MARK_TAIL,
+  GD5_SIMBOLO,
+  isGd5Name,
   isVoceroName,
 } from "./brand";
 import { resolveAccentSet, type Branding } from "./branding";
@@ -159,5 +161,7 @@ export function faviconCacheKey(
 export function faviconHref(
   branding: Pick<Branding, "name" | "accent" | "favicon">
 ): string {
+  // Identidade C4: o símbolo oficial vale mesmo que haja um ícone antigo enviado em Ajustes → Marca.
+  if (isGd5Name(branding.name)) return `${GD5_SIMBOLO}?v=c4`;
   return `/api/branding/favicon?v=${faviconCacheKey(branding)}`;
 }

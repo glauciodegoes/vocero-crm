@@ -5,6 +5,9 @@ import {
   BRAND_MARK_BODY,
   BRAND_MARK_STROKE,
   BRAND_MARK_TAIL,
+  GD5_LOGO_HORIZONTAL,
+  GD5_SIMBOLO,
+  isGd5Name,
   isVoceroName,
 } from "@/lib/brand";
 import { faviconHref, faviconInitial } from "@/lib/favicon";
@@ -69,7 +72,10 @@ export function BrandTile({
       )}
       aria-hidden
     >
-      {branding.favicon ? (
+      {isGd5Name(branding.name) ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={GD5_SIMBOLO} alt="" className="h-full w-full object-contain" />
+      ) : branding.favicon ? (
         // Sin next/image a propósito: es un archivo de una ruta propia, ya
         // pequeño; pasarlo por el optimizador sería trabajo para no ahorrar.
         // eslint-disable-next-line @next/next/no-img-element
@@ -117,6 +123,22 @@ export function BrandLogo({
   size?: keyof typeof WORDMARK_SIZE;
   className?: string;
 }) {
+  if (isGd5Name(branding.name)) {
+    // Logo horizontal oficial C4 (versão para fundo escuro) sobre base escura, legível nos dois temas.
+    return (
+      <span
+        className={cn("flex min-w-0 items-center rounded-lg bg-[#110E18] px-3 py-2", className)}
+        data-marca="gd5-c4"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={GD5_LOGO_HORIZONTAL}
+          alt={branding.name}
+          className={size === "lg" ? "h-9 w-auto" : "h-6 w-auto"}
+        />
+      </span>
+    );
+  }
   if (isVoceroName(branding.name) && !branding.favicon) {
     return (
       <span className={cn("flex items-center gap-2 text-foreground", className)}>

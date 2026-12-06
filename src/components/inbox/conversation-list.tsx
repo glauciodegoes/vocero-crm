@@ -121,7 +121,7 @@ export function ConversationList({
   const [query, setQuery] = useState("");
   // 052 (enmienda) — Dos pestañas y un botón «Filtrar» con lo demás.
   // 077 — Y «Esperando»: los clientes que esperan a una persona.
-  const [filter, setFilter] = useState<"all" | "unread" | "esperando">("all");
+  const [filter, setFilter] = useState<"all" | "unread" | "esperando" | "arquivadas">("all");
   // Los minutos de espera avanzan solos; no se pide nada al servidor.
   const ahora = useReloj();
   const [soloPorVencer, setSoloPorVencer] = useState(false);
@@ -216,8 +216,11 @@ export function ConversationList({
   // miraba el preview, y como el agente nombra al dueño en sus propios
   // mensajes, buscar ese nombre devolvía media bandeja. Encima era una
   // búsqueda de mensajes a medias: solo el último de cada hilo, no el historial.
+  // Arquivadas ficam fora das pestanas normais e só aparecem em «Arquivadas».
+  const arquivadas = conversations.filter((c) => Boolean(c.contact.archivedAt));
   const searched = conversations.filter(
     (c) =>
+      (filter === "arquivadas" ? Boolean(c.contact.archivedAt) : !c.contact.archivedAt) &&
       matchesQuery(query, {
         text: [c.contact.name],
         phone: c.contact.phone,
@@ -254,6 +257,9 @@ export function ConversationList({
     { id: "all", label: "Todas", count: filtrado.length },
     { id: "unread", label: t("inbox.nao_lidas"), count: unreadCount },
     { id: "esperando", label: "Esperando", count: esperando.length },
+    ...(arquivadas.length > 0 || filter === "arquivadas"
+      ? [{ id: "arquivadas" as const, label: t("inbox.arquivadas"), count: arquivadas.length }]
+      : []),
   ];
   const nFiltros = (stage !== "all" ? 1 : 0) + (soloPorVencer ? 1 : 0) + (soloAnuncios ? 1 : 0);
   function limpiarFiltros() {

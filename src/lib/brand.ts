@@ -36,3 +36,14 @@ export const BRAND_CYAN_ON_TILE = "#3fdcff";
 export function isVoceroName(name: string): boolean {
   return name.trim().toLowerCase() === "vocero";
 }
+
+/**
+ * Identidade C4 da GD5 Ads. A instância cujo nome começa com «GD5» (ex.: «GD5 CRM»)
+ * mostra o logo oficial no lugar da identidade antiga. Outros nomes seguem white-label.
+ */
+export function isGd5Name(name: string): boolean {
+  return /^gd5\b/i.test(name.trim());
+}
+
+export const GD5_LOGO_HORIZONTAL = "/brand/gd5ads-horizontal-escuro.svg";
+export const GD5_SIMBOLO = "/brand/gd5ads-simbolo.svg";

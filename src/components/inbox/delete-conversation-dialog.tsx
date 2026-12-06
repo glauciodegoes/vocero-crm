@@ -12,16 +12,21 @@ import { useT } from "@/i18n/context";
  */
 export function DeleteConversationDialog({
   contactName,
+  mode = "conversa",
   onCancel,
   onConfirm,
 }: {
   contactName: string;
+  /** `contato`: ação «Excluir contato» do cabeçalho; leva a pessoa inteira, sem a caixa de opção. */
+  mode?: "conversa" | "contato";
   onCancel: () => void;
   /** Devuelve el mensaje de error, o null si se eliminó. */
   onConfirm: (alsoContact: boolean) => Promise<string | null>;
 }) {
   const t = useT();
-  const [alsoContact, setAlsoContact] = useState(false);
+  const soContato = mode === "contato";
+  const [alsoContactOpt, setAlsoContact] = useState(false);
+  const alsoContact = soContato || alsoContactOpt;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,12 +63,16 @@ export function DeleteConversationDialog({
         className="w-full max-w-md rounded-lg border bg-card p-5 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="mb-1 font-semibold">{t("inbox.excluir.titulo")}</h3>
+        <h3 className="mb-1 font-semibold">
+          {soContato ? t("inbox.excluir.titulo_contato") : t("inbox.excluir.titulo")}
+        </h3>
         <p className="mb-3 text-[13px] leading-relaxed text-text-2">
-          {t("inbox.excluir.texto", { nome: contactName })}
+          {soContato
+            ? t("inbox.excluir.texto_contato", { nome: contactName })
+            : t("inbox.excluir.texto", { nome: contactName })}
         </p>
 
-        <label className="flex cursor-pointer items-start gap-2.5 rounded-md border bg-subtle p-3">
+        {!soContato && (<label className="flex cursor-pointer items-start gap-2.5 rounded-md border bg-subtle p-3">
           <input
             type="checkbox"
             className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--danger)]"
@@ -79,9 +88,10 @@ export function DeleteConversationDialog({
                 : t("inbox.excluir.tambem_nao")}
             </span>
           </span>
-        </label>
+        </label>)}
 
-        <p className="mt-3 text-xs font-medium text-danger-text">{t("inbox.excluir.irreversivel")}</p>
+        <p className="mt-3 text-xs text-text-2">{t("inbox.excluir.sem_envio")}</p>
+        <p className="mt-2 text-xs font-medium text-danger-text">{t("inbox.excluir.irreversivel")}</p>
 
         {error && (
           <p
@@ -99,7 +109,9 @@ export function DeleteConversationDialog({
           <Button variant="destructive" disabled={busy} onClick={() => void confirm()}>
             {busy
               ? t("inbox.excluir.apagando")
-              : alsoContact
+              : soContato
+                ? t("inbox.excluir.btn_contato")
+                : alsoContact
                 ? t("inbox.excluir.btn_ambos")
                 : t("inbox.excluir.btn_conversa")}
           </Button>

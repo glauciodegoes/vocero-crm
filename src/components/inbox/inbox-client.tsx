@@ -28,6 +28,8 @@ import {
 import { citaDe, PEDIR_EN_TEXTO } from "./helpers";
 import { marcarBandejaMontada, publicarLista, unaALaVez } from "@/lib/lista-compartida";
 import { ContactPanel } from "./contact-panel";
+import { HeaderActionsMenu } from "./header-actions-menu";
+import { DeleteConversationDialog } from "./delete-conversation-dialog";
 import { useT } from "@/i18n/context";
 
 /**
@@ -476,6 +478,33 @@ export function InboxClient({
     [refetchConversations]
   );
 
+  const [confirmandoExcluirContato, setConfirmandoExcluirContato] = useState(false);
+  const [avisoArquivo, setAvisoArquivo] = useState<string | null>(null);
+
+  /** Arquivar/desarquivar: só marca o contato (nada é apagado nem enviado). */
+  const alternarArquivo = useCallback(async () => {
+    const id = selectedIdRef.current;
+    const atual = conversations?.find((c) => c.id === id);
+    if (!id || !atual) return;
+    const arquivar = !atual.contact.archivedAt;
+    const res = await fetch(`/api/contacts/${atual.contact.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ archived: arquivar }),
+    }).catch(() => null);
+    if (!res?.ok) return;
+    setConversations((prev) =>
+      prev?.map((c) =>
+        c.contact.id === atual.contact.id
+          ? { ...c, contact: { ...c.contact, archivedAt: arquivar ? new Date().toISOString() : null } }
+          : c
+      ) ?? prev
+    );
+    setAvisoArquivo(arquivar ? t("inbox.acoes.arquivada_aviso") : null);
+    if (arquivar) setSelectedId(null);
+    void refetchConversations();
+  }, [conversations, refetchConversations, t]);
+
   /** 026 — Devuelve el mensaje de error, o null si la conversación ya no existe. */
   const deleteConversation = useCallback(
     async (alsoContact: boolean): Promise<string | null> => {
@@ -515,6 +544,11 @@ export function InboxClient({
         {fijar.error && (
           <p data-aviso-fijar role="status" className="border-b px-4 py-2.5 text-xs text-danger-text">
             {fijar.error}
+          </p>
+        )}
+        {avisoArquivo && (
+          <p data-aviso-arquivo role="status" className="border-b px-4 py-2.5 text-xs text-text-2">
+            {avisoArquivo}
           </p>
         )}
         <ConversationList
@@ -584,6 +618,11 @@ export function InboxClient({
               <PinHeaderButton
                 pinned={Boolean(selected.pinnedAt)}
                 onToggle={() => void fijar.toggle(selected)}
+              />
+              <HeaderActionsMenu
+                archived={Boolean(selected.contact.archivedAt)}
+                onArchiveToggle={() => void alternarArquivo()}
+                onDeleteContact={canDelete ? () => setConfirmandoExcluirContato(true) : undefined}
               />
               {!panelOpen && (
                 <button
@@ -731,6 +770,19 @@ export function InboxClient({
           </div>
         )}
       </section>
+
+      {confirmandoExcluirContato && canDelete && selected && (
+        <DeleteConversationDialog
+          mode="contato"
+          contactName={selected.contact.name}
+          onCancel={() => setConfirmandoExcluirContato(false)}
+          onConfirm={async () => {
+            const problema = await deleteConversation(true);
+            if (!problema) setConfirmandoExcluirContato(false);
+            return problema;
+          }}
+        />
+      )}
     </div>
   );
 }
