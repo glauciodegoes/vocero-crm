@@ -90,8 +90,16 @@ describe("excluir contato", () => {
     expect(await n("commercial_cycle", "contact_id", ALVO)).toBe(0);
     // Conversões do ciclo removido não ficam órfãs com dados da pessoa.
     expect(await n("conversion_event", "organization_id", ORG)).toBe(0);
-    // As respostas do formulário (dados da pessoa) também saem; nenhuma submissão órfã.
-    expect(await n("lead_submission", "organization_id", ORG)).toBe(0);
+    // Respostas do formulário anonimizadas; evidência mínima de consentimento mantida, sem vínculo com a pessoa.
+    const subs = await db().execute(sql`select contact_id, lead_id, answers, consent from lead_submission where organization_id=${ORG}`) as unknown as { contact_id: string | null; lead_id: string | null; answers: Record<string, unknown>; consent: Record<string, unknown> }[];
+    expect(subs.length).toBeGreaterThan(0);
+    for (const x of subs) {
+      expect(x.contact_id).toBeNull();
+      expect(x.lead_id).toBeNull();
+      expect(Object.keys(x.answers)).toHaveLength(0);
+      expect(x.consent.privacy_acknowledged).toBe(true);
+    }
+    expect(JSON.stringify(subs)).not.toContain("teste.excl@example.com");
   });
 
   it("o outro contato, sua conversa, mensagens e oportunidade permanecem intactos", async () => {

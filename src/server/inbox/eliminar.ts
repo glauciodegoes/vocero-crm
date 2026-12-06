@@ -175,9 +175,12 @@ export async function eliminarConversacion(
           )
         );
       // As submissões do formulário guardam as respostas da pessoa (nome, e-mail, empresa).
-      // Como a referência ao contato é SET NULL, sem este passo os dados ficariam órfãos no banco.
+      // LGPD / política de privacidade: os dados pessoais saem (anonimização), mas a evidência
+      // mínima do consentimento (versão, flags, data, origem de campanha, event_id) é mantida,
+      // sem vínculo com a pessoa (contact_id vira NULL pela chave estrangeira).
       await tx
-        .delete(schema.leadSubmission)
+        .update(schema.leadSubmission)
+        .set({ answers: {}, leadId: null })
         .where(
           scoped(
             schema.leadSubmission.organizationId,
