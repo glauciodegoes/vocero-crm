@@ -180,7 +180,13 @@ export async function eliminarConversacion(
       // sem vínculo com a pessoa (contact_id vira NULL pela chave estrangeira).
       await tx
         .update(schema.leadSubmission)
-        .set({ answers: {}, leadId: null })
+        .set({
+          answers: {},
+          leadId: null,
+          // Identificadores de clique e URL completa permitem cruzar com a plataforma de anúncios: saem.
+          // Ficam UTMs de campanha e page_path (agregados, sem pessoa).
+          source: sql`${schema.leadSubmission.source} - 'gclid' - 'gbraid' - 'wbraid' - 'fbclid' - 'page_url'`,
+        })
         .where(
           scoped(
             schema.leadSubmission.organizationId,

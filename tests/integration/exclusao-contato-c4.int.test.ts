@@ -38,6 +38,7 @@ beforeAll(async () => {
     submissionId: "sub-c4-excl-0001",
     source: "anuncio",
     channelLabel: "Site",
+    attribution: { utm_campaign: "camp-teste", fbclid: "FBCLID-FICTICIO-123", gclid: "GCLID-FICTICIO-456", page_url: "https://exemplo.test/?fbclid=FBCLID-FICTICIO-123", page_path: "/diagnostico" },
     data: { name: "Teste excl", company: "TESTE", email: "teste.excl@example.com" },
     consent: { privacy_acknowledged: true, privacy_version: "gd5-2026-11-26", campaigns: true, promotional: false },
   });
@@ -100,6 +101,12 @@ describe("excluir contato", () => {
       expect(x.consent.privacy_acknowledged).toBe(true);
     }
     expect(JSON.stringify(subs)).not.toContain("teste.excl@example.com");
+    // Reidentificação: identificadores de clique e URL completa saem; UTM de campanha e page_path ficam.
+    const src = await db().execute(sql`select source from lead_submission where organization_id=${ORG}`) as unknown as { source: Record<string, unknown> }[];
+    const txt = JSON.stringify(src);
+    expect(txt).not.toContain("FBCLID-FICTICIO");
+    expect(txt).not.toContain("GCLID-FICTICIO");
+    expect(txt).toContain("camp-teste");
   });
 
   it("o outro contato, sua conversa, mensagens e oportunidade permanecem intactos", async () => {
