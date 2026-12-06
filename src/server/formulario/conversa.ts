@@ -6,7 +6,7 @@ import { publish } from "@/server/events/bus";
 /**
  * Lead do formulário na caixa de entrada, sem mensagens e sem disparos.
  *
- * Uma conversa por contato no canal "formulario". Cria-se na primeira captação; novas solicitações
+ * Uma conversa real por contato. Conversas existentes, inclusive WhatsApp, são preservadas. Cria-se uma conversa de formulário na primeira captação; novas solicitações
  * e a segunda etapa reutilizam a mesma conversa. A IA permanece desligada e o envio é recusado
  * (ver prepareSend). Concorrência controlada por lock transacional, sem nova constraint no banco.
  */
@@ -34,7 +34,7 @@ export async function garantirConversaFormulario(
         and(
           eq(schema.conversation.organizationId, organizationId),
           eq(schema.conversation.contactId, contactId),
-          eq(schema.conversation.channel, "formulario")
+          eq(schema.conversation.isTest, false)
         )
       )
       .limit(1);
