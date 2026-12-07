@@ -416,9 +416,9 @@ export const conversation = pgTable(
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
   (t) => [
-    // Una conversación real por contacto; las de prueba no compiten.
-    uniqueIndex("conversation_org_contact_real_uq")
-      .on(t.organizationId, t.contactId)
+    // Una conversación real por canal y contacto; las de prueba no compiten.
+    uniqueIndex("conversation_org_contact_channel_real_uq")
+      .on(t.organizationId, t.contactId, t.channel)
       .where(sql`${t.isTest} = false`),
     index("conversation_org_last_idx").on(t.organizationId, t.lastMessageAt),
   ]
