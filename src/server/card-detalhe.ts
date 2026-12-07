@@ -9,6 +9,35 @@ import { getDb, schema } from "@/lib/db";
 /** Campos de qualificação do formulário que aparecem para o usuário. */
 const RESPOSTAS_QUALIFICACAO = ["goal", "segment", "service", "ads", "timing", "budget", "region", "locations"];
 
+const RESPOSTAS_COMPLEMENTO: Record<string, string> = {
+  diagnostico_empresa: "company",
+  diagnostico_cidade: "city",
+  diagnostico_segmento: "segment",
+  diagnostico_anuncios: "ads",
+  diagnostico_servico: "service",
+  diagnostico_prazo: "timing",
+  diagnostico_orcamento: "budget",
+  diagnostico_regiao: "region",
+  diagnostico_locais: "locations",
+};
+
+/** Combina a resposta inicial com o complemento gravado na atividade da mesma submissão. */
+export function mesclarRespostasComplementares(
+  iniciais: Record<string, unknown>,
+  ficha: unknown
+): Record<string, unknown> {
+  if (!ficha || typeof ficha !== "object" || Array.isArray(ficha)) return iniciais;
+  const complemento = ficha as Record<string, unknown>;
+  const mescladas = { ...iniciais };
+  for (const [chaveFicha, chaveResposta] of Object.entries(RESPOSTAS_COMPLEMENTO)) {
+    const valor = complemento[chaveFicha];
+    if ((typeof valor === "string" && valor.trim() !== "") || typeof valor === "number") {
+      mescladas[chaveResposta] = valor;
+    }
+  }
+  return mescladas;
+}
+
 export type CardDetalhe = {
   identificacao: { nome: string; empresa: string | null; telefone: string | null; email: string | null; cidade: string | null };
   qualificacao: { respostas: { chave: string; valor: string }[] };
@@ -61,7 +90,7 @@ export async function getCardDetalhe(organizationId: string, contactId: string):
     .orderBy(asc(schema.leadSubmission.receivedAt));
   const primeira = submissoes[0];
   const ultima = submissoes[submissoes.length - 1];
-  const respostasUltima = (ultima?.answers ?? {}) as Record<string, unknown>;
+  const respostasIniciais = (ultima?.answers ?? {}) as Record<string, unknown>;
 
   const atribuicoes = await db
     .select()
@@ -74,6 +103,15 @@ export async function getCardDetalhe(organizationId: string, contactId: string):
     .from(schema.commercialActivity)
     .where(and(eq(schema.commercialActivity.organizationId, organizationId), eq(schema.commercialActivity.contactId, contactId)))
     .orderBy(asc(schema.commercialActivity.occurredAt));
+
+  const atividadeUltima = ultima?.submissionId
+    ? atividades.find((atividade) => atividade.submissionId === ultima.submissionId)
+    : undefined;
+  const dadosAtividade = (atividadeUltima?.data ?? {}) as Record<string, unknown>;
+  const respostasUltima = mesclarRespostasComplementares(
+    respostasIniciais,
+    dadosAtividade.ficha
+  );
 
   const agora = new Date();
   const agendamentos = await db
