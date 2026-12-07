@@ -34,6 +34,7 @@ export async function garantirConversaFormulario(
         and(
           eq(schema.conversation.organizationId, organizationId),
           eq(schema.conversation.contactId, contactId),
+          eq(schema.conversation.channel, "formulario"),
           eq(schema.conversation.isTest, false)
         )
       )

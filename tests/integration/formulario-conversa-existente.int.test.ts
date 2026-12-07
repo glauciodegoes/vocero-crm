@@ -21,11 +21,20 @@ afterAll(async () => {
   await db().execute(sql`delete from organization where id = ${org}`);
 });
 describe("formulário em contato com WhatsApp preexistente", () => {
-  it("reutiliza a conversa e preserva canal, IA, handoff e contador sob concorrência", async () => {
+  it("cria uma conversa de formulário sem alterar a conversa WhatsApp, mesmo sob concorrência", async () => {
     const [before] = await db().select().from(schema.conversation).where(eq(schema.conversation.id, conversation));
     const replies = await Promise.all(Array.from({ length: 3 }, () => garantirConversaFormulario(org, contact)));
-    expect(replies).toEqual(Array.from({ length: 3 }, () => ({ id: conversation, criada: false })));
+    expect(replies.every((r) => r?.id && r.id !== conversation)).toBe(true);
+    expect(replies.filter((r) => r?.criada)).toHaveLength(1);
+    expect(replies.filter((r) => !r?.criada)).toHaveLength(2);
     const after = await db().select().from(schema.conversation).where(eq(schema.conversation.contactId, contact));
-    expect(after).toEqual([before]);
+    expect(after).toHaveLength(2);
+    expect(after.find((c) => c.id === conversation)).toEqual(before);
+    expect(after.find((c) => c.channel === "formulario")).toMatchObject({
+      aiEnabled: false,
+      handoffAt: expect.any(Date),
+      unreadCount: 1,
+      isTest: false,
+    });
   });
 });
