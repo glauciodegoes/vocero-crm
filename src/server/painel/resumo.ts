@@ -4,6 +4,7 @@ import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
 import { addDaysISO, todayInTz, zonedWallClockToUtc } from "@/lib/time/slots";
 import { lerMonitorIa, type MonitorIa } from "@/server/ai/monitor";
+import { resumoUsoLlm } from "@/server/ai/usage";
 import { businessTimezone, median } from "@/server/analytics/period";
 import { effectiveSourceExpr, notLabContact } from "@/server/analytics/shared";
 
@@ -39,6 +40,12 @@ import { effectiveSourceExpr, notLabContact } from "@/server/analytics/shared";
  *   utm_source/utm_campaign estruturados de `lead_submission.source`.
  * - sophia: cota do provedor via AI Monitor (OpenRouter), ou null quando
  *   não há credencial OpenRouter ativa / provedor indisponível.
+ * - usoLlm: medição própria (`llm_usage`, uma linha por chamada real ao
+ *   provedor): requisições de hoje por origem (sophia/transcricao/
+ *   laboratorio/juiz, Laboratório separado), conversas atendidas e média
+ *   por conversa (só atendimento), agregação dos últimos 7 dias civis e
+ *   alerta de cota em 70%/90%. Conversa atribuída pelo despacho recente
+ *   (fila da NEA é serial por org); sem despacho, sem atribuição.
  */
 
 export const SEM_RESPOSTA_HORAS_PADRAO = 4;
@@ -306,11 +313,12 @@ export async function resumoPainel(
     origens(organizationId, j),
     lerMonitorIa(organizationId).catch((): MonitorIa | null => null),
   ]);
+  const usoLlm = await resumoUsoLlm(organizationId, j, sophia).catch(() => null);
 
   return {
     geradoEm: agora.toISOString(),
     timezone,
-    definicoesVersao: 1,
+    definicoesVersao: 2,
     definicoes: {
       universo:
         "Organização da chave; conversas reais (sem Laboratório); contatos não arquivados; fuso da agenda do negócio.",
@@ -323,6 +331,8 @@ export async function resumoPainel(
       origens:
         "Contatos dos últimos 30 dias civis por origem efetiva e canal; formulário por utm_source/utm_campaign estruturados.",
       sophia: "Cota do provedor (OpenRouter) via AI Monitor; null se indisponível ou sem credencial ativa.",
+      usoLlm:
+        "Medição própria (llm_usage): requisições de hoje por origem (Laboratório separado), conversas atendidas e média por conversa só do atendimento (sophia+transcrição), últimos 7 dias civis e alerta de cota 70%/90%. Tokens só quando o provedor devolve; null se a medição falhar.",
     },
     leadsNovos: novos,
     primeiraResposta: { periodoDias: 7, ...resposta },
@@ -331,5 +341,6 @@ export async function resumoPainel(
     pipeline: etapas,
     origens: origem,
     sophia,
+    usoLlm,
   };
 }

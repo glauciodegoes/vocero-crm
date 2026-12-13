@@ -6,6 +6,11 @@ import {
   type EstadoIa,
 } from "@/lib/ai/provider";
 import { marcarEstadoPorRespuesta } from "@/server/ai/credentials";
+import {
+  registrarUsoLlm,
+  type OrigemUsoLlm,
+  type UsoTokens,
+} from "@/server/ai/usage";
 
 /**
  * Adaptador LLM OpenRouter-compatible — ÚNICA frontera con el proveedor de IA
@@ -52,6 +57,9 @@ export async function chatJson<T>(
      * solo cuenta el entorno: no hay fila que consultar ni que pausar.
      */
     organizationId?: string;
+    /** GD5 — origem na medição de custo (`llm_usage`); padrão: juiz se judge. */
+    origemUso?: OrigemUsoLlm;
+    conversationId?: string | null;
   }
 ): Promise<ChatJsonResult<T>> {
   const resolved = await resolveAiProvider(opts?.organizationId);
@@ -86,13 +94,27 @@ export async function chatJson<T>(
                 "STRICT: tu respuesta anterior no fue JSON válido según el esquema. Responde ÚNICAMENTE el objeto JSON, sin explicaciones ni markdown.",
             },
           ];
+    const inicioTentativa = Date.now();
     try {
-      const raw = await callProvider(
+      const { content: raw, uso } = await callProvider(
         provider,
         model,
         attemptMessages,
         opts?.timeoutMs
       );
+      if (opts?.organizationId) {
+        await registrarUsoLlm({
+          organizationId: opts.organizationId,
+          conversationId: opts.conversationId ?? null,
+          origem: opts.origemUso ?? (opts.judge ? "juiz" : "sophia"),
+          modelo: uso.modelo ?? model,
+          tokensEntrada: uso.tokensEntrada,
+          tokensSaida: uso.tokensSaida,
+          tokensTotal: uso.tokensTotal,
+          httpStatus: 200,
+          latenciaMs: Date.now() - inicioTentativa,
+        });
+      }
       const extracted = extractJson(raw);
       if (extracted === null) {
         lastDetail = `sin JSON extraíble (raw=${truncate(raw)})`;
@@ -108,6 +130,16 @@ export async function chatJson<T>(
       return { ok: true, data: parsed.data, raw };
     } catch (err) {
       lastDetail = err instanceof Error ? err.message : String(err);
+      if (opts?.organizationId) {
+        await registrarUsoLlm({
+          organizationId: opts.organizationId,
+          conversationId: opts.conversationId ?? null,
+          origem: opts.origemUso ?? (opts.judge ? "juiz" : "sophia"),
+          modelo: model,
+          httpStatus: err instanceof ProviderHttpError ? err.status : null,
+          latenciaMs: Date.now() - inicioTentativa,
+        });
+      }
       /**
        * El estado de la credencial lo dicta QUIEN COBRA, no la UI.
        *
@@ -161,7 +193,7 @@ async function callProvider(
   model: string,
   messages: ChatMessage[],
   timeoutMs = 60_000
-): Promise<string> {
+): Promise<{ content: string; uso: UsoTokens }> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -181,12 +213,30 @@ async function callProvider(
     }
     const json = (await res.json()) as {
       choices?: { message?: { content?: string } }[];
+      model?: unknown;
+      usage?: Record<string, unknown>;
     };
     const content = json.choices?.[0]?.message?.content;
     if (typeof content !== "string" || content.length === 0) {
       throw new Error("respuesta del proveedor sin contenido");
     }
-    return content;
+    const inteiro = (v: unknown) =>
+      typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v) : null;
+    const entrada = inteiro(json.usage?.prompt_tokens ?? json.usage?.input_tokens);
+    const saida = inteiro(
+      json.usage?.completion_tokens ?? json.usage?.output_tokens
+    );
+    return {
+      content,
+      uso: {
+        modelo: typeof json.model === "string" ? json.model : null,
+        tokensEntrada: entrada,
+        tokensSaida: saida,
+        tokensTotal:
+          inteiro(json.usage?.total_tokens) ??
+          (entrada !== null && saida !== null ? entrada + saida : null),
+      },
+    };
   } finally {
     clearTimeout(timer);
   }

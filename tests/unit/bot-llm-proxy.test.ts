@@ -16,6 +16,11 @@ const resolveAiProvider = vi.hoisted(() => vi.fn<() => Promise<AiResolution>>())
 vi.mock("@/lib/ai/provider", () => ({ resolveAiProvider }));
 const marcarEstadoPorRespuesta = vi.hoisted(() => vi.fn(async () => true));
 vi.mock("@/server/ai/credentials", () => ({ marcarEstadoPorRespuesta }));
+const registrarUsoLlm = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock("@/server/ai/usage", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/ai/usage")>()),
+  registrarUsoLlm,
+}));
 vi.mock("@/server/bot/auth", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/bot/auth")>()),
   resolveInstanceOrg: async () => "org_1",
@@ -51,6 +56,7 @@ beforeEach(() => {
   limparBloqueiosParaTestes();
   resolveAiProvider.mockReset().mockResolvedValue(PROVEEDOR());
   marcarEstadoPorRespuesta.mockClear();
+  registrarUsoLlm.mockClear();
   // Una respuesta nueva por llamada: un cuerpo solo se lee una vez.
   fetchMock.mockReset().mockImplementation(async () =>
     new Response(JSON.stringify({ choices: [{ message: { content: "hola!" } }] }), {
@@ -92,6 +98,15 @@ describe("/api/bot/llm — el reenvío", () => {
     expect((init.headers as Record<string, string>).Authorization).toBe(`Bearer ${LLAVE_IA}`);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ choices: [{ message: { content: "hola!" } }] });
+    // GD5: a chamada real ao provedor entra na medição de custo.
+    expect(registrarUsoLlm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: "org_1",
+        ruta: "chat/completions",
+        modelo: "m/uno",
+        httpStatus: 200,
+      })
+    );
   });
 
   it("el código del proveedor pasa tal cual (429)", async () => {
