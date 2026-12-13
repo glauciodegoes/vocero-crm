@@ -1,4 +1,4 @@
-import { and, eq, gte, lt, sql } from "drizzle-orm";
+import { and, eq, gte, isNull, lt, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
 import {
@@ -30,7 +30,9 @@ import {
  *  - prospectos: los leads creados en el periodo;
  *  - ventas: de esos prospectos, los que hoy están en Ganado. Es una cohorte a
  *    propósito: así «ventas ÷ prospectos» es la conversión de la fila y no
- *    puede pasar de 100 %.
+ *    puede pasar de 100 %. GD5: é o ganho único de metricas-definicoes
+ *    (desenlace atual won) na janela coorte, rotulado na tela; universo sem
+ *    arquivado/Laboratório, igual à API do painel.
  */
 
 const FUENTES: readonly SourceKey[] = [...SOURCE_VALUES, "desconocida"];
@@ -93,7 +95,8 @@ async function conversacionesPorFuente(
         organizationId,
         eq(schema.conversation.isTest, false),
         gte(schema.conversation.createdAt, start),
-        lt(schema.conversation.createdAt, end)
+        lt(schema.conversation.createdAt, end),
+        isNull(schema.contact.archivedAt)
       )
     )
     .groupBy(sql`1`);
@@ -107,13 +110,15 @@ async function contarConversaciones(
   const rows = await getDb()
     .select({ n: sql<number>`count(*)::int` })
     .from(schema.conversation)
+    .innerJoin(schema.contact, eq(schema.contact.id, schema.conversation.contactId))
     .where(
       scoped(
         schema.conversation.organizationId,
         organizationId,
         eq(schema.conversation.isTest, false),
         gte(schema.conversation.createdAt, start),
-        lt(schema.conversation.createdAt, end)
+        lt(schema.conversation.createdAt, end),
+        isNull(schema.contact.archivedAt)
       )
     );
   return rows[0]?.n ?? 0;
@@ -144,6 +149,7 @@ async function prospectosPorFuente(
         organizationId,
         gte(schema.lead.createdAt, start),
         lt(schema.lead.createdAt, end),
+        isNull(schema.contact.archivedAt),
         notLabContact(schema.lead.contactId)
       )
     )
@@ -193,12 +199,14 @@ async function conversacionesPorAnuncio(
         eq(schema.conversation.isTest, false)
       )
     )
+    .innerJoin(schema.contact, eq(schema.contact.id, schema.conversation.contactId))
     .where(
       scoped(
         schema.adAttribution.organizationId,
         organizationId,
         gte(schema.conversation.createdAt, start),
-        lt(schema.conversation.createdAt, end)
+        lt(schema.conversation.createdAt, end),
+        isNull(schema.contact.archivedAt)
       )
     )
     .groupBy(llave);
@@ -226,6 +234,7 @@ async function prospectosPorAnuncio(
     })
     .from(schema.lead)
     .innerJoin(schema.pipelineStage, eq(schema.pipelineStage.id, schema.lead.stageId))
+    .innerJoin(schema.contact, eq(schema.contact.id, schema.lead.contactId))
     .innerJoin(
       schema.adAttribution,
       and(
@@ -243,6 +252,7 @@ async function prospectosPorAnuncio(
         organizationId,
         gte(schema.lead.createdAt, start),
         lt(schema.lead.createdAt, end),
+        isNull(schema.contact.archivedAt),
         notLabContact(schema.lead.contactId)
       )
     )

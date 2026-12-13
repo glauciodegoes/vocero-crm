@@ -110,7 +110,7 @@ describe("resolvePeriod", () => {
 
   it("una zona horaria inválida no tumba la pantalla", () => {
     const p = resolvePeriod({ from: "2026-03-01", to: "2026-03-02", timezone: "Marte/Olimpo" });
-    expect(p.timezone).toBe("America/Mexico_City");
+    expect(p.timezone).toBe("America/Sao_Paulo");
   });
 });
 

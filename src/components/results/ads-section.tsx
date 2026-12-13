@@ -89,8 +89,11 @@ export function AdsSection({
 
           <div className="space-y-1 text-[11px] text-text-3">
             <p>
-              «Vendas» são os prospects do período que hoje estão em Ganho; «Fechamento» é
-              vendas entre prospects, atenuado com menos de 10 (amostra pequena).
+              Conversas são fluxo (começaram no período); prospects e «Vendas»
+              são coorte: prospects criados no período e, deles, os cujo
+              desenlace atual é Ganho — o mesmo ganho de Vendas, na janela
+              coorte. «Fechamento» é vendas entre prospects, atenuado com
+              menos de 10 (amostra pequena).
             </p>
             <p>
               A origem é a que você registrou no contato; se não houver, deduz-se «Anúncio»

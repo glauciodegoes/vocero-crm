@@ -154,10 +154,12 @@ async function mensajesFallidos(organizationId: string, now: Date) {
         eq(schema.conversation.isTest, false)
       )
     )
+    .innerJoin(schema.contact, eq(schema.contact.id, schema.conversation.contactId))
     .where(
       scoped(
         schema.message.organizationId,
         organizationId,
+        isNull(schema.contact.archivedAt),
         eq(schema.message.status, "failed"),
         gt(schema.message.createdAt, desde)
       )
@@ -198,6 +200,7 @@ async function ventanasPorVencer(organizationId: string, now: Date) {
         schema.conversation.organizationId,
         organizationId,
         eq(schema.conversation.isTest, false),
+        isNull(schema.contact.archivedAt),
         isNotNull(schema.conversation.lastInboundAt),
         lt(schema.conversation.lastInboundAt, limite),
         gt(schema.conversation.lastInboundAt, vencida),

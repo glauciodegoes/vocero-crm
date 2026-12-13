@@ -21,7 +21,12 @@ import {
 
 export type WeeklyHours = Partial<Record<WeekdayKey, Interval[]>>;
 
-export const DEFAULT_TIMEZONE = "America/Mexico_City";
+/**
+ * GD5 13/12/2026: o padrão do upstream era America/Mexico_City e vazava para
+ * Resultados quando a agenda não estava configurada. Instância GD5/cliente
+ * nasce em America/Sao_Paulo; quem já configurou a agenda mantém o seu fuso.
+ */
+export const DEFAULT_TIMEZONE = "America/Sao_Paulo";
 
 /** L-V 09:00-18:00 — se ajusta en Ajustes → Agenda. */
 export const DEFAULT_WEEKLY_HOURS: WeeklyHours = {

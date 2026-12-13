@@ -1,4 +1,4 @@
-import { eq, gte, isNotNull, lt, sql } from "drizzle-orm";
+import { eq, gte, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
 import {
@@ -74,7 +74,9 @@ function cohorte(organizationId: string, start: Date, end: Date) {
     organizationId,
     eq(schema.conversation.isTest, false),
     gte(schema.conversation.createdAt, start),
-    lt(schema.conversation.createdAt, end)
+    lt(schema.conversation.createdAt, end),
+    // Universo único: contato arquivado fora (exige join com contact).
+    isNull(schema.contact.archivedAt)
   );
 }
 
@@ -93,6 +95,7 @@ async function conteosDeLaCohorte(organizationId: string, start: Date, end: Date
       contestoElAgente: sql<number>`count(*) filter (where ${entrante} and ${delAgente})::int`,
     })
     .from(schema.conversation)
+    .innerJoin(schema.contact, eq(schema.contact.id, schema.conversation.contactId))
     .where(cohorte(organizationId, start, end));
   return {
     total: rows[0]?.total ?? 0,
@@ -125,6 +128,7 @@ async function medianaPrimeraRespuesta(
       ))`,
     })
     .from(schema.conversation)
+    .innerJoin(schema.contact, eq(schema.contact.id, schema.conversation.contactId))
     .where(cohorte(organizationId, start, end));
 
   const valores = rows
@@ -146,6 +150,7 @@ async function escalamientos(
       n: sql<number>`count(*)::int`,
     })
     .from(schema.conversation)
+    .innerJoin(schema.contact, eq(schema.contact.id, schema.conversation.contactId))
     .where(
       scoped(
         schema.conversation.organizationId,
@@ -153,6 +158,7 @@ async function escalamientos(
         eq(schema.conversation.isTest, false),
         gte(schema.conversation.createdAt, start),
         lt(schema.conversation.createdAt, end),
+        isNull(schema.contact.archivedAt),
         isNotNull(schema.conversation.handoffAt)
       )
     )
@@ -230,6 +236,7 @@ async function coberturaDeFicha(organizationId: string, start: Date, end: Date) 
           organizationId,
           gte(schema.contact.createdAt, start),
           lt(schema.contact.createdAt, end),
+          isNull(schema.contact.archivedAt),
           notLabContact(schema.contact.id)
         )
       ),
@@ -241,6 +248,7 @@ async function coberturaDeFicha(organizationId: string, start: Date, end: Date) 
           schema.contact.organizationId,
           organizationId,
           conFicha,
+          isNull(schema.contact.archivedAt),
           notLabContact(schema.contact.id)
         )
       ),

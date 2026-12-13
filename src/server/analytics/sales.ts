@@ -1,4 +1,4 @@
-import { asc, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { asc, desc, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
 import { sumable } from "@/lib/money";
@@ -26,6 +26,11 @@ import { localDateExpr, notLabContact } from "@/server/analytics/shared";
  *
  * Portado de Vocero Cloud sin el «dinero esperado»: necesita la probabilidad
  * de cierre del lead, una columna que el raíz no tiene (spec 019, D5).
+ *
+ * GD5 13/12/2026 — definições únicas (src/lib/metricas-definicoes.ts):
+ * universo sem arquivado/Laboratório; KPIs e série são FLUXO no período
+ * (ganho = último movimento do período em won); funil é COORTE (ganho =
+ * desenlace atual won); "hoje no funil" é ESTOQUE atual.
  */
 export async function salesBlock(
   organizationId: string,
@@ -99,12 +104,15 @@ async function contarNuevos(
   const rows = await getDb()
     .select({ n: sql<number>`count(*)::int` })
     .from(schema.lead)
+    .innerJoin(schema.contact, eq(schema.contact.id, schema.lead.contactId))
     .where(
       scoped(
         schema.lead.organizationId,
         organizationId,
         gte(schema.lead.createdAt, start),
         lt(schema.lead.createdAt, end),
+        // Universo único (metricas-definicoes): arquivado fora, como na API.
+        isNull(schema.contact.archivedAt),
         notLabContact(schema.lead.contactId)
       )
     );
@@ -153,12 +161,14 @@ async function desenlacesDelPeriodo(
     })
     .from(schema.leadStageEvent)
     .innerJoin(schema.lead, eq(schema.lead.id, schema.leadStageEvent.leadId))
+    .innerJoin(schema.contact, eq(schema.contact.id, schema.lead.contactId))
     .where(
       scoped(
         schema.leadStageEvent.organizationId,
         organizationId,
         gte(schema.leadStageEvent.occurredAt, start),
         lt(schema.leadStageEvent.occurredAt, end),
+        isNull(schema.contact.archivedAt),
         notLabContact(schema.leadStageEvent.contactId)
       )
     )
@@ -210,19 +220,25 @@ async function diasHastaGanar(
   leadIds: string[]
 ): Promise<number | null> {
   if (leadIds.length === 0) return null;
+  // Um lead, um fechamento: o ÚLTIMO evento won (o desenlace que o KPI
+  // conta). Média sobre todos os eventos won pesaria duas vezes quem
+  // ganhou, voltou e ganhou de novo.
   const rows = await getDb()
     .select({
-      dias: sql<number | null>`avg(extract(epoch from (${schema.leadStageEvent.occurredAt} - ${schema.lead.createdAt})) / 86400)::float`,
+      dias: sql<number | null>`avg(extract(epoch from (ultimo_won.at - ${schema.lead.createdAt})) / 86400)::float`,
     })
-    .from(schema.leadStageEvent)
-    .innerJoin(schema.lead, eq(schema.lead.id, schema.leadStageEvent.leadId))
+    .from(schema.lead)
+    .innerJoin(
+      sql`(select lead_id, max(occurred_at) as at from "lead_stage_event"
+            where to_stage_kind = 'won' and approximate = false
+            group by lead_id) ultimo_won`,
+      sql`ultimo_won.lead_id = ${schema.lead.id}`
+    )
     .where(
       scoped(
-        schema.leadStageEvent.organizationId,
+        schema.lead.organizationId,
         organizationId,
-        inArray(schema.leadStageEvent.leadId, leadIds),
-        eq(schema.leadStageEvent.toStageKind, "won"),
-        eq(schema.leadStageEvent.approximate, false)
+        inArray(schema.lead.id, leadIds)
       )
     );
   const dias = rows[0]?.dias;
@@ -253,12 +269,14 @@ async function serieTemporal(
         n: sql<number>`count(*)::int`,
       })
       .from(schema.lead)
+      .innerJoin(schema.contact, eq(schema.contact.id, schema.lead.contactId))
       .where(
         scoped(
           schema.lead.organizationId,
           organizationId,
           gte(schema.lead.createdAt, start),
           lt(schema.lead.createdAt, end),
+          isNull(schema.contact.archivedAt),
           notLabContact(schema.lead.contactId)
         )
       )
@@ -349,7 +367,10 @@ async function embudoCohorte(
         maxOpenPos: sql<
           number | null
         >`max(case when ${schema.pipelineStage.kind} = 'open' then ${schema.pipelineStage.position} end)`,
-        won: sql<number>`max(case when ${schema.leadStageEvent.toStageKind} = 'won' then 1 else 0 end)::int`,
+        // Ganho único (metricas-definicoes): desenlace ATUAL won, ou seja a
+        // etapa atual do lead é won. "Já esteve em won" contava quem ganhou,
+        // voltou ao funil e perdeu como venda da coorte.
+        won: sql<number>`max(case when etapa_atual."kind" = 'won' then 1 else 0 end)::int`,
       })
       .from(schema.leadStageEvent)
       .innerJoin(schema.lead, eq(schema.lead.id, schema.leadStageEvent.leadId))
@@ -357,12 +378,18 @@ async function embudoCohorte(
         schema.pipelineStage,
         eq(schema.pipelineStage.id, schema.leadStageEvent.toStageId)
       )
+      .innerJoin(
+        sql`"pipeline_stage" etapa_atual`,
+        sql`etapa_atual."id" = ${schema.lead.stageId}`
+      )
+      .innerJoin(schema.contact, eq(schema.contact.id, schema.lead.contactId))
       .where(
         scoped(
           schema.leadStageEvent.organizationId,
           organizationId,
           gte(schema.lead.createdAt, start),
           lt(schema.lead.createdAt, end),
+          isNull(schema.contact.archivedAt),
           notLabContact(schema.leadStageEvent.contactId)
         )
       )
@@ -430,10 +457,12 @@ async function tiemposPorEtapa(
       >`extract(epoch from (lead(${schema.leadStageEvent.occurredAt}) over (partition by ${schema.leadStageEvent.leadId} order by ${schema.leadStageEvent.occurredAt}) - ${schema.leadStageEvent.occurredAt})) / 86400`,
     })
     .from(schema.leadStageEvent)
+    .innerJoin(schema.contact, eq(schema.contact.id, schema.leadStageEvent.contactId))
     .where(
       scoped(
         schema.leadStageEvent.organizationId,
         organizationId,
+        isNull(schema.contact.archivedAt),
         eq(schema.leadStageEvent.approximate, false),
         gte(schema.leadStageEvent.occurredAt, start),
         lt(schema.leadStageEvent.occurredAt, end),
@@ -521,11 +550,14 @@ async function pipelineVivo(
     })
     .from(schema.lead)
     .innerJoin(schema.pipelineStage, eq(schema.pipelineStage.id, schema.lead.stageId))
+    .innerJoin(schema.contact, eq(schema.contact.id, schema.lead.contactId))
     .where(
       scoped(
         schema.lead.organizationId,
         organizationId,
         eq(schema.pipelineStage.kind, "open"),
+        // Estoque igual ao Pipeline/API: arquivado fora.
+        isNull(schema.contact.archivedAt),
         notLabContact(schema.lead.contactId)
       )
     );
