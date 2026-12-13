@@ -213,7 +213,7 @@ function NotaInterna({ nota, onBorrar }: { nota: NotaDto; onBorrar?: (n: NotaDto
   return (
     <div
       data-nota-id={nota.id}
-      className="my-2 rounded-[12px] border border-warning-soft bg-warning-tint px-3 py-2 text-[13.5px] leading-[1.45] text-foreground shadow-sm"
+      className="my-2 rounded-[18px] border border-warning-soft bg-warning-tint px-3.5 py-2.5 text-[13.5px] leading-[1.5] text-foreground shadow-sm"
     >
       <div className="mb-0.5 flex items-center gap-1.5 text-[11.5px] font-semibold text-warning-text">
         <Lock className="h-3 w-3" strokeWidth={2} aria-hidden />
@@ -526,7 +526,7 @@ export function MessageThread({
         const el = e.currentTarget;
         pegadoAbajo.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
       }}
-      className="flex flex-1 flex-col overflow-y-auto px-3 py-5 sm:px-[6%]"
+      className="flex flex-1 flex-col overflow-y-auto px-3 py-5 sm:px-[5%] lg:px-[7%]"
     >
       <div ref={contenidoRef} className="flex shrink-0 flex-col gap-[3px]">
       {forwarding && (
@@ -595,7 +595,7 @@ export function MessageThread({
             {reparto.antes[i]!.map(pintar)}
             {newDay && (
               <div className="my-3 flex justify-center">
-                <span className="kicker rounded-full border border-border-strong bg-background px-3 py-1 text-text-2 shadow-sm">
+                <span className="gd5-dia kicker rounded-full border bg-background px-3.5 py-1 text-text-2 shadow-sm">
                   {dayLabel(m.createdAt)}
                 </span>
               </div>
@@ -619,7 +619,7 @@ export function MessageThread({
                   // neutros adentro (hora, cita, enlaces) para que se lean.
                   // `flow-root` contiene la hora (un float): desde la 059 la
                   // burbuja va envuelta y ya no es un elemento flex que lo haga.
-                  "flow-root rounded-[18px] border px-3.5 pb-1.5 pt-2 text-[13.5px] leading-[1.45] shadow-sm",
+                  "flow-root max-w-full rounded-[18px] border px-3.5 pb-1.5 pt-2 text-[13.5px] leading-[1.5] shadow-sm",
                   out
                     ? "burbuja-out border-bubble-out-border bg-bubble-out"
                     : "burbuja-in border-bubble-in-border bg-bubble-in",
@@ -663,7 +663,7 @@ export function MessageThread({
                       <button
                         type="button"
                         onClick={onAskPlainText}
-                        className="mt-1.5 flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs text-brand-ink hover:bg-subtle"
+                        className="mt-1.5 flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-brand-ink transition-colors hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Reply className="h-3.5 w-3.5" strokeWidth={1.7} /> Solicitar envio em texto
                       </button>

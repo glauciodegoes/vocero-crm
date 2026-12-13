@@ -575,7 +575,7 @@ export function InboxClient({
               <button
                 onClick={() => setSelectedId(null)}
                 aria-label="Voltar às conversas"
-                className="shrink-0 rounded-md p-1.5 text-text-2 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+                className="shrink-0 rounded-full p-1.5 text-text-2 transition-colors hover:bg-brand-tint hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
               >
                 <ChevronLeft className="h-5 w-5" strokeWidth={1.8} />
               </button>
@@ -635,7 +635,7 @@ export function InboxClient({
               )}
             </header>
             {selected.channel === "formulario" ? (
-              <div className="border-t border-border px-4 py-3 text-sm text-text-2" role="status">
+              <div className="mx-3 mb-3 rounded-[18px] border border-info-soft bg-info-tint px-4 py-3.5 text-sm text-text-2 sm:mx-4" role="status">
                 <p className="font-semibold text-foreground">Lead do formulário do site</p>
                 <p className="mt-0.5 text-xs text-text-3">
                   Aguardando atendimento. Esta conversa registra a captação; não há envio pelo CRM. Entre em contato pelo telefone do cliente.
@@ -723,8 +723,9 @@ export function InboxClient({
             )}
           </>
         ) : (
-          <div className="thread-bg flex flex-1 flex-col items-center justify-center gap-2 bg-chat px-6 text-center lg:tarjeta">
-            <p className="font-serif text-[24px] italic leading-tight text-text-2">
+          <div className="thread-bg flex flex-1 flex-col items-center justify-center gap-2.5 bg-chat px-6 text-center lg:tarjeta">
+            <span aria-hidden className="mb-1 block h-1 w-14 rounded-full bg-[linear-gradient(92deg,#713db4,#b293ef_58%,#ff995c)]" />
+            <p className="max-w-[420px] font-display text-[24px] font-bold leading-tight tracking-[-0.025em] text-text-2">
               {t("inbox.elige_conversa")}
             </p>
             <p className="kicker">Caixa de entrada · tempo real</p>

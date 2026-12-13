@@ -313,8 +313,8 @@ export function ConversationList({
       <div className="flex min-h-0 flex-1 flex-col bg-background lg:tarjeta lg:overflow-hidden">
       <header className="border-b px-4 pb-3 pt-3.5">
         <div className="flex items-center gap-2">
-          <h2 className="text-[17px] font-bold tracking-tight">{t("inbox.titulo")}</h2>
-          <span className="font-mono text-[12px] text-text-3">{conversations.length}</span>
+          <h2 className="gd5-titulo-tela">{t("inbox.titulo")}</h2>
+          <span className="gd5-contador">{conversations.length}</span>
           {multiChannel && (
             <div className="ml-auto flex items-center gap-1">
               {channels.map((ch) => {
@@ -408,7 +408,7 @@ export function ConversationList({
               <div
                 role="dialog"
                 aria-label={t("inbox.filtros")}
-                className="absolute right-0 top-full z-30 mt-1 w-[min(280px,calc(100vw-2rem))] space-y-3 rounded-xl border border-border-strong bg-popover p-3 text-popover-foreground shadow-xl"
+                className="absolute right-0 top-full z-30 mt-1.5 w-[min(280px,calc(100vw-2rem))] space-y-3 rounded-[18px] border border-border-strong bg-popover p-3.5 text-popover-foreground shadow-pop"
               >
                 {stages.length > 0 && (
                   <label className="block space-y-1">
@@ -418,7 +418,7 @@ export function ConversationList({
                       onChange={(e) => setStage(e.target.value)}
                       aria-label="Filtrar por etapa do funil"
                       className={cn(
-                        "w-full rounded-md border border-border-strong bg-background px-2 py-1.5 text-[13px]",
+                        "w-full rounded-[12px] border border-border-strong bg-background px-2.5 py-2 text-[13px]",
                         FOCO_SEPARADO
                       )}
                     >
@@ -493,11 +493,11 @@ export function ConversationList({
             nunca filtran la lista de chats. */}
         {enMensajes && <TituloSeccion>Chats</TituloSeccion>}
         {loading ? (
-          <p className="p-6 text-center text-xs text-text-3">Carregando…</p>
+          <p className="m-4 rounded-[18px] border border-dashed border-border-strong px-4 py-8 text-center text-[13px] text-text-3" role="status">Carregando…</p>
         ) : conversations.length === 0 ? (
           <InboxEmptyState onSeeded={onSeeded} channels={channels} />
         ) : visible.length === 0 ? (
-          <p className="p-6 text-center text-xs text-text-3">
+          <p className="m-4 rounded-[18px] border border-dashed border-border-strong px-4 py-8 text-center text-[13px] leading-relaxed text-text-3">
             {/* 028: un canal en el que nadie ha escrito no es una búsqueda fallida. */}
             {inbox !== "all" &&
             !query &&
@@ -521,8 +521,9 @@ export function ConversationList({
                     onClick={() => onSelect(c.id)}
                     // 055 — Cuál está abierta, para Alt+J/K y los lectores de pantalla.
                     aria-current={active ? "true" : undefined}
+                    data-ativa={active ? "true" : undefined}
                     className={cn(
-                      "flex w-full items-start gap-[11px] px-4 py-[var(--row-py)] text-left transition-colors",
+                      "gd5-linha-conversa flex w-full items-start gap-3 px-4 py-[var(--row-py)] text-left transition-colors",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                       active ? "bg-[var(--bg-active)]" : "hover:bg-row-hover"
                     )}
@@ -539,8 +540,8 @@ export function ConversationList({
                           {multiChannel && <ChannelBadge channel={c.channel} />}
                           <span
                             className={cn(
-                              "truncate text-sm",
-                              unread ? "font-semibold" : "font-medium"
+                              "truncate text-sm tracking-[-0.01em]",
+                              unread ? "font-bold" : "font-medium"
                             )}
                           >
                             {c.contact.name}
@@ -577,12 +578,12 @@ export function ConversationList({
                           })()}
                         </span>
                         {unread && (
-                          <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-brand px-1.5 text-[10.5px] font-semibold text-brand-fg">
+                          <span className="gd5-badge-nao-lidas flex h-[19px] min-w-[19px] shrink-0 items-center justify-center rounded-full px-1.5 text-[10.5px]">
                             {c.unreadCount}
                           </span>
                         )}
                       </span>
-                      <span className="mt-1.5 flex items-center gap-1.5">
+                      <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                         {c.stageName && (
                           <span className="inline-flex items-center gap-1.5 rounded-full border border-border-strong bg-chip px-2 py-0.5 text-[11px] font-medium text-text-2">
                             <span

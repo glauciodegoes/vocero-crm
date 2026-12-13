@@ -57,9 +57,9 @@ export default function LoginPage() {
   return (
     <div className="w-full max-w-md space-y-3">
     <div className="flex justify-end"><SeletorIdioma /></div>
-    <Card className="shadow-md">
+    <Card className="gd5-assinatura shadow-md">
       <CardHeader>
-        <CardTitle>Entrar</CardTitle>
+        <CardTitle className="text-[20px]">Entrar</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-4">
@@ -69,6 +69,7 @@ export default function LoginPage() {
               id="email"
               type="email"
               autoComplete="email"
+              placeholder="voce@empresa.com.br"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -85,13 +86,13 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          {error && <p className="text-sm text-destructive">{error}</p>}
-          <Button type="submit" className="w-full" disabled={loading}>
+          {error && <p role="alert" className="gd5-erro">{error}</p>}
+          <Button type="submit" size="lg" className="w-full" disabled={loading}>
             {loading ? t("auth.entrando") : t("auth.entrar")}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
             {t("auth.primeira_vez")}{" "}
-            <Link href="/register" className="text-primary hover:underline">
+            <Link href="/register" className="font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-sm">
               {t("auth.criar_inicial")}
             </Link>
           </p>
