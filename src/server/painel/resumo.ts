@@ -1,4 +1,5 @@
 import { and, eq, gte, isNotNull, isNull, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
 import { addDaysISO, todayInTz, zonedWallClockToUtc } from "@/lib/time/slots";
@@ -238,6 +239,9 @@ async function origens(organizationId: string, j: Janelas) {
         n: sql<number>`count(*)::int`,
       })
       .from(schema.contact)
+      // Auto-join: sem uma segunda tabela o drizzle desqualifica as colunas
+      // dentro da subconsulta correlacionada (mesmo padrão de analytics/ads).
+      .innerJoin(alias(schema.contact, "contact_self"), eq(sql.raw(`"contact_self"."id"`), schema.contact.id))
       .where(
         scoped(
           schema.contact.organizationId,
@@ -247,10 +251,7 @@ async function origens(organizationId: string, j: Janelas) {
           notLabContact(schema.contact.id)
         )
       )
-      .groupBy(
-        effectiveSourceExpr(schema.contact.organizationId, schema.contact.id, schema.contact.source),
-        schema.contact.channel
-      ),
+      .groupBy(sql`1`, sql`2`),
     db
       .select({
         utmSource: sql<string | null>`${schema.leadSubmission.source} ->> 'utm_source'`,
