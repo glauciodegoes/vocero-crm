@@ -70,8 +70,6 @@ async function leadsEnSilencio(organizationId: string, businessCurrency: string,
       amountCents: schema.lead.amountCents,
       currency: schema.lead.currency,
       ultimo,
-      total: sql<number>`(count(*) over ())::int`,
-      totalCents: sql<string>`coalesce(sum(case when ${schema.lead.amountCents} is not null and coalesce(${schema.lead.currency}, ${businessCurrency}) = ${businessCurrency} then ${schema.lead.amountCents} end) over (), 0)::bigint`,
     })
     .from(schema.lead)
     .innerJoin(schema.contact, eq(schema.contact.id, schema.lead.contactId))
@@ -89,18 +87,26 @@ async function leadsEnSilencio(organizationId: string, businessCurrency: string,
         organizationId,
         eq(schema.pipelineStage.kind, "open"),
         isNull(schema.contact.archivedAt),
-        notLabContact(schema.lead.contactId),
-        // El instante va como texto con cast explícito: dentro de un
-        // `coalesce` el tipo del parámetro es desconocido y el driver no sabe
-        // serializar un Date contra "unknown".
-        sql`${ultimo} < ${corte.toISOString()}::timestamp`
+        notLabContact(schema.lead.contactId)
       )
     )
-    // Lo más frío primero: si hay más de 50, se ven los que más urge rescatar.
-    .orderBy(asc(ultimo))
-    .limit(MAX_SILENCIOSOS);
+    .orderBy(asc(ultimo));
 
-  const lista = rows
+  // GD5 13/12/2026: contato com conversa de formulário + WhatsApp gerava
+  // duas linhas por lead (total e valor inflados) e a linha do formulário
+  // marcava silêncio mesmo com WhatsApp recente. Um lead, pelo seu último
+  // sinal mais recente; o corte de silêncio vale depois da deduplicação.
+  const porLead = new Map<string, (typeof rows)[number]>();
+  for (const r of rows) {
+    const atual = porLead.get(r.leadId);
+    if (!atual || r.ultimo.getTime() > atual.ultimo.getTime()) porLead.set(r.leadId, r);
+  }
+  const silenciosos = [...porLead.values()]
+    .filter((r) => r.ultimo.getTime() < corte.getTime())
+    .sort((a, b) => a.ultimo.getTime() - b.ultimo.getTime());
+
+  const lista = silenciosos
+    .slice(0, MAX_SILENCIOSOS)
     .map((r) => ({
       leadId: r.leadId,
       contactId: r.contactId,
@@ -115,8 +121,16 @@ async function leadsEnSilencio(organizationId: string, businessCurrency: string,
 
   return {
     lista,
-    total: rows[0]?.total ?? 0,
-    totalCents: Number(rows[0]?.totalCents ?? 0),
+    total: silenciosos.length,
+    totalCents: silenciosos.reduce(
+      (acc, r) =>
+        acc +
+        (r.amountCents !== null &&
+        sumable({ amountCents: r.amountCents, currency: r.currency }, businessCurrency)
+          ? r.amountCents
+          : 0),
+      0
+    ),
   };
 }
 

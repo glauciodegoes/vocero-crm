@@ -3,6 +3,7 @@ import { withAuth } from "@/lib/api";
 import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
 import { getBranding } from "@/server/branding";
+import { deduplicarCardsPorLead } from "@/server/pipeline/board-cards";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,8 @@ export const GET = withAuth(async (session) => {
       lead: schema.lead,
       contact: schema.contact,
       conversationId: schema.conversation.id,
+      conversationChannel: schema.conversation.channel,
+      conversationLastMessageAt: schema.conversation.lastMessageAt,
     })
     .from(schema.lead)
     .innerJoin(schema.contact, eq(schema.lead.contactId, schema.contact.id))
@@ -46,7 +49,9 @@ export const GET = withAuth(async (session) => {
       position: s.position,
       kind: s.kind,
     })),
-    leads: leads.map((r) => ({
+    // GD5 13/12/2026: um card por lead, mesmo com conversa de formulário +
+    // WhatsApp no mesmo contato (o join gerava duas linhas).
+    leads: deduplicarCardsPorLead(leads).map((r) => ({
       id: r.lead.id,
       stageId: r.lead.stageId,
       position: r.lead.position,

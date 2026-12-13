@@ -51,6 +51,9 @@ export const POST = withAuth(async (session, req: Request, ctx: Params) => {
         schema.conversation.organizationId,
         session.organizationId,
         eq(schema.conversation.contactId, id),
+        // GD5 13/12/2026: template é WhatsApp; sem filtro, o limit 1 podia
+        // devolver a conversa do formulário e o envio morria no fio errado.
+        eq(schema.conversation.channel, "whatsapp"),
         eq(schema.conversation.isTest, false)
       )
     )

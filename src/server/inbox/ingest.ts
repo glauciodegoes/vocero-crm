@@ -18,6 +18,7 @@ import {
   type ResolvedIdentity,
 } from "@/server/inbox/identity";
 import { applyStatusUpdate } from "@/server/inbox/status";
+import { escolherConversaDoCanal } from "@/server/inbox/conversa-canal";
 import {
   anuncioDeWhatsapp,
   type AnuncioDeOrigen,
@@ -305,6 +306,10 @@ export async function getOrCreateConversation(
     .returning();
   if (inserted[0]) return inserted[0];
 
+  // GD5 13/12/2026: filtrar pelo canal. O contato pode ter conversa de
+  // formulário E de WhatsApp; sem filtro, o limit 1 devolvia a do
+  // formulário para mensagem de WhatsApp e o lead era engolido.
+  const channel = opts?.channel ?? "whatsapp";
   const rows = await db
     .select()
     .from(schema.conversation)
@@ -314,9 +319,8 @@ export async function getOrCreateConversation(
         eq(schema.conversation.contactId, contactId),
         eq(schema.conversation.isTest, false)
       )
-    )
-    .limit(1);
-  const existing = rows[0];
+    );
+  const existing = escolherConversaDoCanal(rows, channel);
   if (!existing) throw new Error("conversación no encontrada tras upsert");
   // 014: el hilo de la plataforma puede aparecer despues (o cambiar); se
   // guarda en cuanto se conoce para poder responder.
@@ -327,16 +331,10 @@ export async function getOrCreateConversation(
       .where(eq(schema.conversation.id, existing.id));
     existing.channelThreadRef = opts.threadRef;
   }
-  // Una conversación por contacto. Si el contacto de WhatsApp llenó el formulario
-  // primero, su conversación es de "formulario" (sin envío). Cuando escribe por
-  // WhatsApp, esa conversación pasa a WhatsApp para que la respuesta salga por el canal.
-  if ((opts?.channel ?? "whatsapp") === "whatsapp" && existing.channel === "formulario") {
-    await db
-      .update(schema.conversation)
-      .set({ channel: "whatsapp", updatedAt: new Date() })
-      .where(eq(schema.conversation.id, existing.id));
-    existing.channel = "whatsapp";
-  }
+  // GD5 13/12/2026: sem flip formulário→WhatsApp. O índice único é por
+  // canal, então a conversa de WhatsApp nasce separada no INSERT acima e o
+  // histórico do formulário fica preservado. Fundir os dois fios é decisão
+  // de produto pendente; até lá, nenhuma mensagem se perde.
   return existing;
 }
 
