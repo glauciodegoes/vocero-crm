@@ -175,7 +175,14 @@ export function PipelineClient() {
   return (
     <div className="flex h-full flex-col">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6 sm:py-4">
-        <h2 className="text-[17px] font-bold tracking-tight">Pipeline</h2>
+        <div className="min-w-0">
+          <h2 className="text-[17px] font-bold tracking-tight">Pipeline</h2>
+          <p className="text-[11px] text-text-3">
+            Estoque atual: 1 card por lead, sem arquivados e sem Laboratório
+            — igual ao pipeline da API do painel. Ganho = lead hoje na etapa
+            de ganho.
+          </p>
+        </div>
         <Button variant="outline" size="sm" onClick={() => setManaging(true)}>
           <Settings2 className="h-4 w-4" /> {t("pipeline.gerenciar_etapas")}
         </Button>

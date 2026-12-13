@@ -7,6 +7,11 @@ import { lerMonitorIa, type MonitorIa } from "@/server/ai/monitor";
 import { resumoUsoLlm } from "@/server/ai/usage";
 import { businessTimezone, median } from "@/server/analytics/period";
 import { effectiveSourceExpr, notLabContact } from "@/server/analytics/shared";
+import {
+  DEFINICOES_VERSAO,
+  GANHO_TEXTO,
+  UNIVERSO_TEXTO,
+} from "@/lib/metricas-definicoes";
 
 /**
  * GD5 — Resumo do CRM para o painel (torre de controle).
@@ -217,7 +222,13 @@ async function pipeline(organizationId: string) {
     )
     .leftJoin(
       schema.contact,
-      and(eq(schema.contact.id, schema.lead.contactId), isNull(schema.contact.archivedAt))
+      and(
+        eq(schema.contact.id, schema.lead.contactId),
+        isNull(schema.contact.archivedAt),
+        // Universo prometido no cabeçalho: Laboratório fora também do
+        // estoque (antes só arquivado saía e o board divergia da API).
+        notLabContact(schema.lead.contactId)
+      )
     )
     .where(eq(schema.pipelineStage.organizationId, organizationId))
     .groupBy(
@@ -266,11 +277,16 @@ async function origens(organizationId: string, j: Janelas) {
         n: sql<number>`count(*)::int`,
       })
       .from(schema.leadSubmission)
+      .innerJoin(schema.contact, eq(schema.contact.id, schema.leadSubmission.contactId))
       .where(
         scoped(
           schema.leadSubmission.organizationId,
           organizationId,
-          gte(schema.leadSubmission.receivedAt, j.mesInicio)
+          gte(schema.leadSubmission.receivedAt, j.mesInicio),
+          // Mesmo universo da tela Origens: arquivado/Laboratório fora;
+          // submissão sem contato vinculado (anonimizada) não entra.
+          isNull(schema.contact.archivedAt),
+          notLabContact(schema.contact.id)
         )
       )
       .groupBy(
@@ -318,18 +334,19 @@ export async function resumoPainel(
   return {
     geradoEm: agora.toISOString(),
     timezone,
-    definicoesVersao: 2,
+    definicoesVersao: DEFINICOES_VERSAO,
     definicoes: {
-      universo:
-        "Organização da chave; conversas reais (sem Laboratório); contatos não arquivados; fuso da agenda do negócio.",
+      universo: `Organização da chave; ${UNIVERSO_TEXTO} Fuso da agenda do negócio (${timezone}). Mesmas definições de Resultados, Origens e Pipeline (src/lib/metricas-definicoes.ts).`,
+      ganho: GANHO_TEXTO,
       leadsNovos: "Contatos criados no dia civil (hoje) e nos últimos 7 dias civis (semana).",
       primeiraResposta:
         "Conversas reais criadas nos últimos 7 dias civis: da primeira entrada à primeira saída (qualquer origem). Mediana/média em segundos; sem amostra, null.",
       semResposta: `Conversas cuja última mensagem é de entrada, sem saída depois, esperando há mais de ${horas}h. Estoque atual.`,
       handoffsPendentes: "Conversas com handoff aberto agora, por motivo. Estoque atual.",
-      pipeline: "Estoque atual de leads por etapa, na ordem do quadro, incluindo won/lost e etapas vazias.",
+      pipeline:
+        "Estoque atual de leads por etapa, na ordem do quadro, incluindo won/lost e etapas vazias; sem arquivado/Laboratório, igual ao board do Pipeline.",
       origens:
-        "Contatos dos últimos 30 dias civis por origem efetiva e canal; formulário por utm_source/utm_campaign estruturados.",
+        "Contatos dos últimos 30 dias civis por origem efetiva e canal do contato; submissões do formulário (30 dias civis) por utm_source/utm_campaign estruturados de lead_submission.source, sem parsear nota; sem UTM cai em sem_utm. Igual à tela Origens.",
       sophia: "Cota do provedor (OpenRouter) via AI Monitor; null se indisponível ou sem credencial ativa.",
       usoLlm:
         "Medição própria (llm_usage): requisições de hoje por origem (Laboratório separado), conversas atendidas e média por conversa só do atendimento (sophia+transcrição), últimos 7 dias civis e alerta de cota 70%/90%. Tokens só quando o provedor devolve; null se a medição falhar.",

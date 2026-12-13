@@ -6,6 +6,7 @@ import { Funnel } from "./funnel";
 import { Section, Subhead } from "./section";
 import { RateCard, StatCard } from "./stat-card";
 import { TimeBars } from "./time-bars";
+import { GANHO_TEXTO, ROTULO_ESTOQUE } from "@/lib/metricas-definicoes";
 
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
@@ -26,7 +27,7 @@ export function SalesSection({
     <Section
       id="ventas"
       title="Vendas"
-      hint="O que entrou, o que foi fechado e onde os negócios travam."
+      hint="Fluxo no período: o que entrou e o que fechou no período. Funil é coorte; «Hoje no funil» é estoque."
       loading={loading}
       error={error}
       hasData={!!data}
@@ -37,12 +38,12 @@ export function SalesSection({
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-6">
             <StatCard
-              label="Novos prospects"
+              label="Novos prospects (entraram no período)"
               value={String(data.kpis.newLeads.current)}
               compare={data.kpis.newLeads}
             />
             <StatCard
-              label="Negócios ganhos"
+              label="Negócios ganhos no período"
               value={String(data.kpis.won.current)}
               compare={data.kpis.won}
             />
@@ -52,7 +53,7 @@ export function SalesSection({
               compare={data.kpis.wonCents}
             />
             <StatCard
-              label="Negócios perdidos"
+              label="Negócios perdidos no período"
               value={String(data.kpis.lost.current)}
               compare={data.kpis.lost}
               inverted
@@ -95,7 +96,12 @@ export function SalesSection({
 
           <div className="grid gap-6 lg:grid-cols-2">
             <div>
-              <Subhead>Funil de quem entrou neste período</Subhead>
+              <Subhead>Funil de quem entrou neste período (coorte)</Subhead>
+              <p className="-mt-1 mb-2 text-xs text-text-3">
+                De quem entrou no período, até onde chegou. O passo final é o
+                desenlace atual em ganho: quem ganhou e voltou ao funil não
+                conta como venda.
+              </p>
               <Funnel steps={data.funnel} />
             </div>
 
@@ -170,7 +176,8 @@ export function SalesSection({
           <div>
             <Subhead>Hoje no funil</Subhead>
             <p className="-mt-1 mb-2 text-xs text-text-3">
-              Não depende do período: são os negócios abertos neste momento.
+              {ROTULO_ESTOQUE}: negócios abertos neste momento, igual ao
+              Pipeline.
             </p>
             <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:max-w-xl">
               <StatCard label="Dinheiro em negócios abertos" value={money(data.pipeline.openCents)} />
@@ -189,6 +196,7 @@ export function SalesSection({
             )}
           </div>
 
+          <p className="text-[11px] text-text-3">{GANHO_TEXTO}</p>
           {data.completeFrom && (
             <p className="text-[11px] text-text-3">
               Os tempos usam movimentações registradas desde{" "}

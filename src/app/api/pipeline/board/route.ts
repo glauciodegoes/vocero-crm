@@ -4,6 +4,7 @@ import { getDb, schema } from "@/lib/db";
 import { scoped } from "@/lib/db/tenant";
 import { getBranding } from "@/server/branding";
 import { deduplicarCardsPorLead } from "@/server/pipeline/board-cards";
+import { notLabContact } from "@/server/analytics/shared";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,15 @@ export const GET = withAuth(async (session) => {
         eq(schema.conversation.isTest, false)
       )
     )
-    .where(and(scoped(schema.lead.organizationId, session.organizationId), isNull(schema.contact.archivedAt)))
+    // Estoque único (metricas-definicoes): sem arquivado e sem Laboratório,
+    // igual ao pipeline da API do painel e a Resultados.
+    .where(
+      and(
+        scoped(schema.lead.organizationId, session.organizationId),
+        isNull(schema.contact.archivedAt),
+        notLabContact(schema.lead.contactId)
+      )
+    )
     .orderBy(asc(schema.lead.position));
 
   // La moneda del negocio viaja con el tablero: el cliente suma sus columnas y

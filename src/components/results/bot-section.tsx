@@ -29,9 +29,10 @@ export function BotSection({
       id="agente"
       title="O agente"
       hint={
-        agenda
-          ? "Quem responde, com que rapidez, quando passa para uma pessoa e como saem os agendamentos."
-          : "Quem responde, com que rapidez e quando a conversa passa para uma pessoa."
+        (agenda
+          ? "Quem responde, com que rapidez, quando passa para uma pessoa e como saem os agendamentos. "
+          : "Quem responde, com que rapidez e quando a conversa passa para uma pessoa. ") +
+        "Coorte: conversas reais que começaram no período; primeira resposta é a do agente (na API do painel é a primeira saída de qualquer origem)."
       }
       loading={loading}
       error={error}

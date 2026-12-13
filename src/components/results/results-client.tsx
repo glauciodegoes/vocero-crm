@@ -12,6 +12,7 @@ import { BotSection } from "./bot-section";
 import { HygieneSection } from "./hygiene-section";
 import { defaultRange, RangePicker, type Range } from "./range-picker";
 import { SalesSection } from "./sales-section";
+import { UNIVERSO_TEXTO, rotuloFluxoPeriodo } from "@/lib/metricas-definicoes";
 
 type Block<T> = { data: T | null; loading: boolean; error: string | null };
 
@@ -101,6 +102,11 @@ export function ResultsClient({
           <h2 className="text-[17px] font-bold tracking-tight">Resultados</h2>
           <p className="text-xs text-text-3">
             Vendas, o trabalho do agente, de onde chegam e o que está caindo.
+          </p>
+          <p className="text-[11px] text-text-3">
+            {rotuloFluxoPeriodo(timezone)} · {UNIVERSO_TEXTO} Cada bloco diz
+            se mede fluxo, coorte ou estoque — as mesmas definições da API do
+            painel, de Origens e do Pipeline.
           </p>
         </div>
         <RangePicker value={range} onChange={setRange} today={today} timezone={timezone} />

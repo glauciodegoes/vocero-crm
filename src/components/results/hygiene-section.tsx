@@ -5,6 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 import type { HygieneBlockDto } from "@/lib/analytics";
 import { formatMoneyCents } from "@/lib/money";
 import { Section, Subhead } from "./section";
+import { ROTULO_ESTOQUE } from "@/lib/metricas-definicoes";
 
 /**
  * 019 — Lo que se está cayendo AHORA.
@@ -30,7 +31,7 @@ export function HygieneSection({
     <Section
       id="higiene"
       title="O que está caindo"
-      hint="Não depende do período: é o que está acontecendo agora."
+      hint={`${ROTULO_ESTOQUE}: o que está acontecendo agora.`}
       loading={loading}
       error={error}
       hasData={!!data}

@@ -15,7 +15,9 @@ import { daysWithAgenda, spreadByDay } from "@/server/agenda/spread";
 const MX = "America/Mexico_City";
 
 function settings(over: Partial<CalendarSettings> = {}): CalendarSettings {
-  return { ...DEFAULT_CALENDAR_SETTINGS, ...over };
+  // O cenário é MX de propósito: o padrão da instância virou
+  // America/Sao_Paulo (GD5) e o teste não pode depender dele.
+  return { ...DEFAULT_CALENDAR_SETTINGS, timezone: MX, ...over };
 }
 
 describe("buildCandidateSlots", () => {
