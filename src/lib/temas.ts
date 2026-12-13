@@ -36,15 +36,15 @@ export type Tema = {
 
 export const TEMAS: Record<TemaId, Tema> = {
   menta: {
-    nombre: "Menta",
-    descripcion: "Tarjetas blancas sobre menta suave. El de siempre.",
+    nombre: "GD5 claro",
+    descripcion: "Marfim e violeta da identidade oficial GD5.",
     modo: "light",
     pareja: "noche",
     tokens: {},
   },
   noche: {
-    nombre: "Noche",
-    descripcion: "La pareja oscura de Menta.",
+    nombre: "GD5 escuro",
+    descripcion: "Fundo #110E18, superfície #1C1526 e violeta GD5.",
     modo: "dark",
     pareja: "menta",
     tokens: {},
@@ -310,6 +310,8 @@ export const TEMAS: Record<TemaId, Tema> = {
 };
 
 export const LETRAS = {
+  manrope: { nombre: "Manrope (GD5)", variable: "--font-manrope" },
+  outfit: { nombre: "Outfit (GD5)", variable: "--font-outfit" },
   urbanist: { nombre: "Urbanist", variable: "--font-urbanist" },
   archivo: { nombre: "Archivo", variable: "--font-archivo" },
   inter: { nombre: "Inter", variable: "--font-inter" },
@@ -344,7 +346,7 @@ export type Apariencia = z.infer<typeof aparienciaSchema>;
 
 export const APARIENCIA_POR_DEFECTO: Apariencia = {
   tema: "menta",
-  letra: "urbanist",
+  letra: "manrope",
   tamano: "normal",
   densidad: "normal",
 };

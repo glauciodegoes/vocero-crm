@@ -237,15 +237,15 @@ describe("tema claro: no cambia", () => {
     // Son los que tenía cuando copiaba al tema oscuro de antes; si la barra
     // cambia, cambia también en claro, que es el tema que al dueño le gusta.
     expect(nav).toMatchObject({
-      "--bg": "#0b1327",
-      "--bg-subtle": "#070e20",
-      "--bg-panel": "#131f3d",
-      "--bg-hover": "#182750",
-      "--text": "#e8eefc",
-      "--text-2": "#a9b8dc",
-      "--text-3": "#7688b0",
-      "--border": "#263866",
-      "--border-strong": "#34498a",
+      "--bg": "#110e18",
+      "--bg-subtle": "#0d0a14",
+      "--bg-panel": "#281c35",
+      "--bg-hover": "#35264a",
+      "--text": "#f2efe8",
+      "--text-2": "#cfc4de",
+      "--text-3": "#a99bc0",
+      "--border": "#3a2c52",
+      "--border-strong": "#4e3d6e",
       "--ring": "var(--accent)",
     });
     expect(css).toMatch(/\.nav-dark \{\s*color-scheme: dark;/);

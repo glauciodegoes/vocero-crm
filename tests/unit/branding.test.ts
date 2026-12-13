@@ -10,8 +10,8 @@ import {
   resolveNavAccentSet,
 } from "@/lib/branding";
 
-const DARK_BG = "#1a2320";
-const NAV_BG = "#0b1327";
+const DARK_BG = "#1c1526";
+const NAV_BG = "#110e18";
 
 /** Contraste WCAG entre dos hex, para afirmar sobre legibilidad y no sobre
  *  valores concretos: lo que importa es que se LEA, no que dé cierto color. */
@@ -64,17 +64,17 @@ describe("white-label: acento", () => {
   });
 
   it("hex inválido cae al default (el azul Vocero)", () => {
-    expect(resolveAccentSet("rojo")).toEqual(ACCENT_PRESETS["#0d5bff"]!.set);
+    expect(resolveAccentSet("rojo")).toEqual(ACCENT_PRESETS["#713db4"]!.set);
   });
 
   it("el azul Vocero es el default y trae los valores exactos de la landing", () => {
-    expect(DEFAULT_BRANDING.accent).toBe("#0d5bff");
+    expect(DEFAULT_BRANDING.accent).toBe("#713db4");
     expect(resolveAccentSet(DEFAULT_BRANDING.accent)).toEqual({
-      accent: "#0d5bff",
-      hover: "#0a4de6",
-      soft: "#d3e2ff",
-      tint: "#ebf1ff",
-      text: "#0038d8",
+      accent: "#713db4",
+      hover: "#5e3196",
+      soft: "#dccff5",
+      tint: "#f0e9fa",
+      text: "#552a8c",
       fg: "#ffffff",
     });
   });
@@ -109,7 +109,7 @@ describe("white-label: acento en tema oscuro", () => {
 
   it("hex inválido en oscuro también cae al acento por defecto", () => {
     expect(resolveAccentSet("rojo", "dark")).toEqual(
-      resolveAccentSet("#0d5bff", "dark")
+      resolveAccentSet("#713db4", "dark")
     );
   });
 
@@ -150,11 +150,11 @@ describe("white-label: barra lateral bicolor (.nav-dark)", () => {
     // La receta de la barra es la de antes: el ítem activo del tema claro no
     // cambia aunque el tema oscuro de la página sí.
     expect(resolveNavAccentSet(DEFAULT_BRANDING.accent)).toEqual({
-      accent: "#256bff",
-      hover: "#4883ff",
-      soft: "#122c63",
-      tint: "#0e1e41",
-      text: "#6295ff",
+      accent: "#8c62c2",
+      hover: "#9e7bcc",
+      soft: "#332548",
+      tint: "#20182c",
+      text: "#ac8ed3",
       fg: "#ffffff",
     });
   });
@@ -216,7 +216,7 @@ describe("white-label: normalización", () => {
   });
 
   it("acento inválido → default", () => {
-    expect(normalizeBranding({ accent: "azul" }).accent).toBe("#0d5bff");
+    expect(normalizeBranding({ accent: "azul" }).accent).toBe("#713db4");
     expect(normalizeBranding({ accent: "#3F6B66" }).accent).toBe("#3f6b66");
   });
 });

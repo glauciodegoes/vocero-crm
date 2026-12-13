@@ -21,6 +21,19 @@ import "./globals.css";
 // interfaz va en Urbanist (geométrica y ligera, como la referencia del diseño
 // de tarjetas); Archivo, la de vocerocrm.com, queda cargada para elegirla
 // (062). `--font-sans` se arma en globals.css a partir de estas.
+// Identidade oficial GD5: Manrope (texto) e Outfit (títulos), OFL local.
+const manrope = localFont({
+  src: "./fonts/manrope-latin-variable.woff2",
+  weight: "200 800",
+  variable: "--font-manrope",
+  display: "swap",
+});
+const outfit = localFont({
+  src: "./fonts/outfit-latin-variable.woff2",
+  weight: "100 900",
+  variable: "--font-outfit",
+  display: "swap",
+});
 const urbanist = localFont({
   src: "./fonts/urbanist-latin-variable.woff2",
   weight: "100 900",
@@ -99,12 +112,12 @@ export default async function RootLayout({
   const idiomaCookie = (await cookies()).get(IDIOMA_COOKIE)?.value;
   const idiomaDoCookie = esIdioma(idiomaCookie) ? idiomaCookie : IDIOMA_PADRAO;
   const { apariencia } = await aparienciaActual().catch(() => ({
-    apariencia: { tema: "menta", letra: "urbanist", tamano: "normal", densidad: "normal" } as const,
+    apariencia: { tema: "menta", letra: "manrope", tamano: "normal", densidad: "normal" } as const,
   }));
   return (
     <html
       lang={idiomaDoCookie}
-      className={`${urbanist.variable} ${archivo.variable} ${inter.variable} ${plexSans.variable} ${instrumentSerif.variable} ${plexMono.variable}`}
+      className={`${manrope.variable} ${outfit.variable} ${urbanist.variable} ${archivo.variable} ${inter.variable} ${plexSans.variable} ${instrumentSerif.variable} ${plexMono.variable}`}
       // La preferencia siempre es explícita: viaja resuelta en el HTML del
       // servidor, así que no hay divergencia con el cliente ni parpadeo.
       {...atributosHtml(apariencia)}

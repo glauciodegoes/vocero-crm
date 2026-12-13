@@ -19,7 +19,7 @@
 
     /* 061 — La familia de la interfaz (ver layout.tsx). 062 la cambia con
        data-letra. */
-    --font-sans: var(--font-urbanist), var(--font-archivo);
+    --font-sans: var(--font-manrope), var(--font-outfit);
     /* 062 — Tamaño (zoom de la app) y densidad (filas y espacio entre
        tarjetas). Los cambia Ajustes → Apariencia con data-tamano y
        data-densidad. */
@@ -27,46 +27,46 @@
     --hueco: 12px;
 
     /* Neutros: papel frío de la landing */
-    --bg: #ffffff;
-    --bg-subtle: #eef4f0;
-    --bg-panel: #e7efea;
-    --bg-hover: #dfe9e3;
+    --bg: #fcfaf7;
+    --bg-subtle: #f2efe8;
+    --bg-panel: #ede6f5;
+    --bg-hover: #e4d9f2;
     /* Lo que flota sobre la página: diálogos, cajones, menús. En claro es el
        mismo blanco de siempre; en oscuro se aclara para despegarse. */
-    --bg-raised: #ffffff;
-    --text: #141a17;
-    --text-2: #47524d;
-    --text-3: #5f6a65;
-    --text-4: #8a958f;
-    --border: #e1e9e4;
-    --border-strong: #cfdad3;
+    --bg-raised: #fcfaf7;
+    --text: #1c1526;
+    --text-2: #453a5c;
+    --text-3: #5f5478;
+    --text-4: #8b7fa3;
+    --border: #e3dcec;
+    --border-strong: #cdbfdf;
     /* Chips dentro de una fila y la fila bajo el cursor. En claro coinciden
        con --bg y --bg-subtle; en oscuro NO: ahí --bg-subtle es más oscuro que
        --bg y un chip con fondo --bg desaparece dentro de la fila. */
-    --chip-bg: #ffffff;
-    --row-hover: #eef4f0;
+    --chip-bg: #fcfaf7;
+    --row-hover: #f2efe8;
     /* 215 — Lo no hábil del calendario de Citas (ver .cal-off). */
-    --cal-off: #eef4f0;
+    --cal-off: #f2efe8;
 
     /* Chat: el cliente entra en verde WhatsApp, el CRM contesta en el acento */
-    --chat-bg: #eef4f0;
+    --chat-bg: #f2efe8;
     /* Los dibujos del fondo del chat, a la WhatsApp (ver .thread-bg). El
        tono va dentro del SVG: negro muy tenue en claro, blanco en oscuro.
        Ruta absoluta: dentro de una variable, una relativa se resolvería
        contra la página. */
     --chat-dibujos: url("/fondo-chat/claro.svg");
-    --bubble-in: #151b18;
-    --bubble-in-border: #151b18;
+    --bubble-in: #1c1526;
+    --bubble-in-border: #1c1526;
     --bubble-out: #ffffff;
-    --bubble-out-border: #d8e2dc;
+    --bubble-out-border: #ddd2ea;
     --bubble-out-text: var(--text);
 
     /* Acento (default: azul Vocero; el white-label lo sobreescribe) */
-    --accent: #0d5bff;
-    --accent-hover: #0a4de6;
-    --accent-soft: #d3e2ff;
-    --accent-tint: #ebf1ff;
-    --accent-text: #0038d8;
+    --accent: #713db4;
+    --accent-hover: #5e3196;
+    --accent-soft: #dccff5;
+    --accent-tint: #f0e9fa;
+    --accent-text: #552a8c;
     --accent-fg: #ffffff;
     /* El acento como TINTA (una hora, un enlace) y como anillo de foco. En
        claro son el acento mismo; en oscuro, sus variantes aclaradas: el
@@ -78,7 +78,7 @@
     /* 039: fondo del fragmento citado dentro de una burbuja (cualquier color). */
     --quote-bg: rgba(0, 0, 0, 0.05);
     --quote-bg-hover: rgba(0, 0, 0, 0.09);
-    --bg-active: #e6f0ea;
+    --bg-active: #ede6f5;
 
     /* Estado: color puro + tríada (tint = fondo, soft = borde, text = tinta) */
     --success: #1fb35b;
@@ -97,21 +97,21 @@
     --danger-text: #b73535;
     --danger-fg: #ffffff;
 
-    --info: #0d5bff;
-    --info-tint: #ebf1ff;
-    --info-soft: #d3e2ff;
-    --info-text: #0038d8;
+    --info: #713db4;
+    --info-tint: #f0e9fa;
+    --info-soft: #dccff5;
+    --info-text: #552a8c;
 
     /* Superficies auxiliares */
     --overlay: rgba(4, 16, 46, 0.55);
     --knob: #ffffff;
 
     /* Radios y sombras (las de la landing, con tinte azul marino) */
-    --radius-sm: 10px;
-    --radius: 14px;
-    --radius-lg: 20px;
-    --shadow-sm: 0 1px 2px rgba(20, 40, 30, 0.05);
-    --shadow-md: 0 14px 40px -16px rgba(20, 40, 30, 0.16);
+    --radius-sm: 12px;
+    --radius: 18px;
+    --radius-lg: 18px;
+    --shadow-sm: 0 1px 2px rgba(28, 21, 38, 0.06);
+    --shadow-md: 0 14px 40px -16px rgba(28, 21, 38, 0.2);
     --shadow-pop: 0 30px 80px -20px rgba(8, 27, 82, 0.22),
       0 8px 24px -12px rgba(8, 27, 82, 0.12);
 
@@ -120,29 +120,29 @@
 
     /* 061 — Diseño de tarjetas (Menta). El marco es el fondo que se ve entre
        las tarjetas; la tarjeta, cada zona (riel, lista, hilo, panel). */
-    --marco-1: #f1eee5;
-    --marco-2: #cde1d5;
-    --radio-tarjeta: 24px;
+    --marco-1: #f2efe8;
+    --marco-2: #dccff0;
+    --radio-tarjeta: 18px;
     /* 062 — Contorno de la tarjeta (Alto contraste), pintado por dentro y
        encima del contenido (ver .tarjeta::after). */
     --contorno-tarjeta: none;
-    --sombra-tarjeta: 0 1px 2px rgba(20, 40, 30, 0.04),
-      0 10px 30px -14px rgba(20, 40, 30, 0.16);
+    --sombra-tarjeta: 0 1px 2px rgba(28, 21, 38, 0.05),
+      0 10px 30px -14px rgba(28, 21, 38, 0.2);
     /* El riel de iconos y el botón de enviar: ni el acento ni el gris, la
        tinta del tema (como en la referencia). */
-    --riel-activo: #151b18;
-    --riel-activo-texto: #ffffff;
-    --enviar: #151b18;
+    --riel-activo: #1c1526;
+    --riel-activo-texto: #f2efe8;
+    --enviar: #b9510e;
     --enviar-texto: #ffffff;
     /* Lo que va DENTRO de una burbuja (ver .burbuja-in / .burbuja-out): su
        texto, lo secundario (hora, cita), los enlaces y una superficie para lo
        que se apoya encima (un documento, el audio). */
-    --bubble-in-text: #f3f6f4;
-    --bubble-in-muted: #a7b2ac;
-    --bubble-in-link: #8fcbff;
-    --bubble-in-raised: #252c28;
-    --bubble-in-line: #3a443f;
-    --bubble-out-muted: #5f6a65;
+    --bubble-in-text: #f2efe8;
+    --bubble-in-muted: #bcb1c9;
+    --bubble-in-link: #b293ef;
+    --bubble-in-raised: #281c35;
+    --bubble-in-line: #45335f;
+    --bubble-out-muted: #5f5478;
   }
 
   /*
@@ -159,38 +159,38 @@
     /* Escalera de superficies, de la más honda a la más alta. --bg-subtle es
        el hueco (hilo del chat, columnas del pipeline, fuera de horario), como
        el papel gris del tema claro. */
-    --bg-subtle: #121916;
-    --bg: #1a2320;
-    --row-hover: #202a26;
-    --bg-raised: #212b27;
-    --chip-bg: #26312c;
-    --bg-panel: #2c3833;
-    --bg-hover: #33413a;
+    --bg-subtle: #07050c;
+    --bg: #1c1526;
+    --row-hover: #231b31;
+    --bg-raised: #281c35;
+    --chip-bg: #2e2140;
+    --bg-panel: #382a52;
+    --bg-hover: #42305e;
     /* 215 — Lo no hábil del calendario: el mismo hueco que en claro. */
-    --cal-off: #121916;
-    --text: #eaf1ed;
-    --text-2: #b8c5be;
+    --cal-off: #07050c;
+    --text: #f2efe8;
+    --text-2: #d8cfe6;
     /* ≥ 4.5:1 incluso sobre el hover más claro: la `.kicker` mide 10.5px. */
-    --text-3: #a5b2ab;
+    --text-3: #bcb1c9;
     /* Solo iconos y deshabilitado (≥ 3:1), nunca texto de lectura. */
-    --text-4: #76847d;
+    --text-4: #9a8db0;
     /* Bordes ≥ 1.6:1 contra la página (214) y ≥ 1.4:1 contra lo que flota. */
-    --border: #3d4e46;
-    --border-strong: #506259;
+    --border: #4a3a66;
+    --border-strong: #66508c;
 
     /* Chat */
-    --chat-bg: #121916;
+    --chat-bg: #110e18;
     --chat-dibujos: url("/fondo-chat/oscuro.svg");
-    --bubble-in: #e6eee9;
-    --bubble-in-border: #e6eee9;
+    --bubble-in: #f2efe8;
+    --bubble-in-border: #f2efe8;
 
     /* Acento: respaldo con el azul Vocero calculado para este fondo; el
        white-label lo recalcula (ver resolveAccentSet en lib/branding). */
-    --accent: #0d5bff;
-    --accent-hover: #3475ff;
-    --accent-soft: #143c82;
-    --accent-tint: #16335e;
-    --accent-text: #6f9eff;
+    --accent: #7f50bc;
+    --accent-hover: #946cc6;
+    --accent-soft: #482f68;
+    --accent-tint: #382650;
+    --accent-text: #ab8cd2;
     --accent-fg: #ffffff;
     --accent-ink: var(--accent-text);
     --ring: var(--accent-text);
@@ -216,10 +216,10 @@
     --danger-text: #f59a9a;
     --danger-fg: #1b0d10;
 
-    --info: #6a9dff;
-    --info-tint: #243557;
-    --info-soft: #3a568c;
-    --info-text: #9dbbff;
+    --info: #b293ef;
+    --info-tint: #2a1f42;
+    --info-soft: #45306e;
+    --info-text: #d3bfff;
 
     --overlay: rgba(2, 8, 24, 0.72);
     --knob: #dfe6fa;
@@ -232,23 +232,23 @@
 
     /* 061 — Noche: la pareja oscura de Menta. Se invierten las burbujas: el
        cliente en claro, la respuesta en una tarjeta un escalón arriba. */
-    --bubble-out: #26312c;
-    --bubble-out-border: #3b4a43;
-    --bubble-out-text: #eaf1ed;
-    --bubble-out-muted: #a3b0a9;
-    --bubble-in-text: #111613;
-    --bubble-in-muted: #4f5b55;
-    --bubble-in-link: #0b4bd1;
-    --bubble-in-raised: #d6e0da;
-    --bubble-in-line: #b9c6be;
-    --bg-active: #25332c;
-    --marco-1: #090d0b;
-    --marco-2: #0d1210;
+    --bubble-out: #2e2140;
+    --bubble-out-border: #45335f;
+    --bubble-out-text: #f2efe8;
+    --bubble-out-muted: #bcb1c9;
+    --bubble-in-text: #1c1526;
+    --bubble-in-muted: #5f5478;
+    --bubble-in-link: #552a8c;
+    --bubble-in-raised: #e4d9f2;
+    --bubble-in-line: #cdbfdf;
+    --bg-active: #2e2140;
+    --marco-1: #050308;
+    --marco-2: #050308;
     --sombra-tarjeta: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 30px -14px rgba(0, 0, 0, 0.55);
-    --riel-activo: #e6eee9;
-    --riel-activo-texto: #111613;
-    --enviar: #e6eee9;
-    --enviar-texto: #111613;
+    --riel-activo: #f2efe8;
+    --riel-activo-texto: #1c1526;
+    --enviar: #ff995c;
+    --enviar-texto: #1c1526;
   }
 
   /*
@@ -266,19 +266,19 @@
   */
   .nav-dark {
     color-scheme: dark;
-    --bg: #0b1327;
-    --bg-subtle: #070e20;
-    --bg-panel: #131f3d;
-    --bg-raised: #131f3d;
-    --bg-hover: #182750;
-    --text: #e8eefc;
-    --text-2: #a9b8dc;
-    --text-3: #7688b0;
-    --text-4: #55648a;
-    --border: #263866;
-    --border-strong: #34498a;
-    --chip-bg: #142040;
-    --row-hover: #111b36;
+    --bg: #110e18;
+    --bg-subtle: #0d0a14;
+    --bg-panel: #281c35;
+    --bg-raised: #281c35;
+    --bg-hover: #35264a;
+    --text: #f2efe8;
+    --text-2: #cfc4de;
+    --text-3: #a99bc0;
+    --text-4: #7e6f99;
+    --border: #3a2c52;
+    --border-strong: #4e3d6e;
+    --chip-bg: #1c1526;
+    --row-hover: #1c1526;
     --accent-ink: var(--accent-text);
     --ring: var(--accent);
     --shadow-pop: 0 30px 80px -20px rgba(0, 0, 0, 0.75),
@@ -357,7 +357,7 @@
     height: 460px;
     left: -140px;
     bottom: -180px;
-    background: radial-gradient(circle, rgba(0, 198, 245, 0.14), transparent 65%);
+    background: radial-gradient(circle, rgba(255, 153, 92, 0.16), transparent 65%);
     animation: brand-drift 18s ease-in-out infinite alternate-reverse;
   }
   @keyframes brand-drift {
@@ -495,6 +495,8 @@
 }
 
 /* 062 — Ajustes → Apariencia: letra, tamaño y densidad. */
+:root[data-letra="manrope"] { --font-sans: var(--font-manrope), var(--font-outfit); }
+:root[data-letra="outfit"] { --font-sans: var(--font-outfit), var(--font-manrope); }
 :root[data-letra="archivo"] { --font-sans: var(--font-archivo), var(--font-urbanist); }
 :root[data-letra="inter"] { --font-sans: var(--font-inter), var(--font-urbanist); }
 :root[data-letra="plex"] { --font-sans: var(--font-plex-sans), var(--font-urbanist); }

@@ -46,9 +46,9 @@ export type Branding = {
 
 export const DEFAULT_BRANDING: Branding = {
   name: "Vocero",
-  // El azul eléctrico de vocerocrm.com: la instancia recién instalada se ve
-  // igual que la landing. Una agencia lo cambia en Configuración → Marca.
-  accent: "#0d5bff",
+  // Violeta profundo de la identidad oficial GD5 (GD5Ads_Identidade_Visual_v1.0):
+  // esta instancia converge para la marca GD5. Se cambia en Configuración → Marca.
+  accent: "#713db4",
   currency: DEFAULT_CURRENCY,
   favicon: null,
 };
@@ -59,6 +59,10 @@ export const DEFAULT_BRANDING: Branding = {
  * quien quiera un CRM más discreto.
  */
 export const ACCENT_PRESETS: Record<string, { label: string; set: AccentSet }> = {
+  "#713db4": {
+    label: "Violeta GD5",
+    set: { accent: "#713db4", hover: "#5e3196", soft: "#dccff5", tint: "#f0e9fa", text: "#552a8c", fg: "#ffffff" },
+  },
   "#0d5bff": {
     label: "Azul Vocero",
     set: { accent: "#0d5bff", hover: "#0a4de6", soft: "#d3e2ff", tint: "#ebf1ff", text: "#0038d8", fg: "#ffffff" },
@@ -132,7 +136,7 @@ function contrast(a: Rgb, b: Rgb): number {
 }
 
 /** Fondo de referencia del tema oscuro (debe seguir a `--bg` de globals.css). */
-const DARK_BG: Rgb = { r: 0x1a, g: 0x23, b: 0x20 };
+const DARK_BG: Rgb = { r: 0x1c, g: 0x15, b: 0x26 };
 
 /**
  * Fondo de referencia de la barra lateral (debe seguir a `--bg` de `.nav-dark`).
@@ -140,7 +144,7 @@ const DARK_BG: Rgb = { r: 0x1a, g: 0x23, b: 0x20 };
  * contra ella y no contra la página: si siguiera a DARK_BG, cambiar el tema
  * oscuro repintaría también la barra del tema claro.
  */
-const NAV_BG: Rgb = { r: 0x0b, g: 0x13, b: 0x27 };
+const NAV_BG: Rgb = { r: 0x11, g: 0x0e, b: 0x18 };
 
 /** Tinta ENCIMA del acento: blanco solo si pasa AA (4.5:1), si no, casi negro. */
 const INK_ON_LIGHT = "#0f1419";
