@@ -7,7 +7,7 @@ import { getDb, schema } from "@/lib/db";
  */
 
 /** Campos de qualificação do formulário que aparecem para o usuário. */
-const RESPOSTAS_QUALIFICACAO = ["goal", "segment", "service", "ads", "timing", "budget", "region", "locations"];
+const RESPOSTAS_QUALIFICACAO = ["goal", "segment", "service", "ads", "timing", "budget", "region", "locations", "competitor_1", "competitor_2", "competitor_3", "competitor_aspirational"];
 
 const RESPOSTAS_COMPLEMENTO: Record<string, string> = {
   diagnostico_empresa: "company",
@@ -19,6 +19,10 @@ const RESPOSTAS_COMPLEMENTO: Record<string, string> = {
   diagnostico_orcamento: "budget",
   diagnostico_regiao: "region",
   diagnostico_locais: "locations",
+  diagnostico_concorrente_1: "competitor_1",
+  diagnostico_concorrente_2: "competitor_2",
+  diagnostico_concorrente_3: "competitor_3",
+  diagnostico_concorrente_aspiracional: "competitor_aspirational",
 };
 
 /** Combina a resposta inicial com o complemento gravado na atividade da mesma submissão. */

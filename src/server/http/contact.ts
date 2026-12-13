@@ -10,6 +10,7 @@ import {
   serializeContact,
 } from "@/server/contacts";
 import { upsertFicha } from "@/server/bot/ficha";
+import { gerarDossiePreReuniao } from "@/server/formulario/dossie-pre-reuniao";
 import { pauseConversations } from "@/server/contacts-import";
 import { cuentaComoAnuncio } from "@/lib/anuncios";
 import {
@@ -78,6 +79,11 @@ export const PATCH = conSesion(async (session, req: Request, ctx: Params) => {
       ficha: body.data.ficha,
     });
     if (!res) return apiError(404, "not_found", "Contacto no encontrado");
+    // Ficha do formulário pode trazer concorrentes citados: dossiê pré-reunião
+    // da submissão mais recente (idempotente; nada é enviado ao lead).
+    if (Object.keys(body.data.ficha).some((k) => /concorrente|competitor/.test(k))) {
+      await gerarDossiePreReuniao(session.organizationId, id).catch(() => false);
+    }
   }
 
   const set: Record<string, unknown> = { updatedAt: new Date() };

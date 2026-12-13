@@ -7,6 +7,7 @@ import { publish } from "@/server/events/bus";
 import { cicloParaChegada } from "@/server/ciclos";
 import { garantirConversaFormulario } from "@/server/formulario/conversa";
 import { alertarLeadFormulario } from "@/server/formulario/primeiro-contato";
+import { gerarDossiePreReuniao } from "@/server/formulario/dossie-pre-reuniao";
 import { emitirLeadCaptacao, eventIdCaptacao } from "@/server/attribution/conversions";
 import { gravarComEventoCanonico } from "@/server/lead-submission-evento";
 
@@ -57,6 +58,16 @@ export const atividadeSchema = z
         budget: curto(200).optional(),
         region: curto(200).optional(),
         locations: curto(300).optional(),
+        // Concorrentes citados pelo lead (três + aspiracional "ovos de ouro"):
+        // alimentam o dossiê pré-reunião; aliases em português aceitos.
+        competitor_1: curto(160).optional(),
+        competitor_2: curto(160).optional(),
+        competitor_3: curto(160).optional(),
+        competitor_aspirational: curto(160).optional(),
+        concorrente_1: curto(160).optional(),
+        concorrente_2: curto(160).optional(),
+        concorrente_3: curto(160).optional(),
+        concorrente_aspiracional: curto(160).optional(),
       })
       .strict()
       .optional(),
@@ -202,6 +213,11 @@ async function registrarOportunidade(
           company: input.data?.company ?? null,
           email: input.data?.email ?? null,
           phone: null,
+          competitor_1: input.data?.competitor_1 ?? input.data?.concorrente_1 ?? null,
+          competitor_2: input.data?.competitor_2 ?? input.data?.concorrente_2 ?? null,
+          competitor_3: input.data?.competitor_3 ?? input.data?.concorrente_3 ?? null,
+          competitor_aspirational:
+            input.data?.competitor_aspirational ?? input.data?.concorrente_aspiracional ?? null,
         },
       })
       .onConflictDoNothing({
@@ -214,6 +230,10 @@ async function registrarOportunidade(
     if (conversa) void emitirLeadCaptacao(organizationId, conversa.id, cicloId);
     // Primeiro contato: alerta interno imediato com SLA (nada é enviado ao lead).
     await alertarLeadFormulario(organizationId, contactId, input.submissionId, now).catch(
+      () => false
+    );
+    // Dossiê pré-reunião se o lead citou concorrentes (nota interna; nada ao lead).
+    await gerarDossiePreReuniao(organizationId, contactId, input.submissionId, now).catch(
       () => false
     );
   }

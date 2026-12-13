@@ -3,6 +3,7 @@ import { eventIdCaptacao } from "@/server/attribution/conversions";
 import { gravarComEventoCanonico } from "@/server/lead-submission-evento";
 import { recuperarSubmissaoParcial } from "@/server/submissao-recuperacao";
 import { alertarLeadFormulario } from "@/server/formulario/primeiro-contato";
+import { gerarDossiePreReuniao } from "@/server/formulario/dossie-pre-reuniao";
 import { conSesion } from "@/server/http/compartido";
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -126,6 +127,11 @@ const createSchema = z.object({
   email: z.string().trim().email().max(254).optional(),
   /** Empresa del prospecto; se guarda al inicio de las notas. */
   company: z.string().trim().max(160).optional(),
+  /** Concorrentes citados pelo lead (três + aspiracional): dossiê pré-reunião. */
+  competitor_1: z.string().trim().max(160).optional(),
+  competitor_2: z.string().trim().max(160).optional(),
+  competitor_3: z.string().trim().max(160).optional(),
+  competitor_aspirational: z.string().trim().max(160).optional(),
   /**
    * Identificador único de la submisión (UUID o similar). Reenviar el mismo id
    * devuelve el resultado anterior y no crea otro contacto ni otro lead.
@@ -202,7 +208,16 @@ export const POST = conSesion(async (session, req: Request) => {
       eventId: body.data.eventId ?? null,
       source: (body.data.attribution ?? {}) as Record<string, unknown>,
       consent: (body.data.consent ?? {}) as Record<string, unknown>,
-      answers: { name: body.data.name, company: body.data.company ?? null, email: body.data.email ?? null, phone },
+      answers: {
+        name: body.data.name,
+        company: body.data.company ?? null,
+        email: body.data.email ?? null,
+        phone,
+        competitor_1: body.data.competitor_1 ?? null,
+        competitor_2: body.data.competitor_2 ?? null,
+        competitor_3: body.data.competitor_3 ?? null,
+        competitor_aspirational: body.data.competitor_aspirational ?? null,
+      },
     });
     if (recuperada) {
       return Response.json({ code: "recovered", contact: { id: recuperada.contactId }, lead: { id: recuperada.leadId } }, { status: 200 });
@@ -276,7 +291,16 @@ export const POST = conSesion(async (session, req: Request) => {
           leadId: lead.id,
           source: (body.data.attribution ?? {}) as Record<string, unknown>,
           consent: (body.data.consent ?? {}) as Record<string, unknown>,
-          answers: { name: body.data.name, company: body.data.company ?? null, email: body.data.email ?? null, phone },
+          answers: {
+        name: body.data.name,
+        company: body.data.company ?? null,
+        email: body.data.email ?? null,
+        phone,
+        competitor_1: body.data.competitor_1 ?? null,
+        competitor_2: body.data.competitor_2 ?? null,
+        competitor_3: body.data.competitor_3 ?? null,
+        competitor_aspirational: body.data.competitor_aspirational ?? null,
+      },
         })
       );
     } catch (err) {
@@ -286,6 +310,9 @@ export const POST = conSesion(async (session, req: Request) => {
     // Primeiro contato: conversa do formulário + alerta interno com SLA.
     // Nada é enviado ao lead; falha do alerta não desfaz a captação.
     await alertarLeadFormulario(orgId, inserted[0].id, body.data.submissionId).catch(
+      () => false
+    );
+    await gerarDossiePreReuniao(orgId, inserted[0].id, body.data.submissionId).catch(
       () => false
     );
   }

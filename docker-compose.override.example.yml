@@ -14,6 +14,9 @@ services:
       FORM_LEAD_SLA_HORAS: "4"
       FORM_LEAD_CADENCIA_HORAS: "4,24,72"
       REUNIAO_LEMBRETE_HORAS: "24,2"
+      # Dossie pre-reuniao: nota interna com concorrentes citados pelo lead
+      # (docs/dossie-pre-reuniao.md). off desliga; nada e enviado ao lead.
+      DOSSIE_PRE_REUNIAO: on
       # Meta Lead Ads: ingestao do formulario instantaneo (docs/meta-lead-ads.md).
       # off desliga sem deploy; nada e enviado ao lead.
       META_LEAD_ADS: on

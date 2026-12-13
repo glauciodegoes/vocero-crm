@@ -6,6 +6,7 @@ import { publish } from "@/server/events/bus";
 import { cicloParaChegada } from "@/server/ciclos";
 import { garantirConversaFormulario } from "@/server/formulario/conversa";
 import { alertarLeadFormulario } from "@/server/formulario/primeiro-contato";
+import { gerarDossiePreReuniao } from "@/server/formulario/dossie-pre-reuniao";
 import {
   dataRecebimento,
   extrairEventosLeadgen,
@@ -157,6 +158,9 @@ async function ingerirEvento(
     // Reentrega: só cura o que pode ter faltado (conversa/alerta), sem duplicar.
     if (existente.contactId) {
       await garantirConversaFormulario(organizationId, existente.contactId).catch(() => null);
+      await gerarDossiePreReuniao(organizationId, existente.contactId, submissionId).catch(
+        () => false
+      );
       await alertarLeadFormulario(organizationId, existente.contactId, submissionId).catch(
         () => false
       );
@@ -255,6 +259,7 @@ async function ingerirEvento(
   // Alerta interno com SLA + cadência (primeiro-contato). Nada vai ao lead;
   // falha do alerta não desfaz a captação e a reentrega o cura.
   await alertarLeadFormulario(organizationId, contato.id, submissionId).catch(() => false);
+  await gerarDossiePreReuniao(organizationId, contato.id, submissionId).catch(() => false);
   return "novo";
 }
 
