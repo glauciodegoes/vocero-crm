@@ -146,10 +146,25 @@ export async function getCardDetalhe(organizationId: string, contactId: string):
       cidade: texto(respostasUltima.city) ?? texto(ficha.diagnostico_cidade),
     },
     qualificacao: {
-      // Só respostas conhecidas do formulário (sem chaves técnicas); cidade e contato já aparecem na identificação.
-      respostas: Object.entries(respostasUltima)
-        .filter(([k, v]) => RESPOSTAS_QUALIFICACAO.includes(k) && v !== null && v !== "")
-        .map(([chave, valor]) => ({ chave, valor: String(valor) })),
+      // Respostas conhecidas do formulário + perguntas personalizadas do
+      // Meta Lead Ads (a pergunta é o rótulo); cidade/contato já aparecem na
+      // identificação. Personalizada com o mesmo valor de uma conhecida não
+      // duplica (segmento/desafio já foram mapeados na ingestão).
+      respostas: (() => {
+        const conhecidas = Object.entries(respostasUltima)
+          .filter(([k, v]) => RESPOSTAS_QUALIFICACAO.includes(k) && v !== null && v !== "")
+          .map(([chave, valor]) => ({ chave, valor: String(valor) }));
+        const valores = new Set(conhecidas.map((r) => r.valor));
+        const personalizadas =
+          respostasUltima.personalizadas &&
+          typeof respostasUltima.personalizadas === "object" &&
+          !Array.isArray(respostasUltima.personalizadas)
+            ? Object.entries(respostasUltima.personalizadas as Record<string, unknown>)
+                .filter(([, v]) => typeof v === "string" && v !== "" && !valores.has(v))
+                .map(([chave, valor]) => ({ chave, valor: String(valor) }))
+            : [];
+        return [...conhecidas, ...personalizadas];
+      })(),
     },
     gestao: {
       etapa: etapa ? { id: etapa.id, nome: etapa.nome } : null,
@@ -161,10 +176,28 @@ export async function getCardDetalhe(organizationId: string, contactId: string):
       agendamentos: agendamentos.filter((a) => a.quando).map((a) => ({ quando: a.quando!.toISOString(), status: a.status })),
     },
     origem: {
-      canal: atividades[0]?.channelLabel ?? texto(primeiraAtrib?.sourceType),
-      paginaOrigem: texto((primeira?.source as Record<string, unknown> | undefined)?.page_path) ?? texto(primeiraAtrib?.sourceUrl),
-      campanha: texto(rastro.utm_campaign),
-      parametros: Object.entries(rastro)
+      canal:
+        atividades[0]?.channelLabel ??
+        (texto((primeira?.source as Record<string, unknown> | undefined)?.canal_captacao) ===
+        "meta_lead_ads"
+          ? "Meta Lead Ads"
+          : null) ??
+        texto(primeiraAtrib?.sourceType),
+      paginaOrigem:
+        texto((primeira?.source as Record<string, unknown> | undefined)?.page_path) ??
+        (texto((primeira?.source as Record<string, unknown> | undefined)?.form_id)
+          ? `Formulário Meta ${texto((primeira?.source as Record<string, unknown> | undefined)?.form_id)}`
+          : null) ??
+        texto(primeiraAtrib?.sourceUrl),
+      campanha:
+        texto(rastro.utm_campaign) ??
+        texto((primeira?.source as Record<string, unknown> | undefined)?.campaign_name) ??
+        texto((primeira?.source as Record<string, unknown> | undefined)?.utm_campaign),
+      parametros: Object.entries(
+        Object.keys(rastro).length
+          ? rastro
+          : ((primeira?.source as Record<string, unknown> | undefined) ?? {})
+      )
         .filter(([, v]) => typeof v === "string" && v !== "")
         .map(([chave, valor]) => ({ chave, valor: String(valor) })),
       dataEntrada: contato.createdAt.toISOString(),

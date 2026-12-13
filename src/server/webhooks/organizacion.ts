@@ -6,6 +6,7 @@ import {
 import { getInstagramCredentialsByIgUserId } from "@/server/instagram/credentials";
 import { getMessengerCredentialsByPageId } from "@/server/messenger/credentials";
 import { normalizeMetaPagePayload } from "@/server/messenger/ingest";
+import { paginasLeadgen } from "@/server/formulario/meta-lead-ads-parse";
 import { zernioTargetChannel } from "@/server/zernio/dispatch";
 import { findZernioConnection } from "@/server/zernio/conexiones";
 import type { ZernioEvent } from "@/server/zernio";
@@ -74,8 +75,14 @@ export async function resolverOrganizacion(
       return primera(entries.map((e) => e.id), b.porIgUserId);
     }
     case "meta_messenger":
+      // Mensagens roteiam pela Pagina; eventos Lead Ads (`leadgen`) tambem,
+      // mas nao tem `messaging[]` — sem esta segunda fonte o evento nao era
+      // guardado e nao tinha retry.
       return primera(
-        normalizeMetaPagePayload(payload).map((e) => e.routeKey),
+        [
+          ...normalizeMetaPagePayload(payload).map((e) => e.routeKey),
+          ...paginasLeadgen(payload),
+        ],
         b.porPageId
       );
     case "zernio": {
