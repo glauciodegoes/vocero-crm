@@ -67,6 +67,7 @@ services:
       CHANNELS: ${CHANNELS:-}
       AGENDA: ${AGENDA:-}
       ATRIBUCION: ${ATRIBUCION:-}
+      LAB_SUSPENSO: "1"
       BOT_API_KEY: ${BOT_API_KEY:-}
       # Solo para mostrar en Agente cuántos números están en la lista de pruebas del Nea (nunca los valores).
       ALLOWED_WA_IDS: ${ALLOWED_WA_IDS:-}

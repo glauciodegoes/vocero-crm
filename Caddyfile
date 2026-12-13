@@ -1,9 +1,151 @@
+# Logs de acesso: rotação de 50 MB, 10 arquivos e 14 dias; IP mascarado (/24 e /48); cookies e Authorization removidos.
+(gd5log) {
+	log {
+		output file /data/logs/access.log {
+			roll_size 50mb
+			roll_keep 10
+			roll_keep_for 336h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip ip_mask {
+					ipv4 24
+					ipv6 48
+				}
+				request>client_ip ip_mask {
+					ipv4 24
+					ipv6 48
+				}
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+			}
+		}
+	}
+}
+
 # HTTPS automático con el dominio de la variable DOMAIN.
 # Para pruebas locales usa DOMAIN=localhost (certificado interno).
 {$DOMAIN} {
+	import gd5log
 	reverse_proxy app:3000 {
 		# SSE: sin buffering ni timeouts cortos en el proxy
 		flush_interval -1
+	}
+	encode gzip
+}
+
+# MCP GD5 Ads (leitura ativa; escrita bloqueada): contêiner interno gd5-ads-mcp. Sem indexação; corpo limitado.
+# Observabilidade (09/12/2026): log de acesso dedicado ao MCP (/data/logs/mcp-access.log), URI sem query string, sem cookies/Authorization/Location/Referer,
+# IP mascarado, request_id injetado (X-Request-ID) e repassado ao app para correlação com a auditoria. Retenção 7 dias (roll_keep_for 168h).
+mcp.gd5.com.br {
+	log {
+		output file /data/logs/mcp-access.log {
+			roll_size 1mb
+			roll_keep 20
+			roll_keep_for 168h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>remote_ip ip_mask {
+					ipv4 24
+					ipv6 48
+				}
+				request>client_ip ip_mask {
+					ipv4 24
+					ipv6 48
+				}
+				request>uri regexp \?.* ""
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+				request>headers>Proxy-Authorization delete
+				request>headers>Referer delete
+				resp_headers>Set-Cookie delete
+				resp_headers>Location delete
+			}
+		}
+	}
+	log_append request_id {http.request.uuid}
+	request_body {
+		max_size 128KB
+	}
+	reverse_proxy gd5-ads-mcp:8787 {
+		flush_interval -1
+		header_up X-Request-ID {http.request.uuid}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+	encode gzip
+}
+
+# GD5 OS: ambiente independente (php-fpm 8.4 + Caddy próprio em gd5os-caddy-1), roteado por este proxy.
+os.gd5.com.br {
+	import gd5log
+	reverse_proxy gd5os-caddy-1:8080 {
+		flush_interval -1
+	}
+	encode gzip
+}
+
+# Site institucional GD5 Ads (produção preparada na VPS, sem DNS até o corte aprovado).
+gd5.com.br, www.gd5.com.br {
+	import gd5log
+	reverse_proxy https://site-gd5-prod-caddy-1:8000 {
+		header_up Host gd5.com.br
+		transport http {
+			tls_server_name gd5.com.br
+			tls_insecure_skip_verify
+		}
+	}
+	encode gzip
+}
+
+# Homologação do site (staging.gd5.com.br): acesso restrito, sem indexação, dados fictícios.
+staging.gd5.com.br {
+	header {
+		X-Robots-Tag "noindex, nofollow, noarchive"
+	}
+	# Autenticação própria do ambiente (sessão no servidor). Rotas /auth/* vão ao serviço de login.
+	handle /auth/* {
+		reverse_proxy staging-auth-caddy-1:8080
+	}
+	# GD5 OS (homologação do layout, dados fictícios, sem indexação): acesso sem login por decisão do proprietário (10/12/2026).
+	@osh path /os-homolog /os-homolog/*
+	handle @osh {
+		reverse_proxy https://site-gd5-staging-caddy-1:8000 {
+			header_up Host site-gd5.test
+			transport http {
+				tls_server_name site-gd5.test
+				tls_insecure_skip_verify
+			}
+		}
+	}
+	@lp path /lp-001 /lp-001/
+	handle @lp {
+		header Location "/assessoria?{query}"
+		respond 301
+	}
+	handle {
+		route {
+			forward_auth staging-auth-caddy-1:8080 {
+				uri /auth/check.php
+				@denied status 3xx 4xx 5xx
+				handle_response @denied {
+					redir {scheme}://{host}/auth/login.php?next={http.request.uri} 302
+				}
+			}
+			reverse_proxy https://site-gd5-staging-caddy-1:8000 {
+				header_up Host site-gd5.test
+				transport http {
+					tls_server_name site-gd5.test
+					tls_insecure_skip_verify
+				}
+			}
+		}
 	}
 	encode gzip
 }

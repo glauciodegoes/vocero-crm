@@ -44,3 +44,8 @@ Thumbs.db
 .dev-media/
 # Capturas y salidas de los self-tests (p. ej. scripts/e2e-responsive.mjs)
 scratch/
+
+# Config viva de producao (override real e backups locais)
+docker-compose.override.yml
+docker-compose.override.yml.bak*
+docker-compose.yml.bak*

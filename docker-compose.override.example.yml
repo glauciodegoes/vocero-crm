@@ -1,0 +1,19 @@
+# Exemplo sanitizado do override de producao da GD5 (13/12/2026).
+# O override real (docker-compose.override.yml) fica fora do Git:
+# contem o caminho do Vault e a tag da imagem em producao.
+services:
+  app:
+    image: vocero-crm:<tag-construida-da-branch-main>
+    environment:
+      API_V1: ${API_V1:-}
+      CONVERSOES_ENVIO: real
+      BLOCKED_WA_IDS: "5511999151515"
+      META_APP_SECRET: ""
+      META_APP_SECRET_FILE: /run/secrets/meta_app_secret
+    volumes:
+      - type: bind
+        source: <caminho-do-vault>/META_APP_SECRET
+        target: /run/secrets/meta_app_secret
+        read_only: true
+      # Os mounts de entrypoint/bootstrap NAO sao mais necessarios:
+      # a imagem construida da main ja os contem (convergencia 13/12/2026).
