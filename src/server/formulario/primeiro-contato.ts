@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, gte, isNotNull, like, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, isNotNull, like, lte, sql } from "drizzle-orm";
 import { getDb, schema } from "@/lib/db";
 import { newId } from "@/lib/db/ids";
 import { publish } from "@/server/events/bus";
@@ -275,7 +275,7 @@ export async function varreduraLembretesReuniao(
         eq(schema.booking.status, "agendada"),
         eq(schema.booking.isTest, false),
         gt(schema.booking.scheduledAt, agora),
-        sql`${schema.booking.scheduledAt} <= ${horizonte}`
+        lte(schema.booking.scheduledAt, horizonte)
       )
     )
     .orderBy(asc(schema.booking.scheduledAt))
