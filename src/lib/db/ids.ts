@@ -56,6 +56,8 @@ const prefixes = {
   messageReaction: "rx",
   // 076 — la IA volvió sola a una conversación en pausa
   iaVuelta: "iav",
+  // GD5 — medição de uso de LLM
+  llmUsage: "llu",
 } as const;
 
 export type IdKind = keyof typeof prefixes;

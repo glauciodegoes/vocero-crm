@@ -1832,3 +1832,51 @@ export const webchatSession = pgTable(
   ]
 );
 
+/**
+ * GD5 — Uso de LLM por chamada (`llm_usage`): custo da Sophia por
+ * atendimento. Uma linha por chamada real ao provedor (proxy do cérebro
+ * ou `chatJson` interno); ver `src/server/ai/usage.ts`. Sem conteúdo da
+ * conversa, sem chave: só origem, modelo, tokens quando o provedor
+ * devolve, status HTTP e latência. Conversa apagada vira `set null` para
+ * o histórico de custo sobreviver à exclusão do lead.
+ */
+export const llmUsage = pgTable(
+  "llm_usage",
+  {
+    id: text("id").primaryKey(),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    conversationId: text("conversation_id").references(() => conversation.id, {
+      onDelete: "set null",
+    }),
+    /** sophia | transcricao | laboratorio | juiz (ver usage.ts). */
+    origin: text("origin", {
+      enum: ["sophia", "transcricao", "laboratorio", "juiz"],
+    }).notNull(),
+    /** Como a conversa foi atribuída: explicita | despacho | sem_atribuicao. */
+    attribution: text("attribution", {
+      enum: ["explicita", "despacho", "sem_atribuicao"],
+    })
+      .notNull()
+      .default("sem_atribuicao"),
+    /** Modelo real: o da resposta do provedor, senão o pedido. */
+    model: text("model"),
+    promptTokens: integer("prompt_tokens"),
+    completionTokens: integer("completion_tokens"),
+    totalTokens: integer("total_tokens"),
+    /** HTTP do provedor; null quando nem resposta houve (timeout/rede). */
+    httpStatus: integer("http_status"),
+    latencyMs: integer("latency_ms").notNull().default(0),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("llm_usage_org_created_idx").on(t.organizationId, t.createdAt),
+    index("llm_usage_org_origin_created_idx").on(
+      t.organizationId,
+      t.origin,
+      t.createdAt
+    ),
+    index("llm_usage_conversation_idx").on(t.conversationId, t.createdAt),
+  ]
+);

@@ -2,6 +2,11 @@ import { apiRoot } from "@/lib/ai/presets";
 import { resolveAiProvider } from "@/lib/ai/provider";
 import { marcarEstadoPorRespuesta } from "@/server/ai/credentials";
 import {
+  parseModeloPedido,
+  parseUsoResposta,
+  registrarUsoLlm,
+} from "@/server/ai/usage";
+import {
   bloqueioActivo,
   bloqueioDesde,
   bloqueioVigente,
@@ -134,6 +139,20 @@ export async function pensarPorElCerebro(input: {
       );
     }
 
+    // GD5 — medição de custo: uma linha por chamada real ao provedor.
+    // Registrar nunca quebra a resposta (registrarUsoLlm engole a falha).
+    const uso = parseUsoResposta(cuerpo);
+    await registrarUsoLlm({
+      organizationId: input.organizationId,
+      ruta: input.ruta,
+      modelo: uso.modelo ?? parseModeloPedido(input.cuerpoCrudo) ?? provider.model,
+      tokensEntrada: uso.tokensEntrada,
+      tokensSaida: uso.tokensSaida,
+      tokensTotal: uso.tokensTotal,
+      httpStatus: res.status,
+      latenciaMs: Date.now() - inicio,
+    });
+
     const cabeceras: Record<string, string> = {};
     if (res.ok) {
       // Resposta real do provedor: a cota voltou a responder; libera o freio.
@@ -161,6 +180,15 @@ export async function pensarPorElCerebro(input: {
   } catch (err) {
     // Timeout o red: no fue el proveedor quien rechazó la llave, no se pausa.
     const abortado = err instanceof Error && err.name === "AbortError";
+    // Tentativa sem resposta também pode ter consumido cota: registra com
+    // httpStatus null. Falha ao registrar não muda o 504.
+    await registrarUsoLlm({
+      organizationId: input.organizationId,
+      ruta: input.ruta,
+      modelo: parseModeloPedido(input.cuerpoCrudo) ?? provider.model,
+      httpStatus: null,
+      latenciaMs: Date.now() - inicio,
+    });
     console.warn(JSON.stringify({ evento: "llm_proveedor_sin_respuesta", causa: abortado ? "timeout" : "red", ms: Date.now() - inicio, tiempoLimiteMs: LLM_PROXY_TIMEOUT_MS }));
     return {
       ok: false,
