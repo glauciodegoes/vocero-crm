@@ -13,13 +13,13 @@ import { cn } from "@/lib/utils";
 // Exportado para pintar un <Link> como botón (la guía de inicio): un botón
 // que navega es un enlace, y un enlace no puede ser un <button>.
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold tracking-[-0.01em] transition-[color,background-color,border-color,transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-display text-sm font-semibold tracking-[-0.01em] transition-[color,background-color,border-color,transform,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-sm hover:-translate-y-px hover:bg-brand-hover active:translate-y-0",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-accent",
+          "bg-primary text-primary-foreground shadow-[0_10px_24px_-12px_rgba(113,61,180,0.75)] hover:-translate-y-px hover:bg-brand-hover active:translate-y-0",
+        secondary: "border border-border bg-secondary text-secondary-foreground hover:border-brand-soft hover:bg-accent",
         outline:
           "border border-border-strong bg-transparent text-foreground hover:-translate-y-px hover:border-foreground active:translate-y-0",
         ghost: "hover:bg-accent hover:text-accent-foreground",
@@ -27,10 +27,10 @@ export const buttonVariants = cva(
           "bg-destructive text-destructive-foreground shadow-sm hover:opacity-90",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-10 px-6",
-        icon: "h-9 w-9",
+        default: "h-10 px-5 py-2",
+        sm: "h-8 px-3.5 text-xs",
+        lg: "h-11 px-7 text-[15px]",
+        icon: "h-10 w-10 [&_svg]:h-5 [&_svg]:w-5",
       },
     },
     defaultVariants: {

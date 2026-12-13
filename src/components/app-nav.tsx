@@ -60,12 +60,12 @@ import { publicarParaEsperando } from "@/components/esperando/estado";
  */
 export function navItemClass(active: boolean) {
   return cn(
-    "flex items-center gap-[10px] rounded-sm px-2.5 py-2.5 text-[13.5px] font-semibold transition-colors lg:py-2",
+    "flex items-center gap-[10px] rounded-[14px] px-2.5 py-2.5 font-display text-[13.5px] font-semibold tracking-[-0.01em] transition-[color,background-color,box-shadow] lg:py-2",
     // Acento sólido: dentro de `.nav-dark` es el calculado para fondo oscuro,
     // así que contrasta con la barra (≥ 3.5:1) sea cual sea el white-label.
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
     active
-      ? "bg-brand-tint text-brand-text"
+      ? "bg-brand-tint text-brand-text shadow-[inset_3px_0_0_#ff995c]"
       : "text-text-2 hover:bg-accent hover:text-foreground"
   );
 }
@@ -458,10 +458,10 @@ function Riel({
         title={item.label}
         aria-current={active ? "page" : undefined}
         className={cn(
-          "relative flex h-11 w-11 items-center justify-center rounded-full border transition-colors",
+          "relative flex h-11 w-11 items-center justify-center rounded-[14px] border transition-[color,background-color,border-color,box-shadow]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           active
-            ? "border-transparent bg-riel-activo text-riel-activo-texto"
+            ? "border-transparent bg-brand text-brand-fg shadow-[0_10px_22px_-10px_rgba(113,61,180,0.9)]"
             : "border-border-strong text-text-2 hover:bg-accent hover:text-foreground"
         )}
       >
