@@ -57,6 +57,7 @@ COPY --from=builder --chown=vocero:vocero /app/drizzle ./drizzle
 # Nombre propio a propósito: la imagen de node ya trae su docker-entrypoint.sh
 # (antepone `node` si el primer argumento no es un comando) y el nuestro le
 # pasa la posta en vez de pisarlo.
+COPY meta-secret-bootstrap.cjs /usr/local/lib/vocero-meta-secret-bootstrap.cjs
 COPY vocero-entrypoint.sh /usr/local/bin/vocero-entrypoint.sh
 # sed: un checkout de Windows con autocrlf lo deja en CRLF y `sh` no lo corre.
 RUN sed -i 's/\r$//' /usr/local/bin/vocero-entrypoint.sh \

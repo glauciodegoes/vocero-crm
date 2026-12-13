@@ -42,6 +42,42 @@ fix_owner() {
 }
 
 if [ "$(id -u)" = "0" ]; then
+  if [ -n "${META_APP_SECRET_FILE:-}" ]; then
+    if [ -n "${META_APP_SECRET:-}" ] || [ ! -f "$META_APP_SECRET_FILE" ] || [ -L "$META_APP_SECRET_FILE" ]; then
+      warn "META_APP_SECRET_FILE inválido ou combinado com META_APP_SECRET; inicialização cancelada"
+      exit 1
+    fi
+    META_SECRET_SOURCE_MODE=$(stat -c '%a' "$META_APP_SECRET_FILE" 2>/dev/null || true)
+    if [ "$META_SECRET_SOURCE_MODE" != "400" ] && [ "$META_SECRET_SOURCE_MODE" != "600" ]; then
+      warn "META_APP_SECRET_FILE deve ter permissão 0400 ou 0600; inicialização cancelada"
+      exit 1
+    fi
+    META_SECRET_SOURCE_SIZE=$(stat -c '%s' "$META_APP_SECRET_FILE" 2>/dev/null || true)
+    case "$META_SECRET_SOURCE_SIZE" in
+      ''|*[!0-9]*)
+        warn "não foi possível validar META_APP_SECRET_FILE; inicialização cancelada"
+        exit 1
+        ;;
+    esac
+    if [ "$META_SECRET_SOURCE_SIZE" -lt 1 ] || [ "$META_SECRET_SOURCE_SIZE" -gt 4096 ]; then
+      warn "META_APP_SECRET_FILE deve ter de 1 a 4096 bytes; inicialização cancelada"
+      exit 1
+    fi
+    if ! install -m 0400 -o "$APP_USER" -g "$APP_USER" \
+      "$META_APP_SECRET_FILE" /dev/shm/vocero-meta-app-secret; then
+      warn "não foi possível projetar META_APP_SECRET_FILE em tmpfs; inicialização cancelada"
+      exit 1
+    fi
+    META_APP_SECRET_FILE=/dev/shm/vocero-meta-app-secret
+    export META_APP_SECRET_FILE
+    META_SECRET_PRELOAD=--require=/usr/local/lib/vocero-meta-secret-bootstrap.cjs
+    if [ -n "${NODE_OPTIONS:-}" ]; then
+      NODE_OPTIONS="$NODE_OPTIONS $META_SECRET_PRELOAD"
+    else
+      NODE_OPTIONS=$META_SECRET_PRELOAD
+    fi
+    export NODE_OPTIONS
+  fi
   mkdir -p "$MEDIA_DIR" || warn "no se pudo crear MEDIA_DIR=$MEDIA_DIR"
   fix_owner /data
   case "$MEDIA_DIR" in
@@ -60,6 +96,11 @@ if [ "$(id -u)" = "0" ]; then
     *) fix_owner "$MEDIA_DIR" ;;
   esac
   exec su-exec "$APP_USER" docker-entrypoint.sh "$@"
+fi
+
+if [ -n "${META_APP_SECRET_FILE:-}" ]; then
+  warn "META_APP_SECRET_FILE requer o entrypoint root para projetar o segredo em tmpfs"
+  exit 1
 fi
 
 if ! { mkdir -p "$MEDIA_DIR" 2>/dev/null && [ -w "$MEDIA_DIR" ]; }; then
