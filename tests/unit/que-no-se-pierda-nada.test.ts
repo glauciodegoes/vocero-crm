@@ -10,7 +10,7 @@ import {
   urlDeAdjuntoPermitida,
 } from "@/server/inbox/remote-media";
 import { lookupPublico } from "@/server/inbox/descarga-remota";
-import { mediaRemota, serializeMessage, tipoDeEntrante } from "@/server/inbox/ingest";
+import { mediaRemota, remetenteBloqueado, serializeMessage, tipoDeEntrante } from "@/server/inbox/ingest";
 import { debeAplicarse, extraerEdicion } from "@/server/inbox/ediciones";
 import { armarEvento, mediaIdDelEvento } from "@/server/brains/contract";
 import { normalizeMetaPagePayload, normalizeZernioEvent } from "@/server/messenger/ingest";
@@ -239,6 +239,22 @@ describe("074 · los tipos de WhatsApp ya no se descartan", () => {
     }
     for (const t of ["unsupported", "unknown", "order", "poll"]) {
       expect(tipoDeEntrante(t)).toBe("sin_vista");
+    }
+  });
+});
+
+describe("GD5 · blocklist de remitente", () => {
+  it("bloquea solo los números de BLOCKED_WA_IDS", () => {
+    const anterior = process.env.BLOCKED_WA_IDS;
+    process.env.BLOCKED_WA_IDS = "5511999151515, +55 11 90000-0000";
+    try {
+      expect(remetenteBloqueado("5511999151515")).toBe(true);
+      expect(remetenteBloqueado("5511900000000")).toBe(true);
+      expect(remetenteBloqueado("5511988887777")).toBe(false);
+      expect(remetenteBloqueado(undefined)).toBe(false);
+    } finally {
+      if (anterior === undefined) delete process.env.BLOCKED_WA_IDS;
+      else process.env.BLOCKED_WA_IDS = anterior;
     }
   });
 });

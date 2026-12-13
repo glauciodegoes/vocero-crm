@@ -54,6 +54,22 @@ const SUPPORTED_TYPES = new Set([
   "contacts",
 ]);
 
+/**
+ * GD5 13/12/2026 — Blocklist de remetente (bots conhecidos, ex.: Vivo).
+ * `BLOCKED_WA_IDS`: números separados por vírgula, só dígitos ou com
+ * formatação. Checada ANTES de criar contato/conversa/card e antes de
+ * qualquer chamada de IA: remetente bloqueado só gera log.
+ */
+export function remetenteBloqueado(from: string | undefined | null): boolean {
+  const lista = (process.env.BLOCKED_WA_IDS ?? "")
+    .split(",")
+    .map((n) => n.replace(/\D/g, ""))
+    .filter(Boolean);
+  if (!from || lista.length === 0) return false;
+  const numero = normalizeMx(from.replace(/\D/g, ""));
+  return lista.some((bloqueado) => normalizeMx(bloqueado) === numero);
+}
+
 /** #78 — Respuestas de botón: entran como texto (ver `contenidoEntrante`). */
 const BUTTON_REPLY_TYPES = new Set(["button", "interactive"]);
 
@@ -350,6 +366,13 @@ export async function processMessagesValue(value: WebhookValue): Promise<void> {
   }
 
   for (const msg of value.messages ?? []) {
+    // GD5: bot conhecido não cria contato/conversa/card nem consome IA.
+    if (remetenteBloqueado(msg.from)) {
+      console.log(
+        `[webhook] mensaje ${msg.id} de remitente bloqueado (${msg.from}): ignorado sin crear conversación`
+      );
+      continue;
+    }
     const clase = tipoDeEntrante(msg.type);
     // 072: la reacción no es un mensaje nuevo: se pega al que reacciona. No
     // abre la ventana ni despierta al cerebro.
@@ -366,25 +389,12 @@ export async function processMessagesValue(value: WebhookValue): Promise<void> {
       continue;
     }
     if (clase === "sin_vista") {
-      const quien = resolveIdentity(msg, value.contacts);
-      if (!quien) {
-        console.warn(`[webhook] mensaje ${msg.id} sin identidad utilizable: descartado`);
-        continue;
-      }
-      // Solo el tipo al log: el contenido puede traer datos del cliente.
-      console.log(`[webhook] mensaje ${msg.id} de tipo «${msg.type}»: se guarda sin vista propia`);
-      await ingestInboundMessage({
-        organizationId,
-        identity: quien,
-        waMessageId: msg.id,
-        type: msg.type,
-        text: null,
-        timestamp: msg.timestamp,
-        media: null,
-        replyToWaMessageId: citaDelWebhook(msg),
-        anuncio: anuncioDeWhatsapp(msg.referral),
-        despertar: false,
-      });
+      // GD5 13/12/2026: tipo não suportado não cria contato/conversa/card
+      // (era o ciclo do bot da Vivo). Só log, sem conteúdo; se a pessoa
+      // mandar mensagem suportada depois, o fluxo normal cria tudo.
+      console.log(
+        `[webhook] mensaje ${msg.id} de tipo «${msg.type}» no soportado: ignorado sin crear tarjeta`
+      );
       continue;
     }
     const contenido = contenidoEntrante(msg);
