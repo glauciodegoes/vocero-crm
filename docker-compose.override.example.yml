@@ -20,6 +20,11 @@ services:
       # Meta Lead Ads: ingestao do formulario instantaneo (docs/meta-lead-ads.md).
       # off desliga sem deploy; nada e enviado ao lead.
       META_LEAD_ADS: on
+      # Agente do funil: classificacao inicial do lead em nota interna
+      # (docs/agente-funil.md). off desliga sem deploy; nada e enviado ao lead.
+      FUNIL_CLASSIFICACAO: on
+      FUNIL_LEAD_BOM_MIN: "60"
+      FUNIL_LEAD_OBSERVAR_MIN: "35"
       BLOCKED_WA_IDS: "5511999151515"
       META_APP_SECRET: ""
       META_APP_SECRET_FILE: /run/secrets/meta_app_secret
