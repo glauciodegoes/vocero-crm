@@ -89,7 +89,7 @@ const conversacaoId = sql.raw(`"conversation"."id"`);
 async function leadsNovos(organizationId: string, j: Janelas) {
   const rows = await getDb()
     .select({
-      hoje: sql<number>`count(*) filter (where ${schema.contact.createdAt} >= ${j.hojeInicio})::int`,
+      hoje: sql<number>`count(*) filter (where ${schema.contact.createdAt} >= ${j.hojeInicio.toISOString()}::timestamp)::int`,
       semana: sql<number>`count(*)::int`,
     })
     .from(schema.contact)
@@ -155,7 +155,7 @@ async function semResposta(organizationId: string, j: Janelas, horas: number) {
         eq(schema.conversation.isTest, false),
         isNull(schema.contact.archivedAt),
         sql`${ultimaEntrada} is not null`,
-        sql`${ultimaEntrada} < ${limite}`,
+        sql`${ultimaEntrada} < ${limite.toISOString()}::timestamp`,
         semSaidaDepois
       )
     );
