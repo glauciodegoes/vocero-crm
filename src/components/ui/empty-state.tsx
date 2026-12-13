@@ -26,16 +26,16 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-2 p-6 text-center",
+        "flex flex-col items-center justify-center gap-2.5 p-6 text-center",
         className
       )}
     >
-      <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-brand-tint text-brand">
+      <span className="gd5-vazio-icone mb-1 flex h-14 w-14 items-center justify-center rounded-full">
         <Icon className="h-6 w-6" strokeWidth={1.6} aria-hidden />
       </span>
-      <p className="text-sm font-semibold text-foreground">{title}</p>
+      <p className="gd5-vazio-titulo text-foreground">{title}</p>
       {description && (
-        <p className="max-w-sm text-sm leading-relaxed text-text-3">{description}</p>
+        <p className="max-w-[340px] text-[13.5px] leading-relaxed text-text-3">{description}</p>
       )}
       {action && <div className="mt-2">{action}</div>}
     </div>

@@ -364,7 +364,7 @@ export function Composer({
         {dragging && acceptsDrop && (
           <div
             role="status"
-            className="pointer-events-none absolute inset-2 z-20 flex items-center justify-center rounded-xl border-2 border-dashed border-brand bg-brand-tint p-4"
+            className="pointer-events-none absolute inset-2 z-20 flex items-center justify-center rounded-[18px] border-2 border-dashed border-brand bg-brand-tint p-4"
           >
             <p className="rounded-md bg-background px-4 py-3 text-center text-sm font-semibold text-brand-ink shadow-sm">
               Suelta la imagen para adjuntarla
@@ -491,7 +491,7 @@ export function Composer({
             setError(null);
           }}
           className={cn(
-            "rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+            "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             modo === valor
               ? valor === "nota"
                 ? "bg-warning-tint text-warning-text ring-1 ring-warning-soft"
@@ -575,7 +575,7 @@ export function Composer({
     return withDropZone(
       <div className="px-[18px] py-3.5">
         {pestanas}
-        <div className="flex items-start gap-2 rounded-md border border-warning-soft bg-warning-tint p-3 text-sm text-warning-text">
+        <div className="flex items-start gap-2.5 rounded-[18px] border border-warning-soft bg-warning-tint p-3.5 text-sm leading-relaxed text-warning-text">
           <Clock3 className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.7} />
           <div>
             <p className="font-medium">A janela de 48 horas do TikTok está fechada.</p>
@@ -602,7 +602,7 @@ export function Composer({
         {pestanas}
         <div
           data-window="closed"
-          className="flex items-start gap-2 rounded-md border border-warning-soft bg-warning-tint p-3 text-sm text-warning-text"
+          className="flex items-start gap-2.5 rounded-[18px] border border-warning-soft bg-warning-tint p-3.5 text-sm leading-relaxed text-warning-text"
         >
           <Clock3 className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.7} />
           <div>
@@ -623,7 +623,7 @@ export function Composer({
     return withDropZone(
       <div className="px-[18px] py-3.5">
         {pestanas}
-        <div className="mb-3 flex items-start gap-2 rounded-md border border-warning-soft bg-warning-tint p-3 text-sm text-warning-text">
+        <div className="mb-3 flex items-start gap-2.5 rounded-[18px] border border-warning-soft bg-warning-tint p-3.5 text-sm leading-relaxed text-warning-text">
           <Clock3 className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.7} />
           <div>
             <p className="font-medium">A janela de 24 horas está fechada.</p>
@@ -657,7 +657,7 @@ export function Composer({
       {soloPersona && (
         <div
           data-window="human"
-          className="mb-2.5 flex items-start gap-2 rounded-md border border-info-soft bg-info-tint p-2.5 text-xs text-info-text"
+          className="mb-2.5 flex items-start gap-2.5 rounded-[18px] border border-info-soft bg-info-tint p-3 text-xs leading-relaxed text-info-text"
         >
           <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
           <p>
@@ -672,7 +672,7 @@ export function Composer({
           {templates.slice(0, 4).map((t) => (
             <button
               key={t.id}
-              className="rounded-full border border-border-strong bg-background px-3 py-1 text-xs font-semibold text-text-2 transition-colors hover:border-brand hover:bg-brand-tint hover:text-brand-text"
+              className="rounded-full border border-border-strong bg-background px-3.5 py-1.5 text-xs font-semibold text-text-2 transition-colors hover:border-brand hover:bg-brand-tint hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => {
                 const firstName = conversation.contact.name.split(" ")[0] ?? "";
                 setText(t.body.replace(/\{\{\s*1\s*\}\}/g, firstName));
@@ -690,7 +690,7 @@ export function Composer({
       {replyTo && (
         <div
           data-replying-to={replyTo.id}
-          className="mb-2.5 flex items-center gap-2 rounded-md border bg-subtle p-2"
+          className="mb-2.5 flex items-center gap-2 rounded-[18px] border bg-subtle p-2.5"
         >
           <QuoteBlock
             cita={citaDe(replyTo)}
@@ -709,7 +709,7 @@ export function Composer({
       )}
 
       {file && (
-        <div className="mb-2.5 flex items-center gap-2.5 rounded-md border bg-subtle p-2.5">
+        <div className="mb-2.5 flex items-center gap-2.5 rounded-[18px] border bg-subtle p-3">
           {filePreview ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -750,7 +750,7 @@ export function Composer({
       /* 061 · D5 — La caja en cápsula y, aparte, el botón redondo de enviar
          (o grabar), como en la referencia del diseño de tarjetas. */
       <div className="flex items-end gap-2.5">
-      <div className="flex min-w-0 flex-1 items-end gap-2 rounded-[23px] border border-border bg-background py-1.5 pl-2 pr-3 shadow-sm transition-[border-color,box-shadow] focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand-soft">
+      <div className="gd5-composer flex min-w-0 flex-1 items-end gap-2 border bg-background py-1.5 pl-2 pr-3 transition-[border-color,box-shadow] focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand-soft">
         <input
           ref={fileRef}
           type="file"
@@ -854,7 +854,7 @@ export function Composer({
             aria-label="Grabar nota de voz"
             title="Grabar nota de voz"
             className={cn(
-              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-enviar text-enviar-texto shadow-sm transition-[opacity,transform] hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "gd5-enviar flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-enviar text-enviar-texto transition-[opacity,transform] hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               sending && "opacity-40"
             )}
           >
@@ -866,7 +866,7 @@ export function Composer({
             disabled={sending || !canSubmit}
             aria-label="Enviar"
             className={cn(
-              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-enviar text-enviar-texto shadow-sm transition-[opacity,transform] hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "gd5-enviar flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-enviar text-enviar-texto transition-[opacity,transform] hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               (sending || !canSubmit) && "opacity-40"
             )}
           >

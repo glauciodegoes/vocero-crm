@@ -174,10 +174,10 @@ export function PipelineClient() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6 sm:py-4">
+      <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-3.5 sm:px-6 sm:py-4">
         <div className="min-w-0">
-          <h2 className="text-[17px] font-bold tracking-tight">Pipeline</h2>
-          <p className="text-[11px] text-text-3">
+          <h2 className="gd5-titulo-tela">Pipeline</h2>
+          <p className="mt-0.5 max-w-[640px] text-[11.5px] leading-relaxed text-text-3">
             Estoque atual: 1 card por lead, sem arquivados e sem Laboratório
             — igual ao pipeline da API do painel. Ganho = lead hoje na etapa
             de ganho.
@@ -186,7 +186,7 @@ export function PipelineClient() {
         <Button variant="outline" size="sm" onClick={() => setManaging(true)}>
           <Settings2 className="h-4 w-4" /> {t("pipeline.gerenciar_etapas")}
         </Button>
-        <Link href="/pipeline/arquivados" className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent">{t("pipeline.ver_arquivados")}</Link>
+        <Link href="/pipeline/arquivados" className="inline-flex h-8 items-center rounded-full border border-border-strong px-3.5 text-xs font-semibold transition-colors hover:border-brand hover:bg-brand-tint hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t("pipeline.ver_arquivados")}</Link>
       </header>
 
       {/* El tablero se arrastra en horizontal; en el teléfono cada columna
@@ -197,7 +197,7 @@ export function PipelineClient() {
           onDragStart={onDragStart}
           onDragEnd={(e) => void onDragEnd(e)}
         >
-          <div className="flex h-full gap-3">
+          <div className="flex h-full gap-3.5">
             {stages.map((stage) => (
               <StageColumn
                 key={stage.id}
@@ -317,23 +317,23 @@ function StageColumn({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex h-full w-64 shrink-0 snap-start flex-col rounded-lg border border-border-strong bg-subtle transition-[box-shadow,border-color]",
+        "gd5-coluna flex h-full w-[272px] shrink-0 snap-start flex-col bg-subtle transition-[box-shadow,border-color] sm:w-72",
         isOver && "border-brand ring-[3px] ring-brand-soft"
       )}
     >
-      <div className="flex items-center justify-between px-3 py-2.5">
-        <span className="flex items-center gap-1.5 text-[13.5px] font-bold tracking-tight">
+      <div className="gd5-coluna-cabecalho flex items-center justify-between gap-2 px-3.5 py-3">
+        <span className="gd5-etapa-nome flex min-w-0 items-center gap-1.5">
           {stage.kind === "won" && <Trophy className="h-3.5 w-3.5 text-primary" />}
           {stage.kind === "lost" && (
             <XCircle className="h-3.5 w-3.5 text-muted-foreground" />
           )}
           {stage.name}
         </span>
-        <span className="rounded-full border border-border-strong bg-background px-2 py-0.5 font-mono text-[11px] text-text-3">
+        <span className="gd5-contador shrink-0">
           {leads.length}
         </span>
       </div>
-      <div className="flex-1 space-y-2 overflow-y-auto p-2">
+      <div className="flex-1 space-y-2.5 overflow-y-auto p-2.5">
         {leads.map((lead) => (
           <DraggableLead
             key={lead.id}
@@ -343,6 +343,11 @@ function StageColumn({
             onOpen={onOpen}
           />
         ))}
+        {leads.length === 0 && (
+          <p className="rounded-[14px] border border-dashed border-border-strong px-3 py-5 text-center text-[12px] leading-relaxed text-text-3">
+            Nenhum lead nesta etapa.
+          </p>
+        )}
       </div>
       <StageFooter leads={leads} currency={currency} />
     </div>
@@ -356,7 +361,7 @@ function StageFooter({ leads, currency }: { leads: BoardLead[]; currency: string
   const conMonto = leads.length - sinMonto - otraMoneda;
 
   return (
-    <div className="border-t px-3 py-2 text-[11px]">
+    <div className="border-t px-3.5 py-2.5 text-[11.5px]">
       {conMonto === 0 ? (
         // Un "$0.00" aquí se lee como un error del sistema, no como un dato.
         <p className="text-muted-foreground">{t("pipeline.sem_valores")}</p>
@@ -438,7 +443,7 @@ function LeadCard({
   return (
     <div
       className={cn(
-        "cursor-grab rounded-md border border-border-strong bg-card p-3 shadow-sm transition-shadow hover:shadow-md",
+        "gd5-card-lead cursor-grab bg-card p-3.5 shadow-sm",
         overlay && "rotate-2 shadow-pop"
       )}
     >
@@ -446,7 +451,7 @@ function LeadCard({
         <ContactAvatar name={lead.contact.name} seed={lead.contact.id} size="sm" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <p className="truncate text-sm font-semibold">{lead.contact.name}</p>
+            <p className="truncate text-sm font-bold tracking-[-0.01em]">{lead.contact.name}</p>
             {lead.priority && <PriorityBadge value={lead.priority} />}
           </div>
           <p className="text-[11px] text-muted-foreground">
@@ -461,7 +466,7 @@ function LeadCard({
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => e.stopPropagation()}
             aria-label={t("trato.abrir_conversa")}
-            className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="shrink-0 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-brand-tint hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <MessageSquareText className="h-4 w-4" />
           </Link>
@@ -479,7 +484,7 @@ function LeadCard({
             onEditAmount(lead);
           }}
           className={cn(
-            "mt-1.5 w-full rounded px-1 py-0.5 text-right text-xs tabular-nums hover:bg-accent",
+            "mt-2 w-full rounded-full px-2 py-1 text-right text-xs tabular-nums transition-colors hover:bg-brand-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             lead.amountCents === null
               ? "text-text-3"
               : "font-semibold text-foreground"
