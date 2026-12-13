@@ -1,6 +1,7 @@
 import { apiError } from "@/lib/api";
 import type { ApiSession } from "@/server/api-v1/handler";
 import { garantirConversaFormulario } from "@/server/formulario/conversa";
+import { alertarLeadFormulario } from "@/server/formulario/primeiro-contato";
 import { emitirLeadCaptacao } from "@/server/attribution/conversions";
 import { getDb, schema } from "@/lib/db";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
@@ -26,5 +27,7 @@ export async function POST(session: ApiSession, _req: Request, ctx: Params): Pro
     .orderBy(desc(schema.leadSubmission.receivedAt))
     .limit(1);
   if (sub?.cycle) void emitirLeadCaptacao(session.organizationId, r.id, sub.cycle);
+  // Primeiro contato: alerta interno com SLA (idempotente; nada é enviado ao lead).
+  await alertarLeadFormulario(session.organizationId, id).catch(() => false);
   return Response.json({ id: r.id, criada: r.criada }, { status: r.criada ? 201 : 200 });
 }

@@ -6,6 +6,7 @@ import { scoped } from "@/lib/db/tenant";
 import { publish } from "@/server/events/bus";
 import { cicloParaChegada } from "@/server/ciclos";
 import { garantirConversaFormulario } from "@/server/formulario/conversa";
+import { alertarLeadFormulario } from "@/server/formulario/primeiro-contato";
 import { emitirLeadCaptacao, eventIdCaptacao } from "@/server/attribution/conversions";
 import { gravarComEventoCanonico } from "@/server/lead-submission-evento";
 
@@ -211,6 +212,10 @@ async function registrarOportunidade(
   if (novos.length > 0) {
     const conversa = await garantirConversaFormulario(organizationId, contactId, now);
     if (conversa) void emitirLeadCaptacao(organizationId, conversa.id, cicloId);
+    // Primeiro contato: alerta interno imediato com SLA (nada é enviado ao lead).
+    await alertarLeadFormulario(organizationId, contactId, input.submissionId, now).catch(
+      () => false
+    );
   }
   return eventIdCaptacao(organizationId, cicloId);
 }

@@ -7,6 +7,13 @@ services:
     environment:
       API_V1: ${API_V1:-}
       CONVERSOES_ENVIO: real
+      # Primeiro contato do lead de formulario: alerta interno com SLA,
+      # cadencia de lembretes internos e lembrete de reuniao. Nada e enviado
+      # ao lead; FORM_LEAD_ALERTS=off desliga tudo.
+      FORM_LEAD_ALERTS: on
+      FORM_LEAD_SLA_HORAS: "4"
+      FORM_LEAD_CADENCIA_HORAS: "4,24,72"
+      REUNIAO_LEMBRETE_HORAS: "24,2"
       BLOCKED_WA_IDS: "5511999151515"
       META_APP_SECRET: ""
       META_APP_SECRET_FILE: /run/secrets/meta_app_secret

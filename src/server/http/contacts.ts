@@ -2,6 +2,7 @@ import { cicloParaChegada } from "@/server/ciclos";
 import { eventIdCaptacao } from "@/server/attribution/conversions";
 import { gravarComEventoCanonico } from "@/server/lead-submission-evento";
 import { recuperarSubmissaoParcial } from "@/server/submissao-recuperacao";
+import { alertarLeadFormulario } from "@/server/formulario/primeiro-contato";
 import { conSesion } from "@/server/http/compartido";
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
@@ -282,6 +283,11 @@ export const POST = conSesion(async (session, req: Request) => {
       // Carrera con el mismo submissionId: otra petición ganó la inserción.
       if (!String((err as { code?: string })?.code ?? "").startsWith("23505")) throw err;
     }
+    // Primeiro contato: conversa do formulário + alerta interno com SLA.
+    // Nada é enviado ao lead; falha do alerta não desfaz a captação.
+    await alertarLeadFormulario(orgId, inserted[0].id, body.data.submissionId).catch(
+      () => false
+    );
   }
 
   return Response.json(

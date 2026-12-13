@@ -6,6 +6,7 @@ import { iniciarWorker, tanda } from "@/server/dispatch/worker";
 import { iniciarRedDeSeguridad } from "@/server/dispatch/red-de-seguridad";
 import { cifrarSecretosEnClaro } from "@/server/zernio/secreto-guardado";
 import { barrido, iniciarBarrido } from "@/server/webhooks/worker";
+import { iniciarVarreduraPrimeiroContato } from "@/server/formulario/primeiro-contato";
 
 /**
  * 008 — Aviso al arranque si MEDIA_DIR no es escribible. Sin esto, el primer
@@ -126,4 +127,13 @@ export function resumeDispatch(): void {
 export function resumeWebhooks(): void {
   iniciarBarrido();
   void barrido();
+}
+
+/**
+ * Primeiro contato do lead de formulário: varredura periódica de cadência
+ * (lembretes internos sem resposta) e de reunião agendada. Nada é enviado
+ * ao lead; desligável com FORM_LEAD_ALERTS=off.
+ */
+export function resumePrimeiroContato(): void {
+  iniciarVarreduraPrimeiroContato();
 }
