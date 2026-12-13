@@ -136,10 +136,20 @@ export async function alertarLeadFormulario(
     );
   const answers = (sub.answers ?? {}) as Record<string, unknown>;
   const source = (sub.source ?? {}) as Record<string, unknown>;
-  const origem =
-    textoOuNull(source.utm_source) ??
-    textoOuNull(source.utm_campaign) ??
-    textoOuNull(source.page_path);
+  const ehMetaLeadAds = source.canal_captacao === "meta_lead_ads";
+  const origem = ehMetaLeadAds
+    ? [
+        "Meta Lead Ads",
+        textoOuNull(source.campaign_name) ?? textoOuNull(source.utm_campaign)
+          ? `campanha ${textoOuNull(source.campaign_name) ?? textoOuNull(source.utm_campaign)}`
+          : null,
+        textoOuNull(source.form_id) ? `formulário ${textoOuNull(source.form_id)}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : (textoOuNull(source.utm_source) ??
+      textoOuNull(source.utm_campaign) ??
+      textoOuNull(source.page_path));
   const telefone = textoOuNull(answers.phone) ?? contato.phone;
 
   return criarNotaSeAusente({
@@ -149,6 +159,7 @@ export async function alertarLeadFormulario(
     agora,
     texto: textoAlertaLead({
       submissionId: sub.submissionId,
+      canalLabel: ehMetaLeadAds ? "Meta Lead Ads" : undefined,
       nome: textoOuNull(answers.name) ?? contato.name,
       empresa: textoOuNull(answers.company),
       email: textoOuNull(answers.email) ?? contato.email,
@@ -208,6 +219,7 @@ export async function varreduraCadenciaFormulario(
       submissionId: schema.leadSubmission.submissionId,
       receivedAt: schema.leadSubmission.receivedAt,
       answers: schema.leadSubmission.answers,
+      source: schema.leadSubmission.source,
     })
     .from(schema.leadSubmission)
     .where(
@@ -231,6 +243,7 @@ export async function varreduraCadenciaFormulario(
     const conversa = await garantirConversaFormulario(sub.organizationId, sub.contactId, agora);
     if (!conversa) continue;
     const answers = (sub.answers ?? {}) as Record<string, unknown>;
+    const sourceCadencia = (sub.source ?? {}) as Record<string, unknown>;
     const ok = await criarNotaSeAusente({
       organizationId: sub.organizationId,
       conversationId: conversa.id,
@@ -238,6 +251,8 @@ export async function varreduraCadenciaFormulario(
       agora,
       texto: textoCadencia({
         submissionId: sub.submissionId,
+        canalLabel:
+          sourceCadencia.canal_captacao === "meta_lead_ads" ? "Meta Lead Ads" : undefined,
         nome: textoOuNull(answers.name) ?? "Lead",
         horas: marco,
         recebidoEm: sub.receivedAt,

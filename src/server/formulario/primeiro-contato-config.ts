@@ -108,6 +108,8 @@ function fmtData(d: Date): string {
 
 export function textoAlertaLead(input: {
   submissionId: string;
+  /** "formulário" (site) ou "Meta Lead Ads"; só muda o título do alerta. */
+  canalLabel?: string;
   nome: string;
   empresa: string | null;
   email: string | null;
@@ -119,7 +121,7 @@ export function textoAlertaLead(input: {
 }): string {
   const prazo = new Date(input.recebidoEm.getTime() + input.slaHoras * 3_600_000);
   const linhas = [
-    `🔔 Lead novo do formulário — primeiro contato pendente ${marcadorAlerta(input.submissionId)}`,
+    `🔔 Lead novo do ${input.canalLabel ?? "formulário"} — primeiro contato pendente ${marcadorAlerta(input.submissionId)}`,
     `Nome: ${input.nome}${input.empresa ? ` · Empresa: ${input.empresa}` : ""}`,
     input.telefone ? `Telefone: ${input.telefone}` : "Telefone: não informado",
     input.email ? `E-mail: ${input.email}` : null,
@@ -146,13 +148,14 @@ export function textoAlertaLead(input: {
 
 export function textoCadencia(input: {
   submissionId: string;
+  canalLabel?: string;
   nome: string;
   horas: number;
   recebidoEm: Date;
 }): string {
   return [
-    `⏰ Lead do formulário sem resposta há ${input.horas}h ${marcadorCadencia(input.submissionId, input.horas)}`,
-    `${input.nome} preencheu o formulário em ${fmtData(input.recebidoEm)} e ainda não recebeu primeira resposta. Lembrete interno — nada foi enviado ao lead.`,
+    `⏰ Lead do ${input.canalLabel ?? "formulário"} sem resposta há ${input.horas}h ${marcadorCadencia(input.submissionId, input.horas)}`,
+    `${input.nome} preencheu o ${input.canalLabel ?? "formulário"} em ${fmtData(input.recebidoEm)} e ainda não recebeu primeira resposta. Lembrete interno — nada foi enviado ao lead.`,
   ].join("\n");
 }
 

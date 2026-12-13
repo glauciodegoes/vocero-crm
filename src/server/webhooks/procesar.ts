@@ -3,6 +3,7 @@ import { processEchoesValue, processMessagesValue } from "@/server/inbox/ingest"
 import { processTemplateStatusValue } from "@/server/whatsapp/template-events";
 import { processMetaInstagramPayload } from "@/server/instagram/ingest";
 import { processMetaPagePayload } from "@/server/messenger/ingest";
+import { processMetaLeadAdsPayload } from "@/server/formulario/meta-lead-ads";
 import { processZernioPayload } from "@/server/zernio/dispatch";
 import { lanzarFalloDePrueba } from "@/server/dev/webhook-fallo";
 import type { FuenteWebhook } from "./eventos";
@@ -28,6 +29,11 @@ export async function procesarFuente(
     case "meta_instagram":
       return processMetaInstagramPayload(payload);
     case "meta_messenger":
+      // A Pagina entrega mensagens E Lead Ads pelo mesmo callback (um por
+      // objeto no app da Meta): `leadgen` vira lead do CRM, o resto e
+      // mensagem. Lead Ads primeiro: se ele lancar (permissao/config), o
+      // evento retenta inteiro e a idempotencia absorve as mensagens.
+      await processMetaLeadAdsPayload(payload);
       return processMetaPagePayload(payload);
     case "zernio":
       return processZernioPayload(payload);
