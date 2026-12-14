@@ -27,7 +27,7 @@ export function origenPublico(): string {
 export function enlacesOpenRouter(origen: string): Enlace[] {
   return [
     { titulo: "Criar a chave no OpenRouter (Keys → Create key)", url: OPENROUTER.llaves },
-    { titulo: "Cargar saldo en OpenRouter (el consumo se cobra ahí, aparte de Vocero)", url: OPENROUTER.saldo },
+    { titulo: "Adicionar saldo no OpenRouter (o consumo é cobrado lá, além do Vocero)", url: OPENROUTER.saldo },
     { titulo: "Colar a chave no CRM: Configurações → IA (ou com save_ai_key)", url: `${origen}/settings/ai` },
   ];
 }
@@ -63,7 +63,7 @@ function enlacesDe(s: ReadinessStep, origen: string): Enlace[] {
   // receta del par dice cómo (BRAIN_DISPATCH_URL + BOT_API_KEY).
   if (s.key === "brain") return [{ titulo: "Como conectar seu agente (Nea ou outro)", url: GUIA_DEL_PAR }];
   if (!s.href) return [];
-  return [{ titulo: `Abrir en el CRM: ${PANTALLA[s.href] ?? s.label}`, url: `${origen}${s.href}` }];
+  return [{ titulo: `Abrir no CRM: ${PANTALLA[s.href] ?? s.label}`, url: `${origen}${s.href}` }];
 }
 
 /** Los pasos que aún no están listos, cada uno con su explicación y sus enlaces. */

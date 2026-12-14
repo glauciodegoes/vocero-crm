@@ -15,7 +15,7 @@ de skills, scripts ni plugins de ningún asistente.
 - **Secretos cifrados en reposo** (AES-256-GCM, `src/lib/crypto/`); jamás al cliente ni a logs. Los tokens de WhatsApp y del proveedor de IA solo enseñan sus últimos 4.
 - **El token de WhatsApp nunca sale del CRM.** Un bot externo conversa a través de `/api/bot/*`, no con Meta.
 - **Soberanía.** El núcleo depende solo de Postgres + WhatsApp Cloud API + un proveedor LLM OpenRouter-compatible opcional. Cualquier tercero entra como conector opcional tras bandera, apagado por defecto (`docs/adr-001-canales-opcionales.md`, `docs/adr-002-conectores-de-agenda.md`).
-- **Español** en código, comentarios, UI y documentación.
+- **Português brasileiro na experiência da GD5**: UI, mensagens do sistema, alertas, modelos padrão e textos exibidos ao usuário sempre em pt-BR. Código, identificadores e comentários legados podem permanecer em espanhol quando forem internos; não reintroduza espanhol visível.
 - La autoridad máxima es `.specify/memory/constitution.md`; ante un conflicto, gana la constitución.
 
 ## Stack

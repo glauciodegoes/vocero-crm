@@ -211,7 +211,7 @@ function Desconectar({ onHecho }: { onHecho: () => void }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-xs text-muted-foreground">
-        Dejarás de recibir y enviar. Tus conversaciones se quedan.
+        Você deixará de receber e enviar. Suas conversas permanecem.
       </span>
       <Button
         variant="outline"
@@ -291,7 +291,7 @@ function ConnectForm({
     } else {
       setTestResult({
         ok: false,
-        message: data?.error?.message ?? "La validación falló",
+        message: data?.error?.message ?? "A validação falhou",
       });
     }
   }
@@ -371,7 +371,7 @@ function ConnectForm({
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="waba-id">WABA ID</Label>
+            <Label htmlFor="waba-id">ID da conta do WhatsApp Business (WABA ID)</Label>
             <Input
               id="waba-id"
               placeholder="ID da conta do WhatsApp Business"
@@ -380,7 +380,7 @@ function ConnectForm({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="phone-number-id">Phone Number ID</Label>
+            <Label htmlFor="phone-number-id">ID do número de telefone (Phone Number ID)</Label>
             <Input
               id="phone-number-id"
               placeholder="ID do número de telefone"
@@ -391,7 +391,7 @@ function ConnectForm({
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="messaging-account-id">
-            ID de la Cuenta de mensajes{" "}
+            ID da Conta de mensagens{" "}
             <span className="font-normal text-muted-foreground">(recomendado)</span>
           </Label>
           <Input
@@ -402,10 +402,10 @@ function ConnectForm({
             onChange={(e) => setMessagingAccountId(e.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            Desde 2026 Meta separa la cuenta de WhatsApp (el número) de la
-            Cuenta de mensajes (plantillas y pago). Con ella, las plantillas se
-            crean donde Meta las acepta y el webhook se registra en las dos.
-            Si la dejas vacía, intentamos encontrarla.
+            Desde 2026, a Meta separa a conta do WhatsApp (o número) da
+            Conta de mensagens (modelos e pagamento). Com ela, os modelos são
+            criados onde a Meta os aceita e o webhook é registrado nas duas.
+            Se você deixar vazio, tentamos encontrá-la.
           </p>
         </div>
         <div className="space-y-1.5">
@@ -427,7 +427,7 @@ function ConnectForm({
             className={`text-sm ${testResult.ok ? "text-success" : "text-destructive"}`}
           >
             {testResult.ok
-              ? `✓ Token válido para ${testResult.display}. Ya puedes guardar.`
+              ? `✓ Token válido para ${testResult.display}. Já pode salvar.`
               : testResult.message}
           </p>
         )}
@@ -483,10 +483,10 @@ function RegistrationNotice({
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
-          Tu cuenta de WhatsApp ya enruta sus webhooks a{" "}
-          <span className="text-foreground">{registration.host}</span> (un
-          agente de IA externo ou o backend da sua agência). Se respeta: el número
-          queda sin webhook propio y los mensajes siguen llegando ahí.
+          Sua conta do WhatsApp já direciona os webhooks para{" "}
+          <span className="text-foreground">{registration.host}</span> (um
+          agente de IA externo ou o backend da sua agência). Isso é respeitado: o número
+          fica sem webhook próprio e as mensagens continuam chegando lá.
         </span>
       </p>
     );
@@ -495,8 +495,8 @@ function RegistrationNotice({
     return (
       <p className="flex items-start gap-2 text-sm text-success">
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-        Webhook registrado en Meta: los mensajes de este número llegan aquí.
-        No hace falta pegar nada en el panel de tu app.
+        Webhook registrado na Meta: as mensagens deste número chegam aqui.
+        Não é preciso colar nada no painel do seu app.
       </p>
     );
   }
@@ -506,17 +506,17 @@ function RegistrationNotice({
       <span>
         {registration.ok ? (
           <>
-            Webhook registrado en el número, pero Meta no reporta ningún
-            webhook en tu app. Si no llegan mensajes: en developers.facebook.com
-            → tu app → WhatsApp → Configuración, verifica una callback URL
-            (sirve la de abajo) y suscribe el campo{" "}
-            <code>messages</code>. Es una sola vez por app.
+            Webhook registrado no número, mas a Meta não informa nenhum
+            webhook no seu app. Se as mensagens não chegarem: em developers.facebook.com
+            → seu app → WhatsApp → Configurações, verifique uma URL de callback
+            (a de baixo serve) e assine o campo{" "}
+            <code>messages</code>. É uma única vez por app.
           </>
         ) : (
           <>
             {afterSave ? "A conexão foi salva, mas não foi" : "Não foi"} possível
             registrar o webhook na Meta. {registration.message} Tente de novo com
-            «Registrar na Meta» ou cole a URL e o verify token manualmente.
+            “Registrar na Meta” ou cole a URL e o token de verificação manualmente.
           </>
         )}
       </span>
@@ -532,8 +532,8 @@ function MessagingAccountNotice({ result }: { result: MessagingAccountRegistrati
       <p className="flex items-start gap-2 text-sm text-muted-foreground">
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         <span>
-          Tu Cuenta de mensajes ya enruta sus webhooks a{" "}
-          <span className="text-foreground">{result.host}</span>. Se respeta.
+          Sua Conta de mensagens já direciona os webhooks para{" "}
+          <span className="text-foreground">{result.host}</span>. Isso é respeitado.
         </span>
       </p>
     );
@@ -542,7 +542,7 @@ function MessagingAccountNotice({ result }: { result: MessagingAccountRegistrati
     return (
       <p className="flex items-start gap-2 text-sm text-success">
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-        Webhook registrado también en la Cuenta de mensajes.
+        Webhook registrado também na Conta de mensagens.
       </p>
     );
   }
@@ -574,9 +574,9 @@ function WebhookCard({
 
   async function register(recuperar = false) {
     if (recuperar) {
-      const host = registration?.ok && "skipped" in registration ? registration.host : "otro servicio";
+      const host = registration?.ok && "skipped" in registration ? registration.host : "outro serviço";
       const ok = window.confirm(
-        `Recuperar el webhook: los mensajes de tu número dejarán de llegar a ${host} y llegarán a este CRM, que se los despacha a tu agente. ¿Continuar?`
+        `Recuperar o webhook: as mensagens do seu número deixarão de chegar a ${host} e passarão a chegar a este CRM, que as repassa ao seu agente. Continuar?`
       );
       if (!ok) return;
     }
@@ -612,12 +612,12 @@ function WebhookCard({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Webhook de WhatsApp</CardTitle>
+        <CardTitle>Webhook do WhatsApp</CardTitle>
         <CardDescription>
           Ao salvar a conexão, este endereço é registrado na Meta por você, no
-          el número (override). Estes valores são para o backend da sua agência
-          o para pegarlos a mano en el panel de Meta solo si el registro
-          automático falla.
+          número (substituição/override). Estes valores são para o backend da sua agência
+          ou para colar manualmente no painel da Meta, só se o registro
+          automático falhar.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -629,7 +629,7 @@ function WebhookCard({
               disabled={registering}
               onClick={() => void register(false)}
             >
-              {registering ? "Registrando…" : "Registrar en Meta"}
+              {registering ? "Registrando…" : "Registrar na Meta"}
             </Button>
             {registration && <RegistrationNotice registration={registration} />}
             {/* 035 — Quien venía con Nea 1.x delante del CRM: el webhook vive en
@@ -641,7 +641,7 @@ function WebhookCard({
                 disabled={registering}
                 onClick={() => void register(true)}
               >
-                Recuperar el webhook
+                Recuperar o webhook
               </Button>
             )}
           </div>
@@ -649,12 +649,12 @@ function WebhookCard({
         {!webhook.isHttps && (
           <p className="flex items-start gap-2 rounded-md border border-warning-soft bg-warning-tint p-3 text-xs text-warning-text">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            La URL configurada no es https: Meta exige https para los webhooks.
-            Ajusta APP_BASE_URL con tu dominio público.
+            A URL configurada não é HTTPS: a Meta exige HTTPS para os webhooks.
+            Ajuste APP_BASE_URL com o seu domínio público.
           </p>
         )}
         <div className="space-y-1.5">
-          <Label>URL del webhook (callback URL)</Label>
+          <Label>URL do webhook (URL de callback)</Label>
           <div className="flex items-center gap-2">
             <code className="min-w-0 flex-1 truncate rounded-md border bg-background px-3 py-2 text-xs">
               {webhook.url}
@@ -662,7 +662,7 @@ function WebhookCard({
             <Button
               variant="outline"
               size="icon"
-              aria-label="Copiar URL"
+              aria-label="Copiar a URL"
               onClick={() => copy(webhook.url, "url")}
             >
               <Copy className="h-4 w-4" />
@@ -673,11 +673,11 @@ function WebhookCard({
           </div>
           <p className="text-xs text-muted-foreground">
             A URL contém o token secreto no caminho: trate-a como uma
-            contraseña.
+            senha.
           </p>
         </div>
         <div className="space-y-1.5">
-          <Label>Verify token</Label>
+          <Label>Token de verificação (verify token)</Label>
           <div className="flex items-center gap-2">
             <code className="min-w-0 flex-1 truncate rounded-md border bg-background px-3 py-2 text-xs">
               {webhook.verifyToken}
@@ -685,7 +685,7 @@ function WebhookCard({
             <Button
               variant="outline"
               size="icon"
-              aria-label="Copiar verify token"
+              aria-label="Copiar o token de verificação"
               onClick={() => copy(webhook.verifyToken, "vt")}
             >
               <Copy className="h-4 w-4" />
@@ -697,8 +697,8 @@ function WebhookCard({
         </div>
         {webhook.signatureLayer ? (
           <p className="flex items-center gap-2 text-xs text-success">
-            <ShieldCheck className="h-4 w-4" /> Verificación de firma activa
-            (META_APP_SECRET configurado): cada evento se valida con
+            <ShieldCheck className="h-4 w-4" /> Verificação de assinatura ativa
+            (META_APP_SECRET configurado): cada evento é validado com
             x-hub-signature-256.
           </p>
         ) : (

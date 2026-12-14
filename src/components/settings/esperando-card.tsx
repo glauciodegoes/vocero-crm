@@ -36,8 +36,8 @@ export function EsperandoCard({ inicial }: { inicial: AvisoEsperandoDto }) {
       <CardHeader>
         <CardTitle>Clientes esperando</CardTitle>
         <CardDescription>
-          Qué ves dentro de la app cuando un cliente espera a una persona. Es solo para ti: el resto del
-          equipo no cambia.
+          O que você vê no app quando um cliente está esperando uma pessoa. É só para você: para o resto da
+          equipe, nada muda.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

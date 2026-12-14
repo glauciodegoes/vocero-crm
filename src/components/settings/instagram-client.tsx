@@ -119,7 +119,7 @@ export function InstagramClient() {
     }
     const data = (await res.json()) as { username?: string | null };
     setToken("");
-    setSaved(data.username ? `Cuenta conectada: @${data.username}` : "Conexión guardada");
+    setSaved(data.username ? `Conta conectada: @${data.username}` : "Conexão salva");
     void refetch();
   }
 
@@ -166,13 +166,13 @@ export function InstagramClient() {
             </p>
             <p className="text-success-text opacity-80">
               {connection.source === "zernio"
-                ? `Cuenta ${connection.accountRef}`
-                : `Cuenta ${connection.igUserId}`}{" "}
+                ? `Conta ${connection.accountRef}`
+                : `Conta ${connection.igUserId}`}{" "}
               · {connection.source === "zernio" ? t("comum.chave") : t("comum.token")} {t("comum.termina_em")} ····
               {connection.tokenLast4}
             </p>
           </div>
-          <Badge variant="success">Instagram activo</Badge>
+          <Badge variant="success">Instagram ativo</Badge>
         </div>
       )}
 
@@ -202,7 +202,7 @@ export function InstagramClient() {
                       : "border-border-strong hover:bg-accent"
                   )}
                 >
-                  {s === "zernio" ? "Zernio (API unificada)" : "App propia de Meta"}
+                  {s === "zernio" ? "Zernio (API unificada)" : "App próprio da Meta"}
                 </button>
               ))}
             </div>

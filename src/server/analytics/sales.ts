@@ -426,7 +426,7 @@ export function armarEmbudo(
 
   pasos.push({
     stageId: ganada?.id ?? null,
-    name: ganada?.name ?? "Ganado",
+    name: ganada?.name ?? "Ganho",
     kind: "won",
     reached: alcanzadas.filter((a) => a.won === 1).length,
     advanceRate: null,

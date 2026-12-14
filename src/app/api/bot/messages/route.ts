@@ -34,7 +34,7 @@ export async function POST(req: Request) {
 
   const organizationId = await resolveInstanceOrg();
   if (!organizationId) {
-    return apiError(409, "no_org", "La instancia aún no tiene organización");
+    return apiError(409, "no_org", "A instância ainda não tem uma organização");
   }
 
   const body = await parseBody(req, cuerpoRespuesta);
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     )
     .limit(1);
   const conv = convs[0];
-  if (!conv) return apiError(404, "not_found", "Conversación no encontrada");
+  if (!conv) return apiError(404, "not_found", "Conversa não encontrada");
 
   /**
    * 075 — Con `dispatchId`, el cerebro dice qué turno contesta. Sin él, todo
@@ -68,13 +68,13 @@ export async function POST(req: Request) {
   if (body.data.dispatchId) {
     const despacho = await despachoDe(organizationId, body.data.dispatchId);
     if (!despacho) {
-      return apiError(404, "dispatch_desconocido", "Despacho no encontrado");
+      return apiError(404, "dispatch_desconocido", "Envio ao agente não encontrado");
     }
     if (despacho.conversationId !== body.data.conversationId) {
       return apiError(
         422,
         "conversacion_no_corresponde",
-        "El despacho no pertenece a esa conversación"
+        "O envio não pertence a essa conversa"
       );
     }
     /**
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
   }
 
   if (!conv.aiEnabled || conv.handoffAt) {
-    return apiError(409, "ai_paused", "La IA está en pausa en esta conversación");
+    return apiError(409, "ai_paused", "A IA está pausada nesta conversa");
   }
   if (conv.isTest) {
     const guardada = await guardarRespuestaDePrueba({

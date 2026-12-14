@@ -144,7 +144,7 @@ export function AiClient() {
     if (!res?.ok) {
       setMensaje({
         kind: "error",
-        text: await leerError(res, "No se pudo probar la conexión"),
+        text: await leerError(res, "Não foi possível testar a conexão"),
       });
       return;
     }
@@ -194,7 +194,7 @@ export function AiClient() {
     setModelos(data.modelos);
     setMensaje({
       kind: "info",
-      text: `${data.modelos.length} modelos disponibles: escribe para filtrar en el campo Modelo.`,
+      text: `${data.modelos.length} modelos disponíveis: digite para filtrar no campo Modelo.`,
     });
   }
 
@@ -266,17 +266,17 @@ export function AiClient() {
               <p>
                 {t("ia.hoje_variaveis")}{" "}
                 <code className="font-mono">{vista.respaldoEntorno.modelo || "sem modelo"}</code>{" "}
-                con la llave{" "}
+                com a chave{" "}
                 <code className="font-mono">••••{vista.respaldoEntorno.tokenLast4}</code>.
               </p>
               <p className="mt-1 text-muted-foreground">
-                Lo que guardes aquí manda sobre ellas, sin reiniciar nada.
+                O que você salvar aqui prevalece sobre elas, sem reiniciar nada.
               </p>
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Todavía no hay proveedor de IA: tu agente no tiene con qué pensar y
-              los mensajes llegan a la bandeja para que los atienda una persona.
+              Ainda não há provedor de IA: seu agente não tem com o que pensar e
+              as mensagens chegam à Caixa de entrada para uma pessoa atender.
             </p>
           )}
 
@@ -284,7 +284,7 @@ export function AiClient() {
 
           <form onSubmit={guardar} className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="ai-provider">Proveedor</Label>
+              <Label htmlFor="ai-provider">Provedor</Label>
               <select
                 id="ai-provider"
                 value={provider}
@@ -302,14 +302,14 @@ export function AiClient() {
               </select>
               <p className="text-xs text-muted-foreground">
                 {preset.baseUrl
-                  ? `Habla con ${preset.baseUrl}. Una sola llave da acceso a los modelos de todos los laboratorios.`
+                  ? `Fala com ${preset.baseUrl}. Uma única chave dá acesso aos modelos de todos os laboratórios.`
                   : "Qualquer API no formato da OpenAI: OpenAI, Groq, Together, um servidor próprio…"}
               </p>
             </div>
 
             {provider === "openai_compatible" && (
               <div className="space-y-1.5">
-                <Label htmlFor="ai-base-url">Base URL</Label>
+                <Label htmlFor="ai-base-url">URL base</Label>
                 <Input
                   id="ai-base-url"
                   value={baseUrl}
@@ -318,8 +318,8 @@ export function AiClient() {
                   autoComplete="off"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Con o sin <code className="font-mono">/v1</code> al final: se
-                  completa solo.
+                  Com ou sem <code className="font-mono">/v1</code> no final: é
+                  completado automaticamente.
                 </p>
               </div>
             )}
@@ -369,11 +369,11 @@ export function AiClient() {
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
                 placeholder={
-                  cred ? `•••• ${cred.tokenLast4} (déjalo vacío para conservarla)` : preset.tokenPlaceholder
+                  cred ? `•••• ${cred.tokenLast4} (deixe vazio para manter a atual)` : preset.tokenPlaceholder
                 }
               />
               <p className="text-xs text-muted-foreground">
-                Se guarda cifrada en tu servidor. No la compartas por chat.
+                Fica salva criptografada no seu servidor. Não a compartilhe por chat.
               </p>
             </div>
 
@@ -414,7 +414,7 @@ export function AiClient() {
                   disabled={ocupado !== null}
                   className="text-sm text-text-3 hover:text-foreground"
                 >
-                  Quitar
+                  Remover
                 </button>
               )}
             </div>
@@ -449,7 +449,7 @@ function EstadoGuardado({ cred, vista }: { cred: Credencial; vista: Vista }) {
       )}
       {cred.motivo && (
         <p className="mt-1 text-xs text-muted-foreground">
-          El proveedor dijo: {cred.motivo}
+          O provedor informou: {cred.motivo}
         </p>
       )}
     </div>
@@ -465,40 +465,40 @@ function AyudaLlave({ provider }: { provider: AiProviderId }) {
       {provider === "openrouter" ? (
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-muted-foreground">
           <li>
-            Crea una cuenta del negocio en{" "}
+            Crie uma conta da empresa em{" "}
             <a className="underline" href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">
               openrouter.ai
             </a>
             .
           </li>
           <li>
-            En{" "}
+            Em{" "}
             <a className="underline" href="https://openrouter.ai/settings/credits" target="_blank" rel="noopener noreferrer">
               Credits
             </a>
-            , carga saldo. El consumo se cobra en esa cuenta.
+            , adicione saldo. O consumo é cobrado nessa conta.
           </li>
           <li>
-            Abre{" "}
+            Abra{" "}
             <a className="underline" href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener noreferrer">
               Keys
             </a>{" "}
-            → Create key y copia la llave.
+            → Create key e copie a chave.
           </li>
           <li>{t("ia.passo_cole")}</li>
         </ol>
       ) : (
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-muted-foreground">
           <li>{t("ia.passo_api_key")}</li>
-          <li>Copia su base URL (la raíz de la API, p. ej. <code className="font-mono">https://api.openai.com</code>).</li>
+          <li>Copie a URL base dele (a raiz da API, por exemplo <code className="font-mono">https://api.openai.com</code>).</li>
           <li>{t("ia.passo_base")}</li>
         </ol>
       )}
       <p className="mt-3 text-muted-foreground">
-        Si prefieres dejarlo en el entorno de la instancia (
-        <code className="font-mono">OPENROUTER_API_TOKEN</code> y{" "}
-        <code className="font-mono">OPENROUTER_MODEL</code>), sigue funcionando
-        como respaldo mientras aquí no haya nada guardado.
+        Se preferir deixar nas variáveis de ambiente da instância (
+        <code className="font-mono">OPENROUTER_API_TOKEN</code> e{" "}
+        <code className="font-mono">OPENROUTER_MODEL</code>), continua funcionando
+        como reserva enquanto nada estiver salvo aqui.
       </p>
     </details>
   );

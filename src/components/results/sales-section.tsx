@@ -27,7 +27,7 @@ export function SalesSection({
     <Section
       id="ventas"
       title="Vendas"
-      hint="Fluxo no período: o que entrou e o que fechou no período. Funil é coorte; «Hoje no funil» é estoque."
+      hint="Fluxo no período: o que entrou e o que fechou no período. Funil é coorte; “Hoje no funil” é estoque."
       loading={loading}
       error={error}
       hasData={!!data}
@@ -99,7 +99,7 @@ export function SalesSection({
               <Subhead>Funil de quem entrou neste período (coorte)</Subhead>
               <p className="-mt-1 mb-2 text-xs text-text-3">
                 De quem entrou no período, até onde chegou. O passo final é o
-                desenlace atual em ganho: quem ganhou e voltou ao funil não
+                desfecho atual em ganho: quem ganhou e voltou ao funil não
                 conta como venda.
               </p>
               <Funnel steps={data.funnel} />
@@ -142,7 +142,7 @@ export function SalesSection({
                     <strong className="font-semibold text-foreground">
                       {data.timeToWinDays} dias
                     </strong>{" "}
-                    en promedio.
+                    em média.
                   </p>
                 )}
               </div>
@@ -200,13 +200,13 @@ export function SalesSection({
           {data.completeFrom && (
             <p className="text-[11px] text-text-3">
               Os tempos usam movimentações registradas desde{" "}
-              {new Date(data.completeFrom).toLocaleDateString("es-MX", {
+              {new Date(data.completeFrom).toLocaleDateString("pt-BR", {
                 day: "numeric",
                 month: "long",
                 year: "numeric",
               })}
               . O que vem antes foi semeado ao instalar o registro de etapas e não é usado para
-              medir duraciones.
+              medir durações.
             </p>
           )}
         </div>

@@ -296,11 +296,11 @@ export async function reaccionar(input: {
   if (conversation.isTest) {
     throw new ReaccionError(
       "sandbox_violation",
-      "Conversación de prueba del Laboratorio: el envío real está prohibido"
+      "Conversa de teste do Laboratório: o envio real está proibido"
     );
   }
   if (!canalReacciona(conversation.channel)) {
-    throw new ReaccionError("reaction_unavailable", "Este canal no permite reaccionar");
+    throw new ReaccionError("reaction_unavailable", "Este canal não permite reagir");
   }
   if (!esReaccionable(message)) {
     throw new ReaccionError("reaction_unavailable", "Não é possível reagir a esta mensagem");
@@ -326,7 +326,7 @@ export async function reaccionar(input: {
     if (!destinatario) {
       throw new ReaccionError(
         "meta_error",
-        "El contacto no tiene teléfono ni identidad de WhatsApp utilizable"
+        "O contato não tem telefone nem identidade de WhatsApp utilizável"
       );
     }
     try {
@@ -352,23 +352,23 @@ export async function reaccionar(input: {
     const channel = conversation.channel as "instagram" | "messenger";
     const etiqueta = channel === "instagram" ? "Instagram" : "Messenger";
     if (!isChannelEnabled(channel)) {
-      throw new ReaccionError("not_connected", `El canal de ${etiqueta} está desactivado en esta instancia`);
+      throw new ReaccionError("not_connected", `O canal de ${etiqueta} está desativado nesta instância`);
     }
     const creds =
       channel === "instagram"
         ? await getInstagramCredentialsByOrg(input.organizationId)
         : await getMessengerCredentialsByOrg(input.organizationId);
-    if (!creds) throw new ReaccionError("not_connected", `No hay cuenta de ${etiqueta} conectada`);
+    if (!creds) throw new ReaccionError("not_connected", `Não há conta de ${etiqueta} conectada`);
     if (creds.status === "reconnect_required") {
       throw new ReaccionError(
         "reconnect_required",
-        `El token de ${etiqueta} expiró: reconecta la cuenta en Configuración`
+        `O token de ${etiqueta} expirou: reconecte a conta em Configurações`
       );
     }
     if (creds.source !== "zernio") {
       throw new ReaccionError(
         "reaction_unavailable",
-        `${etiqueta} conectado con app propia de Meta no permite reaccionar desde el CRM`
+        `${etiqueta} conectado com app próprio da Meta não permite reagir pelo CRM`
       );
     }
     try {
@@ -386,13 +386,13 @@ export async function reaccionar(input: {
           else await markMessengerReconnectRequired(input.organizationId);
           throw new ReaccionError(
             "reconnect_required",
-            `El token de ${etiqueta} expiró o fue revocado: reconecta la cuenta`
+            `O token de ${etiqueta} expirou ou foi revogado: reconecte a conta`
           );
         }
         if (err.status === 0 || err.status >= 500) {
           throw new ReaccionError(
             "meta_unavailable",
-            `${etiqueta} no está disponible en este momento; intenta de nuevo`
+            `${etiqueta} não está disponível neste momento; tente de novo`
           );
         }
         throw new ReaccionError("meta_error", err.message);

@@ -11,10 +11,10 @@ export const dynamic = "force-dynamic";
 export const GET = withAuth(async (session, req: Request) => {
   const q = (new URL(req.url).searchParams.get("q") ?? "").trim();
   if (q.length < BUSQUEDA_MIN_CARACTERES) {
-    return apiError(400, "consulta_corta", `Escribe al menos ${BUSQUEDA_MIN_CARACTERES} caracteres`);
+    return apiError(400, "consulta_corta", `Digite pelo menos ${BUSQUEDA_MIN_CARACTERES} caracteres`);
   }
   if (q.length > BUSQUEDA_MAX_CARACTERES) {
-    return apiError(400, "consulta_larga", "La búsqueda es demasiado larga");
+    return apiError(400, "consulta_larga", "A busca é longa demais");
   }
   return Response.json({ resultados: await buscarMensajes(session.organizationId, q) });
 });

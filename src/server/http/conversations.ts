@@ -15,7 +15,7 @@ export const GET = conSesion(async (session, req: Request) => {
   const since = sinceParam ? new Date(sinceParam) : undefined;
   const filter = url.searchParams.get("filter");
   if (filter !== null && filter !== "esperando") {
-    return apiError(422, "filtro_desconocido", "El único filtro es «esperando».");
+    return apiError(422, "filtro_desconocido", "O único filtro é «esperando».");
   }
   const ahora = new Date();
   const todas = await listConversations(

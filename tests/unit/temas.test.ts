@@ -122,7 +122,7 @@ describe("062 — tema propio", () => {
   it("si el texto no se lee sobre el fondo, no hay tema y dice por qué", () => {
     const t = temaPropio({ fondo: "#ffffff", texto: "#bbbbbb", marco: "#eeeeee" });
     expect(t.ok).toBe(false);
-    if (!t.ok) expect(t.error).toMatch(/no se lee/);
+    if (!t.ok) expect(t.error).toMatch(/não se lê/);
   });
 });
 
@@ -151,7 +151,7 @@ describe("062 — qué apariencia vale", () => {
     expect(parejaDe(a).tema).toBe("noche");
     expect(parejaDe(parejaDe(a)).tema).toBe("menta");
     expect(atributosHtml(parejaDe(a))["data-theme"]).toBe("dark");
-    expect(atributosHtml(a)).toMatchObject({ "data-tema": "menta", "data-letra": "urbanist", "data-tamano": "normal", "data-densidad": "normal" });
+    expect(atributosHtml(a)).toMatchObject({ "data-tema": "menta", "data-letra": "manrope", "data-tamano": "normal", "data-densidad": "normal" });
   });
 });
 

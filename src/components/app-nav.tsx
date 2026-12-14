@@ -34,7 +34,6 @@ import {
   useTituloNoLeidos,
 } from "@/components/avisos-de-mensajes";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { SeletorIdioma } from "@/components/seletor-idioma";
 import {
   cuerpoAviso,
   debeAvisarSistema,
@@ -328,7 +327,7 @@ export function AppNav({
       {/* Grupos con encabezado pequeño, sin letras ni colapsables: se leen
           de arriba abajo como una lista de lo que hay. Un grupo sin título
           (Resultados) es una entrada suelta separada por el espacio. */}
-      <nav className="flex flex-col gap-4" aria-label="Secciones">
+      <nav className="flex flex-col gap-4" aria-label="Seções">
         {groups.map((group, i) => (
           <div key={group.title ?? i} className="flex flex-col gap-0.5">
             {group.title && (
@@ -358,12 +357,11 @@ export function AppNav({
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] font-semibold">{userName}</span>
           <span className="block truncate text-[11px] text-text-3">
-            {role === "owner" ? "Propietario" : "Equipo"} · En línea
+            {role === "owner" ? "Proprietário" : "Equipe"} · Online
           </span>
         </span>
         <span className="flex shrink-0 items-center">
           {campana}
-          <SeletorIdioma className="mr-1" />
           <ThemeToggle initial={apariencia} />
           <button
             aria-label="Sair"
@@ -477,7 +475,7 @@ function Riel({
 
   return (
     <nav
-      aria-label="Secciones"
+      aria-label="Seções"
       className="tarjeta hidden w-[76px] shrink-0 flex-col items-center py-4 lg:flex"
     >
       <Link href="/inbox" aria-label={branding.name} title={branding.name} className="rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -515,16 +513,12 @@ function Riel({
               <div className="px-2.5 pb-1.5 pt-1">
                 <p className="truncate text-[14px] font-semibold">{userName}</p>
                 <p className="text-[12px] text-text-3">
-                  {role === "owner" ? "Propietario" : "Equipo"} · En línea
+                  {role === "owner" ? "Proprietário" : "Equipe"} · Online
                 </p>
               </div>
               <div className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[13.5px] text-text-2">
                 Tema
                 <ThemeToggle initial={apariencia} />
-              </div>
-              <div className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[13.5px] text-text-2">
-                Idioma
-                <SeletorIdioma />
               </div>
               <BotonActivarAvisos className={navItemClass(false)} />
               <BotonInstalar className={navItemClass(false)} />
@@ -534,7 +528,7 @@ function Riel({
                 className={cn(navItemClass(false), "w-full")}
               >
                 <LogOut className="h-5 w-5 shrink-0 text-text-3" strokeWidth={1.8} aria-hidden />
-                Cerrar sesión
+                Encerrar sessão
               </button>
               <p className="px-2.5 pb-1 pt-1.5 font-mono text-[10.5px] tracking-[0.06em] text-text-2" title={versionTitulo}>
                 {version}

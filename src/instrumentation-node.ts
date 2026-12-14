@@ -9,7 +9,7 @@ import { barrido, iniciarBarrido } from "@/server/webhooks/worker";
 import { iniciarVarreduraPrimeiroContato } from "@/server/formulario/primeiro-contato";
 
 /**
- * 008 — Aviso al arranque si MEDIA_DIR no es escribible. Sin esto, el primer
+ * 008 — Aviso al arranque si MEDIA_DIR não é gravável. Sin esto, el primer
  * síntoma era un 500 al subir el logo o el icono, o adjuntos entrantes "no
  * disponibles" (se reintentan al abrirlos, pero solo mientras Meta los
  * conserve), con el EACCES enterrado en el log de un request. Se prueba
@@ -28,15 +28,15 @@ export async function checkMediaDir(): Promise<void> {
   if (media.store === "bucket") {
     // 037 — Sin decir el endpoint completo ni las llaves: solo el host.
     console.error(
-      `[boot] MEDIA_STORE=bucket pero el bucket${media.dir ? ` (${media.dir})` : ""} no acepta escrituras (${media.code}): los adjuntos, el logo y el icono se guardan en disco mientras tanto. ` +
-        "Revisa MEDIA_BUCKET_ENDPOINT, MEDIA_BUCKET_NAME, MEDIA_BUCKET_KEY_ID y MEDIA_BUCKET_SECRET, y que el bucket exista."
+      `[boot] MEDIA_STORE=bucket, mas o bucket${media.dir ? ` (${media.dir})` : ""} não aceita gravações (${media.code}): os anexos, o logo e o ícone ficam em disco enquanto isso. ` +
+        "Confira MEDIA_BUCKET_ENDPOINT, MEDIA_BUCKET_NAME, MEDIA_BUCKET_KEY_ID y MEDIA_BUCKET_SECRET, e se o bucket existe."
     );
     return;
   }
   console.error(
-    `[boot] MEDIA_DIR=${media.dir} no es escribible (${media.code}): los adjuntos entrantes, el logo y el icono NO se van a poder guardar. ` +
-      "En Docker: monta un volumen persistente en /data (la imagen ya usa /data/media) y arranca el contenedor como root —el default—, " +
-      "que el entrypoint le da el volumen al usuario de la app. Fuera de Docker: apunta MEDIA_DIR a un directorio escribible."
+    `[boot] MEDIA_DIR=${media.dir} não é gravável (${media.code}): os anexos recebidos, o logo e o ícone NÃO poderão ser salvos. ` +
+      "No Docker: monte um volume persistente em /data (a imagem já usa /data/media) e inicie o contêiner como root — o padrão —, " +
+      "pois o entrypoint entrega o volume ao usuário do app. Fora do Docker: aponte MEDIA_DIR para uma pasta gravável."
   );
 }
 
@@ -51,19 +51,19 @@ export async function cleanupOrphanRuns(): Promise<void> {
       .update(schema.agentTestRun)
       .set({
         status: "failed",
-        error: "Interrumpida por un reinicio del servidor",
+        error: "Interrompida por uma reinicialização do servidor",
         finishedAt: new Date(),
       })
       .where(eq(schema.agentTestRun.status, "running"))
       .returning({ id: schema.agentTestRun.id });
     if (updated.length > 0) {
       console.log(
-        `[boot] ${updated.length} corrida(s) del Laboratorio huérfana(s) marcada(s) como fallida(s)`
+        `[boot] ${updated.length} execução(ões) órfã(s) do Laboratório marcada(s) como falha(s)`
       );
     }
   } catch (err) {
     // La BD puede no estar lista aún (migraciones corren antes del server).
-    console.error("[boot] limpieza de corridas huérfanas falló:", err);
+    console.error("[boot] limpeza de execuções órfãs falhou:", err);
   }
 }
 
@@ -78,12 +78,12 @@ export async function encryptLegacySecrets(): Promise<void> {
   try {
     const cifrados = await cifrarSecretosEnClaro();
     if (cifrados > 0) {
-      console.log(`[boot] ${cifrados} secreto(s) de firma de Zernio cifrado(s) en reposo`);
+      console.log(`[boot] ${cifrados} segredo(s) de assinatura do Zernio cifrado(s) em repouso`);
     }
   } catch (err) {
     console.error(
-      "[boot] no se pudieron cifrar los secretos de firma de Zernio guardados en claro; se reintenta en el próximo arranque:",
-      err instanceof Error ? err.message : "error desconocido"
+      "[boot] não foi possível cifrar os segredos de assinatura do Zernio salvos em texto puro; nova tentativa na próxima inicialização:",
+      err instanceof Error ? err.message : "erro desconhecido"
     );
   }
 }
@@ -105,16 +105,16 @@ export function resumeDispatch(): void {
     // pasa a una persona.
     iniciarRedDeSeguridad();
     void tanda();
-    console.log(`[boot] despacho al cerebro activo → ${config.host}`);
+    console.log(`[boot] despacho para o cérebro ativo → ${config.host}`);
     return;
   }
   if (config.problem === "url") {
     console.error(
-      "[boot] BRAIN_DISPATCH_URL no es una URL http:// o https:// válida (sin usuario:clave): el despacho al cerebro queda INACTIVO."
+      "[boot] BRAIN_DISPATCH_URL não é uma URL http:// ou https:// válida (sem usuário:senha): o despacho para o cérebro fica INATIVO."
     );
   } else if (config.problem === "sin_llave") {
     console.error(
-      "[boot] BRAIN_DISPATCH_URL está definida pero falta BOT_API_KEY (mínimo 16 caracteres): el despacho al cerebro queda INACTIVO."
+      "[boot] BRAIN_DISPATCH_URL está definida, mas falta BOT_API_KEY (mínimo de 16 caracteres): o despacho para o cérebro fica INATIVO."
     );
   }
 }

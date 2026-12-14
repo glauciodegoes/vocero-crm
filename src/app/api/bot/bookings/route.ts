@@ -69,7 +69,7 @@ export async function PATCH(req: Request) {
 
   // Con token de selección (contrato agenda_v2) reagendar exige confirmación explícita.
   if (body.data.selectionToken && body.data.confirmation !== true) {
-    return apiError(422, "confirmation_required", "Se requiere confirmación explícita del cliente para reagendar");
+    return apiError(422, "confirmation_required", "É necessária a confirmação explícita do cliente para reagendar");
   }
 
   try {
@@ -98,7 +98,7 @@ async function guard(req: Request): Promise<Gate> {
   const organizationId = await resolveInstanceOrg();
   if (!organizationId) {
     return {
-      response: apiError(409, "no_org", "La instancia aún no tiene organización"),
+      response: apiError(409, "no_org", "A instância ainda não tem uma organização"),
     };
   }
   return { organizationId };

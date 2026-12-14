@@ -95,7 +95,7 @@ export function pickZernioAccount(
     .map((a) => ({ id: a._id, name: zernioAccountName(a) }));
   const cuales =
     candidates.map((c) => `${c.name} (${c.id})`).join(", ") +
-    (delCanal.length > MAX_CANDIDATES ? ` y ${delCanal.length - MAX_CANDIDATES} más` : "");
+    (delCanal.length > MAX_CANDIDATES ? ` e mais ${delCanal.length - MAX_CANDIDATES}` : "");
 
   if (delCanal.length === 0) {
     return {
@@ -113,7 +113,7 @@ export function pickZernioAccount(
     return {
       ok: false,
       code: "choose_account",
-      message: `Esa llave tiene ${delCanal.length} cuentas de este canal. Elige cuál conectar.`,
+      message: `Essa chave tem ${delCanal.length} contas deste canal. Escolha qual conectar.`,
       candidates,
     };
   }
@@ -124,7 +124,7 @@ export function pickZernioAccount(
     return {
       ok: false,
       code: "unknown_account",
-      message: `Ese id es de una cuenta de ${exacta.platform ?? "otra red"}, no de este canal. Sirven: ${cuales}`,
+      message: `Esse id é de uma conta de ${exacta.platform ?? "outra rede"}, não deste canal. Servem: ${cuales}`,
       candidates,
     };
   }
@@ -136,7 +136,7 @@ export function pickZernioAccount(
   return {
     ok: false,
     code: "unknown_account",
-    message: `Ese id no es de ninguna cuenta de este canal en Zernio. Sirven: ${cuales}`,
+    message: `Esse id não é de nenhuma conta deste canal no Zernio. Servem: ${cuales}`,
     candidates,
   };
 }
@@ -167,7 +167,7 @@ export function accountHealth(
   if (account.messagingRestriction) {
     return {
       level: "error",
-      message: "La plataforma restringió los mensajes de esta cuenta.",
+      message: "A plataforma restringiu as mensagens desta conta.",
     };
   }
   if (
@@ -178,7 +178,7 @@ export function accountHealth(
     return {
       level: "error",
       message:
-        "Es una cuenta personal: TikTok solo entrega mensajes de cuentas Business.",
+        "É uma conta pessoal: o TikTok só entrega mensagens de contas Business.",
     };
   }
   const estado = account.platformStatus?.toLowerCase();
@@ -186,17 +186,17 @@ export function accountHealth(
     const motivo = account.platformStatusReason?.trim();
     return {
       level: "warn",
-      message: `La plataforma la reporta como «${account.platformStatus}»${motivo ? `: ${motivo}` : ""}.`,
+      message: `A plataforma a reporta como «${account.platformStatus}»${motivo ? `: ${motivo}` : ""}.`,
     };
   }
   const vence = account.tokenExpiresAt ? Date.parse(account.tokenExpiresAt) : NaN;
   if (Number.isFinite(vence) && vence < now.getTime()) {
     return {
       level: "warn",
-      message: "El acceso de Zernio a la cuenta venció. Si deja de recibir, reconéctala en Zernio.",
+      message: "O acesso do Zernio à conta expirou. Se parar de receber, reconecte-a no Zernio.",
     };
   }
-  return { level: "ok", message: "Activa" };
+  return { level: "ok", message: "Ativa" };
 }
 
 /**

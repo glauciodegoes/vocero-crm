@@ -22,9 +22,9 @@ export type ImportProblem = {
 
 export const PROBLEM_LABELS: Record<ImportProblem["reason"], string> = {
   sin_telefono: "sem telefone",
-  sin_codigo_pais: "le falta el código de país",
-  telefono_invalido: "teléfono inválido",
-  repetido: "repetido en el archivo",
+  sin_codigo_pais: "falta o código do país",
+  telefono_invalido: "telefone inválido",
+  repetido: "repetido no arquivo",
 };
 
 /**
@@ -79,9 +79,11 @@ const plain = (s: string) =>
     .toLowerCase()
     .trim();
 
-const PHONE_HEADERS = ["telefono", "phone", "whatsapp", "celular", "movil", "numero", "tel"];
-const NAME_HEADERS = ["nombre", "name", "contacto", "first name", "firstname"];
-const SURNAME_HEADERS = ["apellido", "apellidos", "last name", "lastname"];
+// pt-BR primeiro (é o que a interface pede: «nome» e «telefone»); os
+// cabeçalhos antigos em espanhol/inglês seguem aceitos na leitura.
+const PHONE_HEADERS = ["telefone", "celular", "whatsapp", "numero", "tel", "telefono", "phone", "movil"];
+const NAME_HEADERS = ["nome", "contato", "primeiro nome", "nombre", "name", "contacto", "first name", "firstname"];
+const SURNAME_HEADERS = ["sobrenome", "apellido", "apellidos", "last name", "lastname"];
 
 /**
  * Qué columna es cuál, por el encabezado. Devuelve null si no hay columna de
@@ -157,21 +159,21 @@ export function readImportFile(
   | { ok: false; error: string } {
   const table = parseCsv(text);
   if (table.length < 2) {
-    return { ok: false, error: "O arquivo está vazio ou só traz o cabeçalho." };
+    return { ok: false, error: "O arquivo está vazio ou só tem o cabeçalho." };
   }
   const cols = detectColumns(table[0]!);
   if (!cols) {
     return {
       ok: false,
       error:
-        "No encontré las columnas. El archivo necesita una columna «nombre» y una «telefono» en el primer renglón.",
+        "Não encontrei as colunas. O arquivo precisa de uma coluna «nome» e uma «telefone» na primeira linha.",
     };
   }
   const body = table.slice(1);
   if (body.length > IMPORT_MAX_ROWS) {
     return {
       ok: false,
-      error: `El archivo trae ${body.length} renglones; el máximo por importación es ${IMPORT_MAX_ROWS}.`,
+      error: `O arquivo traz ${body.length} linhas; o máximo por importação é ${IMPORT_MAX_ROWS}.`,
     };
   }
   const rows = body.map((r) => ({

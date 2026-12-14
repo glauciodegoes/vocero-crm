@@ -51,7 +51,7 @@ export const TEMAS: Record<TemaId, Tema> = {
   },
   vocero: {
     nombre: "Vocero",
-    descripcion: "El azul papel frío de la 2.x.",
+    descripcion: "O azul-papel frio da 2.x.",
     modo: "light",
     pareja: "vocero-oscuro",
     tokens: {
@@ -92,8 +92,8 @@ export const TEMAS: Record<TemaId, Tema> = {
     },
   },
   "vocero-oscuro": {
-    nombre: "Vocero oscuro",
-    descripcion: "El azul marino de la 2.x.",
+    nombre: "Vocero escuro",
+    descripcion: "O azul-marinho da 2.x.",
     modo: "dark",
     pareja: "vocero",
     tokens: {
@@ -135,7 +135,7 @@ export const TEMAS: Record<TemaId, Tema> = {
   },
   papel: {
     nombre: "Papel",
-    descripcion: "Cálido: crema, tinta café y esquinas suaves.",
+    descripcion: "Quente: creme, tinta café e cantos suaves.",
     modo: "light",
     pareja: "carbon",
     tokens: {
@@ -176,8 +176,8 @@ export const TEMAS: Record<TemaId, Tema> = {
     },
   },
   carbon: {
-    nombre: "Carbón",
-    descripcion: "La pareja oscura de Papel: negro cálido.",
+    nombre: "Carvão",
+    descripcion: "O par escuro do Papel: preto quente.",
     modo: "dark",
     pareja: "papel",
     tokens: {
@@ -218,8 +218,8 @@ export const TEMAS: Record<TemaId, Tema> = {
     },
   },
   medianoche: {
-    nombre: "Medianoche",
-    descripcion: "Casi negro y nítido, al estilo Linear.",
+    nombre: "Meia-noite",
+    descripcion: "Quase preto e nítido, no estilo Linear.",
     modo: "dark",
     pareja: "menta",
     tokens: {
@@ -261,7 +261,7 @@ export const TEMAS: Record<TemaId, Tema> = {
   },
   "alto-contraste": {
     nombre: "Alto contraste",
-    descripcion: "Blanco y negro, bordes marcados. Para ver mejor.",
+    descripcion: "Preto e branco, bordas marcadas. Para enxergar melhor.",
     modo: "light",
     pareja: "medianoche",
     tokens: {
@@ -320,7 +320,7 @@ export const LETRAS = {
 export type LetraId = keyof typeof LETRAS;
 
 export const TAMANOS = {
-  chico: { nombre: "Chico", escala: 0.93 },
+  chico: { nombre: "Pequeno", escala: 0.93 },
   normal: { nombre: "Normal", escala: 1 },
   grande: { nombre: "Grande", escala: 1.1 },
 } as const;
@@ -329,7 +329,7 @@ export type TamanoId = keyof typeof TAMANOS;
 export const DENSIDADES = {
   compacta: { nombre: "Compacta", fila: "7px", hueco: "8px" },
   normal: { nombre: "Normal", fila: "11px", hueco: "12px" },
-  espaciosa: { nombre: "Espaciosa", fila: "15px", hueco: "16px" },
+  espaciosa: { nombre: "Espaçosa", fila: "15px", hueco: "16px" },
 } as const;
 export type DensidadId = keyof typeof DENSIDADES;
 
@@ -435,7 +435,7 @@ export function temaPropio(
   if (contraste(texto, fondo) < 7) {
     return {
       ok: false,
-      error: `El texto casi no se lee sobre el fondo (${contraste(texto, fondo).toFixed(1)}:1; hace falta 7:1).`,
+      error: `O texto quase não se lê sobre o fundo (${contraste(texto, fondo).toFixed(1)}:1; é preciso 7:1).`,
     };
   }
   const modo: Modo = luminancia(fondo) < luminancia(texto) ? "dark" : "light";
@@ -447,7 +447,7 @@ export function temaPropio(
   const texto2 = suavizar(texto, superficies, 7, 0.4);
   const texto3 = suavizar(texto, superficies, 4.6, 0.6);
   if (superficies.some((s) => contraste(texto3, s) < 4.5)) {
-    return { ok: false, error: "Con ese marco, los textos secundarios no se leen. Prueba un marco más cercano al fondo." };
+    return { ok: false, error: "Com essa moldura, os textos secundários não se leem. Tente uma moldura mais próxima do fundo." };
   }
   const tokens: Record<string, string> = {
     "--bg": fondo,
@@ -543,32 +543,32 @@ export const TOKENS_MINIATURA = [
 ] as const;
 export const BASE_MINIATURA: Record<Modo, Record<(typeof TOKENS_MINIATURA)[number], string>> = {
   light: {
-    "--marco-1": "#f1eee5",
-    "--marco-2": "#cde1d5",
-    "--bg": "#ffffff",
-    "--chat-bg": "#eef4f0",
-    "--text": "#141a17",
-    "--text-3": "#5f6a65",
-    "--border": "#e1e9e4",
-    "--bubble-in": "#151b18",
+    "--marco-1": "#f2efe8",
+    "--marco-2": "#dccff0",
+    "--bg": "#fcfaf7",
+    "--chat-bg": "#f2efe8",
+    "--text": "#1c1526",
+    "--text-3": "#5f5478",
+    "--border": "#e3dcec",
+    "--bubble-in": "#1c1526",
     "--bubble-out": "#ffffff",
-    "--bubble-out-border": "#d8e2dc",
-    "--riel-activo": "#151b18",
-    "--enviar": "#151b18",
+    "--bubble-out-border": "#ddd2ea",
+    "--riel-activo": "#1c1526",
+    "--enviar": "#b9510e",
   },
   dark: {
-    "--marco-1": "#090d0b",
-    "--marco-2": "#0d1210",
-    "--bg": "#1a2320",
-    "--chat-bg": "#121916",
-    "--text": "#eaf1ed",
-    "--text-3": "#a5b2ab",
-    "--border": "#3d4e46",
-    "--bubble-in": "#e6eee9",
-    "--bubble-out": "#26312c",
-    "--bubble-out-border": "#3b4a43",
-    "--riel-activo": "#e6eee9",
-    "--enviar": "#e6eee9",
+    "--marco-1": "#050308",
+    "--marco-2": "#050308",
+    "--bg": "#1c1526",
+    "--chat-bg": "#110e18",
+    "--text": "#f2efe8",
+    "--text-3": "#bcb1c9",
+    "--border": "#4a3a66",
+    "--bubble-in": "#f2efe8",
+    "--bubble-out": "#2e2140",
+    "--bubble-out-border": "#45335f",
+    "--riel-activo": "#f2efe8",
+    "--enviar": "#ff995c",
   },
 };
 

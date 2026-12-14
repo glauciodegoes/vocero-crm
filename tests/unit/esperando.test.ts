@@ -146,8 +146,8 @@ describe("lib/esperando", () => {
     expect(minutosDeEspera(min(10).toISOString(), min(7).getTime())).toBe(0);
     expect(textoMinutos(65)).toBe("1 h 05 min");
     expect(textoMinutos(180)).toBe("3 h");
-    expect(textoCintillo(1, 3)).toBe("1 cliente espera a una persona · lleva 3 min");
-    expect(textoCintillo(3, 42)).toBe("3 clientes esperan a una persona · el que más lleva: 42 min");
+    expect(textoCintillo(1, 3)).toBe("1 cliente aguardando atendimento · há 3 min");
+    expect(textoCintillo(3, 42)).toBe("3 clientes aguardando atendimento · maior espera: 42 min");
   });
 
   it("esperasDe ordena de la que más lleva a la que menos y deja fuera a las que no esperan", () => {

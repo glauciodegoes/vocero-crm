@@ -88,7 +88,7 @@ export function ZernioConnect({
   return (
     <div className="space-y-4">
       <div className="space-y-1.5 sm:max-w-md">
-        <Label htmlFor={`${idPrefix}-token`}>API key de Zernio</Label>
+        <Label htmlFor={`${idPrefix}-token`}>Chave de API do Zernio (API key)</Label>
         <Input
           id={`${idPrefix}-token`}
           type="password"
@@ -98,8 +98,8 @@ export function ZernioConnect({
           autoComplete="off"
         />
         <p className="text-xs text-text-2">
-          Con esa llave Vocero encuentra {what} en Zernio: no hace falta copiar
-          ningún id.
+          Com essa chave, o Vocero encontra {what} no Zernio: não é preciso copiar
+          nenhum ID.
         </p>
       </div>
 
@@ -147,7 +147,7 @@ export function ZernioConnect({
 
       <div className="flex flex-wrap items-center gap-3">
         <Button disabled={saving || !canSave} onClick={() => void save()}>
-          {saving ? "Probando…" : "Probar y conectar"}
+          {saving ? "Testando…" : "Testar e conectar"}
         </Button>
         {!manual && (
           <button
@@ -155,7 +155,7 @@ export function ZernioConnect({
             onClick={() => setManual(true)}
             className="text-xs font-semibold text-text-2 underline-offset-2 hover:underline"
           >
-            Pegar el accountId a mano
+            Colar o accountId manualmente
           </button>
         )}
       </div>
@@ -178,7 +178,7 @@ export function ZernioConnect({
             <Aviso>
               {saved.webhook.message ?? "Não foi possível cadastrar o webhook no Zernio."}{" "}
               <Link href="/settings/channels" className="font-semibold underline">
-                Ver el estado de los canales
+                Ver o estado dos canais
               </Link>
             </Aviso>
           )}

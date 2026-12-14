@@ -120,7 +120,7 @@ export function TimeGrid({
               type="button"
               onClick={() => onOpenDay(day)}
               disabled={!multi}
-              aria-label={`Ver el ${h.weekday} ${h.day} en la vista de día`}
+              aria-label={`Ver ${h.weekday}, dia ${h.day}, na visualização do dia`}
               className="sticky top-0 z-30 flex flex-col items-center gap-0.5 border-b border-l bg-card py-2 transition-colors enabled:hover:bg-row-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-soft"
             >
               <span className={cn("kicker", isToday && "text-brand-text")}>{h.weekday}</span>
@@ -262,7 +262,7 @@ function EventBlock({
         e.stopPropagation();
         onSelect(b);
       }}
-      aria-label={`${title}, ${start} a ${end}`}
+      aria-label={`${title}, das ${start} às ${end}`}
       className={cn(
         "absolute z-10 overflow-hidden rounded-[6px] border text-left leading-tight shadow-sm transition-[box-shadow,filter] hover:brightness-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-soft",
         cols > 1 ? "px-1" : "px-1.5",

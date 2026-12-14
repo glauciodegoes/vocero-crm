@@ -21,7 +21,7 @@ export function QuoteBlock({
   className?: string;
 }) {
   const autor =
-    cita.direction === "in" ? contactName : cita.direction === "out" ? "Tú" : null;
+    cita.direction === "in" ? contactName : cita.direction === "out" ? "Você" : null;
   const contenido = (
     <>
       {autor && (

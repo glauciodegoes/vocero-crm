@@ -117,13 +117,13 @@ export function BrandingClient({
         <CardHeader>
           <CardTitle>Marca do CRM</CardTitle>
           <CardDescription>
-            Este CRM es tuyo: ponle el nombre de tu negocio y tu color. Se
-            reflejan en toda la interfaz y en la pantalla de inicio de sesión.
+            Este CRM é seu: coloque o nome do seu negócio e a sua cor. Eles aparecem
+            em toda a interface e na tela de login.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="space-y-1.5">
-            <Label htmlFor="brand-name">Nombre</Label>
+            <Label htmlFor="brand-name">Nome</Label>
             <Input
               id="brand-name"
               maxLength={30}
@@ -153,8 +153,8 @@ export function BrandingClient({
               ))}
             </select>
             <p className="text-xs text-text-3">
-              Es la única que el Pipeline suma. Los montos capturados en otra
-              moneda se muestran, pero quedan fuera del total de su columna.
+              É a única que o Pipeline soma. Os valores registrados em outra
+              moeda são exibidos, mas ficam fora do total da coluna.
             </p>
           </div>
 
@@ -197,8 +197,8 @@ export function BrandingClient({
               </label>
             </div>
             <p className="text-xs text-text-3">
-              Con un color personalizado, los tonos derivados (hover, fondos
-              suaves) se calculan solos y se ajusta el contraste.
+              Com uma cor personalizada, os tons derivados (ao passar o mouse, fundos
+              suaves) são calculados automaticamente e o contraste é ajustado.
             </p>
           </div>
 
@@ -207,7 +207,7 @@ export function BrandingClient({
               misma clase (`nav-dark`) y el mismo renglón activo que la de
               verdad; a la derecha la página en el tema activo, con su botón. */}
           <div
-            aria-label="Vista previa de la marca"
+            aria-label="Pré-visualização da marca"
             className="flex flex-col overflow-hidden rounded-md border border-border-strong sm:flex-row"
           >
             <div
@@ -230,13 +230,13 @@ export function BrandingClient({
               style={accentVars(previewSet)}
             >
               <span className="rounded-full bg-brand px-3.5 py-1.5 text-xs font-semibold text-brand-fg shadow-sm">
-                Botón de ejemplo
+                Botão de exemplo
               </span>
             </div>
           </div>
 
           {error && <p className="text-sm text-destructive">{error}</p>}
-          {saved && <p className="text-sm" style={{ color: previewSet.text }}>Marca guardada ✓</p>}
+          {saved && <p className="text-sm" style={{ color: previewSet.text }}>Marca salva ✓</p>}
           <Button disabled={saving || !name.trim()} onClick={() => void save()}>
             {saving ? t("comum.salvando") : t("branding.salvar_marca")}
           </Button>

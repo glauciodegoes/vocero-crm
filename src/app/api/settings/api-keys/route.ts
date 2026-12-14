@@ -35,7 +35,7 @@ export const POST = withApiSettingsAuth(async (session, req: Request) => {
     scopes: body.data.scopes,
   });
   if ("error" in r) {
-    return apiError(409, "limite", `Este negocio ya tiene ${MAX_LLAVES} llaves; revoca una antes de crear otra`);
+    return apiError(409, "limite", `Este negócio já tem ${MAX_LLAVES} chaves; revogue uma antes de criar outra`);
   }
   // El valor completo sale UNA vez, aquí. Después solo quedan prefijo y últimos 4.
   return Response.json({ key: r.llave, secret: r.valor }, { status: 201 });

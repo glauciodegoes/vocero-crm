@@ -22,5 +22,5 @@ export function lanzarFalloDePrueba(): void {
   const quedan = g.__voceroWebhookFallos ?? 0;
   if (quedan <= 0) return;
   g.__voceroWebhookFallos = quedan - 1;
-  throw new Error("fallo de prueba inyectado por el arnés (047)");
+  throw new Error("falha de teste injetada pelo harness (047)");
 }

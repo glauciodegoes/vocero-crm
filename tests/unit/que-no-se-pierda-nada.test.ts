@@ -72,7 +72,7 @@ describe("074 · splitInbound: un mensaje por texto y uno por adjunto", () => {
       "meta"
     );
     expect(p).toMatchObject({ type: "text", media: null });
-    expect(p?.text).toBe("Compartió una publicación: Promo\nhttps://www.instagram.com/p/x/");
+    expect(p?.text).toBe("Compartilhou uma publicação: Promo\nhttps://www.instagram.com/p/x/");
   });
 
   it("un tipo desconocido queda como «unsupported»; un tipo conocido sin URL, con su tipo", () => {
@@ -390,7 +390,7 @@ describe("074 · la bandeja", () => {
 
   it("la vista previa de la lista marca lo que no se puede mostrar", () => {
     expect(previewText("unsupported")).toBe("⚠️ Mensagem não suportada");
-    expect(previewText("poll")).toBe("⚠️ Encuesta");
-    expect(previewText("image")).toBe("📎 Imagen");
+    expect(previewText("poll")).toBe("⚠️ Enquete");
+    expect(previewText("image")).toBe("📎 Imagem");
   });
 });

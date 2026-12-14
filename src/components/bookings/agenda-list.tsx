@@ -64,7 +64,7 @@ export function AgendaList({
             {longDayLabel(day)}
             {day === today && (
               <span className="rounded-full bg-brand px-2 py-px text-[10.5px] font-semibold text-brand-fg">
-                Hoy
+                Hoje
               </span>
             )}
           </h3>
@@ -92,20 +92,20 @@ export function AgendaList({
                     >
                       <span className="truncate">{bookingTitle(b)}</span>
                       {b.source === "ai" && b.kind === "session" && (
-                        <Sparkles aria-label="Agendó la IA" className="h-3.5 w-3.5 shrink-0 text-brand-text" />
+                        <Sparkles aria-label="Agendado pela IA" className="h-3.5 w-3.5 shrink-0 text-brand-text" />
                       )}
                     </span>
                     <span className="block truncate text-xs text-text-3">
                       {b.kind === "block"
-                        ? `Bloqueo · ${b.durationMinutes} min`
-                        : `${b.durationMinutes} min · ${b.source === "ai" ? "Agendó la IA" : "Manual"}${b.isTest ? " · Prueba" : ""}`}
+                        ? `Bloqueio · ${b.durationMinutes} min`
+                        : `${b.durationMinutes} min · ${b.source === "ai" ? "Agendado pela IA" : "Manual"}${b.isTest ? " · Teste" : ""}`}
                     </span>
                   </span>
                   {hasDeliveryIssue(b) && (
                     <AlertTriangle aria-label="Sem link da reunião" className="h-4 w-4 shrink-0 text-warning-text" />
                   )}
                   {b.meetingLink && b.status === "agendada" && (
-                    <Video aria-label="Tiene enlace de reunión" className="hidden h-4 w-4 shrink-0 text-text-3 sm:block" />
+                    <Video aria-label="Tem link da reunião" className="hidden h-4 w-4 shrink-0 text-text-3 sm:block" />
                   )}
                   <span className="hidden shrink-0 text-xs font-medium text-text-2 sm:block">
                     {b.kind === "block" ? (b.status === "cancelada" ? t("agenda.bloqueio_removido") : t("agenda.legenda_bloqueio")) : STATUS_LABEL[b.status]}

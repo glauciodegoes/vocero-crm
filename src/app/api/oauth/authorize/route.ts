@@ -18,18 +18,18 @@ const ver = (url: string) => new Response(null, { status: 303, headers: { Locati
 export async function POST(req: Request) {
   const negocio = await negocioOAuth();
   if (!negocio) return noExiste();
-  if (!mismoOrigen(req)) return new Response("La solicitud debe proceder de este CRM", { status: 403 });
+  if (!mismoOrigen(req)) return new Response("A solicitação deve vir deste CRM", { status: 403 });
 
   let session;
   try {
     session = await requireSession();
   } catch {
-    return new Response("Inicia sesión en este CRM para autorizar la app", { status: 401 });
+    return new Response("Entre neste CRM para autorizar o app", { status: 401 });
   }
-  if (session.organizationId !== negocio.id) return new Response("Tu cuenta no es de este negocio", { status: 403 });
+  if (session.organizationId !== negocio.id) return new Response("Sua conta não é deste negócio", { status: 403 });
 
   const form = await req.formData().catch(() => null);
-  if (!form) return new Response("Formulario ilegible", { status: 400 });
+  if (!form) return new Response("Formulário ilegível", { status: 400 });
   const campo = (n: string) => {
     const v = form.get(n);
     return typeof v === "string" ? v : null;
@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   if (campo("decision") !== "permitir") {
     return ver(urlDeRegreso(peticion.redirectUri, {
       error: "access_denied",
-      error_description: "La persona no autorizó la app",
+      error_description: "A pessoa não autorizou o app",
       state: peticion.state,
       iss: negocio.origen,
     }));

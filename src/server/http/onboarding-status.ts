@@ -12,7 +12,7 @@ import { onboardingStatus } from "@/server/onboarding/status";
  */
 export const GET = conSesion(async (session) => {
   if (!canConfigure(session.role)) {
-    return apiError(403, "forbidden", "Solo el propietario configura la instancia");
+    return apiError(403, "forbidden", "Só o proprietário configura a instância");
   }
   const status = await onboardingStatus(session.organizationId);
   return Response.json(

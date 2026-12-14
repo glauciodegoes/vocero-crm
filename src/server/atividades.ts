@@ -114,7 +114,7 @@ export async function registrarAtividade(
     .from(schema.contact)
     .where(scoped(schema.contact.organizationId, organizationId, eq(schema.contact.id, contactId)))
     .limit(1);
-  if (!contato) throw new AtividadeError(404, "not_found", "Contacto no encontrado");
+  if (!contato) throw new AtividadeError(404, "not_found", "Contato não encontrado");
 
   const existente = await buscarPorSubmissao(organizationId, input.submissionId);
   if (existente) {

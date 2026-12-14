@@ -60,20 +60,20 @@ const SECRET_KEYS = new Set<string>([
 
 const FIX: Record<string, string> = {
   APP_BASE_URL:
-    "en .env: APP_BASE_URL=https://crm.tudominio.com (con docker compose en esta máquina: https://localhost)",
+    "no .env: APP_BASE_URL=https://crm.seudominio.com (com docker compose nesta máquina: https://localhost)",
   DATABASE_URL:
-    "en .env: DATABASE_URL=postgresql://postgres:<POSTGRES_PASSWORD>@postgres:5432/vocero (docker compose) o ...@localhost:5432/vocero (docker-compose.dev.yml)",
+    "no .env: DATABASE_URL=postgresql://postgres:<POSTGRES_PASSWORD>@postgres:5432/vocero (docker compose) ou ...@localhost:5432/vocero (docker-compose.dev.yml)",
   DOMAIN:
-    "en .env: DOMAIN=crm.tudominio.com (o localhost para probar aquí); solo lo usa docker compose para el HTTPS de Caddy",
+    "no .env: DOMAIN=crm.seudominio.com (ou localhost para testar aqui); só o docker compose usa para o HTTPS do Caddy",
 };
 
 export function fixFor(key: string): string {
   if (key in GENERATED_SECRETS) {
     const { openssl } = GENERATED_SECRETS[key as keyof typeof GENERATED_SECRETS];
-    const extra = key === "POSTGRES_PASSWORD" ? " (la misma dentro de DATABASE_URL)" : "";
-    return `genera uno nuevo con: ${openssl}  y pégalo en .env${extra}; sin .env todavía, pnpm init-env los genera todos`;
+    const extra = key === "POSTGRES_PASSWORD" ? " (a mesma dentro de DATABASE_URL)" : "";
+    return `gere um novo com: ${openssl}  e cole no .env${extra}; sem .env ainda, o pnpm init-env gera todos`;
   }
-  return FIX[key] ?? "revisa la guía de esa variable en .env.example";
+  return FIX[key] ?? "veja o guia dessa variável no .env.example";
 }
 
 /** `postgresql://usuario:***@host:puerto/base` — todo menos la contraseña. */
@@ -82,7 +82,7 @@ export function redactDatabaseUrl(url: string): string {
     const u = new URL(url);
     return `${u.protocol}//${u.username || "?"}:***@${u.host}${u.pathname}`;
   } catch {
-    return "(no se pudo interpretar como URL)";
+    return "(não foi possível interpretar como URL)";
   }
 }
 
@@ -101,13 +101,13 @@ export function translateIssue(issue: ZodIssue, value?: string): string {
     case "invalid_type":
       return value === undefined
         ? "falta"
-        : `tipo inválido (se esperaba ${issue.expected})`;
+        : `tipo inválido (esperava-se ${issue.expected})`;
     case "invalid_format":
       return issue.format === "url"
-        ? "no es una URL válida (debe empezar por http:// o https://)"
+        ? "não é uma URL válida (deve começar com http:// ou https://)"
         : issue.message;
     case "too_small":
-      return `demasiado corta: mínimo ${issue.minimum} caracteres`;
+      return `curta demais: mínimo de ${issue.minimum} caracteres`;
     default:
       return issue.message;
   }
@@ -127,7 +127,7 @@ function checkVar(
     return {
       status: "fail",
       label: key,
-      detail: `sigue con el valor de ejemplo (${PLACEHOLDER_PREFIX}…)`,
+      detail: `continua com o valor de exemplo (${PLACEHOLDER_PREFIX}…)`,
       fix: fixFor(key),
     };
   }
@@ -138,7 +138,7 @@ function checkVar(
   if (!present) {
     return required
       ? { status: "fail", label: key, detail: "falta", fix: fixFor(key) }
-      : { status: "skip", label: key, detail: "no definida (opcional)" };
+      : { status: "skip", label: key, detail: "não definida (opcional)" };
   }
   return { status: "ok", label: key, detail: describeValue(key, value) };
 }
@@ -195,7 +195,7 @@ export function evaluateComposeEnv(source: Record<string, string | undefined>): 
       results.push({
         status: "skip",
         label: key,
-        detail: "no definida: solo la usa docker compose (Ruta B)",
+        detail: "não definida: só o docker compose usa (Rota B)",
         fix: fixFor(key),
       });
     }
@@ -213,8 +213,8 @@ export function evaluateComposeEnv(source: Record<string, string | undefined>): 
         results.push({
           status: "warn",
           label: "POSTGRES_PASSWORD",
-          detail: "no es la contraseña que lleva DATABASE_URL",
-          fix: "deja la misma en las dos: docker compose usa POSTGRES_PASSWORD para la base y para la app; DATABASE_URL de .env solo la leen pnpm dev y pnpm doctor",
+          detail: "não é a senha que está na DATABASE_URL",
+          fix: "deixe a mesma nas duas: o docker compose usa POSTGRES_PASSWORD para o banco e para o app; a DATABASE_URL do .env só é lida pelo pnpm dev e pelo pnpm doctor",
         });
       }
     } catch {
@@ -248,7 +248,7 @@ export async function checkDatabase(
     return {
       status: "ok",
       label: "DATABASE_URL",
-      detail: `select 1 respondió en ${Date.now() - started} ms (${redactDatabaseUrl(url)})`,
+      detail: `select 1 respondeu em ${Date.now() - started} ms (${redactDatabaseUrl(url)})`,
     };
   } catch (err) {
     return describeDbError(err, url);
@@ -269,8 +269,8 @@ export function describeDbError(err: unknown, url: string): CheckResult {
     return {
       status: "skip",
       label,
-      detail: `el host "postgres" solo existe dentro de la red de docker compose: desde aquí no se puede probar (${where})`,
-      fix: "arranca con docker compose up -d y comprueba docker compose ps y docker compose logs app: la app valida la conexión al arrancar y /api/health responde ok cuando la base contesta",
+      detail: `o host "postgres" só existe dentro da rede do docker compose: daqui não dá para testar (${where})`,
+      fix: "suba com docker compose up -d e confira docker compose ps e docker compose logs app: o app valida a conexão ao subir e /api/health responde ok quando o banco responde",
     };
   }
   switch (code) {
@@ -278,45 +278,45 @@ export function describeDbError(err: unknown, url: string): CheckResult {
       return {
         status: "fail",
         label,
-        detail: `nada escucha en ${where}`,
-        fix: "arranca Postgres: docker compose -f docker-compose.dev.yml up -d (desarrollo local) o docker compose up -d postgres (Ruta B), o corrige host y puerto en DATABASE_URL",
+        detail: `nada escuta em ${where}`,
+        fix: "suba o Postgres: docker compose -f docker-compose.dev.yml up -d (desenvolvimento local) ou docker compose up -d postgres (Rota B), ou corrija host e porta na DATABASE_URL",
       };
     case "ENOTFOUND":
     case "EAI_AGAIN":
       return {
         status: "fail",
         label,
-        detail: `el host no resuelve (${where})`,
-        fix: "corrige el host de DATABASE_URL: localhost con docker-compose.dev.yml, postgres dentro de docker compose",
+        detail: `o host não resolve (${where})`,
+        fix: "corrija o host da DATABASE_URL: localhost com docker-compose.dev.yml, postgres dentro do docker compose",
       };
     case "CONNECT_TIMEOUT":
       return {
         status: "fail",
         label,
-        detail: `no respondió en 5 s (${where})`,
-        fix: "revisa que Postgres esté arriba y que el puerto sea alcanzable desde esta máquina",
+        detail: `não respondeu em 5 s (${where})`,
+        fix: "verifique se o Postgres está no ar e se a porta é alcançável desta máquina",
       };
     case "28P01":
     case "28000":
       return {
         status: "fail",
         label,
-        detail: `usuario o contraseña rechazados (${where})`,
-        fix: "la contraseña de DATABASE_URL debe ser la de Postgres (en docker compose, POSTGRES_PASSWORD); si cambiaste la contraseña después del primer arranque, Postgres conserva la vieja en su volumen",
+        detail: `usuário ou senha recusados (${where})`,
+        fix: "a senha da DATABASE_URL deve ser a do Postgres (no docker compose, POSTGRES_PASSWORD); se você trocou a senha depois da primeira subida, o Postgres mantém a antiga no volume dele",
       };
     case "3D000":
       return {
         status: "fail",
         label,
-        detail: `la base de datos no existe (${where})`,
-        fix: "créala (CREATE DATABASE vocero) o deja que docker compose la cree con POSTGRES_DB=vocero",
+        detail: `o banco de dados não existe (${where})`,
+        fix: "crie-o (CREATE DATABASE vocero) ou deixe o docker compose criá-lo com POSTGRES_DB=vocero",
       };
     default:
       return {
         status: "fail",
         label,
         detail: `${message} (${where})`,
-        fix: "revisa DATABASE_URL en .env y que Postgres esté arriba",
+        fix: "verifique a DATABASE_URL no .env e se o Postgres está no ar",
       };
   }
 }
@@ -331,13 +331,13 @@ export function describeDbError(err: unknown, url: string): CheckResult {
 export async function checkMediaDir(dir: string): Promise<CheckResult> {
   const media = await probeMediaDir(path.resolve(dir));
   if (media.writable) {
-    return { status: "ok", label: "MEDIA_DIR", detail: `${media.dir} es escribible` };
+    return { status: "ok", label: "MEDIA_DIR", detail: `${media.dir} é gravável` };
   }
   return {
     status: "fail",
     label: "MEDIA_DIR",
-    detail: `${media.dir} no es escribible (${media.code}): adjuntos, logo e icono no se podrían guardar`,
-    fix: "fuera de Docker: apunta MEDIA_DIR a un directorio escribible (o quítala: el default es ./.dev-media). En Docker no la definas: la imagen usa /data/media y docker compose monta el volumen en /data",
+    detail: `${media.dir} não é gravável (${media.code}): anexos, logo e ícone não poderiam ser salvos`,
+    fix: "fora do Docker: aponte MEDIA_DIR para um diretório gravável (ou remova: o padrão é ./.dev-media). No Docker não a defina: a imagem usa /data/media e o docker compose monta o volume em /data",
   };
 }
 
@@ -424,8 +424,8 @@ export async function checkWhatsApp(deps: WhatsAppDeps = {}): Promise<CheckResul
         {
           status: "skip",
           label: "WhatsApp",
-          detail: "las tablas no existen todavía: las migraciones corren al arrancar la app",
-          fix: "docker compose up -d (o pnpm db:migrate en desarrollo) y vuelve a correr pnpm doctor",
+          detail: "as tabelas ainda não existem: as migrações rodam ao subir o app",
+          fix: "docker compose up -d (ou pnpm db:migrate em desenvolvimento) e rode o pnpm doctor de novo",
         },
       ];
     }
@@ -433,8 +433,8 @@ export async function checkWhatsApp(deps: WhatsAppDeps = {}): Promise<CheckResul
       {
         status: "warn",
         label: "WhatsApp",
-        detail: `no se pudieron leer las conexiones guardadas: ${err instanceof Error ? err.message : String(err)}`,
-        fix: "revisa la conexión a la base de datos",
+        detail: `não foi possível ler as conexões salvas: ${err instanceof Error ? err.message : String(err)}`,
+        fix: "verifique a conexão com o banco de dados",
       },
     ];
   }
@@ -444,7 +444,7 @@ export async function checkWhatsApp(deps: WhatsAppDeps = {}): Promise<CheckResul
       {
         status: "skip",
         label: "WhatsApp",
-        detail: "sin conexión guardada: se conecta desde la app (Configuración → WhatsApp), no es parte de la instalación",
+        detail: "sem conexão salva: conecta-se pelo app (Configurações → WhatsApp), não faz parte da instalação",
       },
     ];
   }
@@ -456,8 +456,8 @@ export async function checkWhatsApp(deps: WhatsAppDeps = {}): Promise<CheckResul
       results.push({
         status: "fail",
         label,
-        detail: "el token guardado no se pudo descifrar: la ENCRYPTION_KEY no es la misma con la que se guardó",
-        fix: "restaura la ENCRYPTION_KEY original o vuelve a pegar el token en Configuración → WhatsApp",
+        detail: "o token salvo não pôde ser descriptografado: a ENCRYPTION_KEY não é a mesma com que ele foi salvo",
+        fix: "restaure a ENCRYPTION_KEY original ou cole o token de novo em Configurações → WhatsApp",
       });
       continue;
     }
@@ -469,8 +469,8 @@ export async function checkWhatsApp(deps: WhatsAppDeps = {}): Promise<CheckResul
       results.push({
         status: "warn",
         label,
-        detail: `la prueba contra Meta falló: ${err instanceof Error ? err.message : String(err)}`,
-        fix: "reintenta en unos minutos",
+        detail: `o teste contra a Meta falhou: ${err instanceof Error ? err.message : String(err)}`,
+        fix: "tente de novo em alguns minutos",
       });
       continue;
     }
@@ -479,23 +479,23 @@ export async function checkWhatsApp(deps: WhatsAppDeps = {}): Promise<CheckResul
       results.push({
         status: "ok",
         label,
-        detail: `Meta respondió ${check.displayPhoneNumber}${name} · token …${tokenLast4(token)}`,
+        detail: `A Meta respondeu ${check.displayPhoneNumber}${name} · token …${tokenLast4(token)}`,
       });
     } else if (check.code === "invalid_token") {
       results.push({
         status: "fail",
         label,
         detail: `${check.message} (token …${tokenLast4(token)})`,
-        fix: "Configuración → WhatsApp: pega un token vigente (modo directo: token de usuario del sistema, que no expira)",
+        fix: "Configurações → WhatsApp: cole um token vigente (modo direto: token de usuário do sistema, que não expira)",
       });
     } else if (check.code === "meta_unavailable") {
-      results.push({ status: "warn", label, detail: check.message, fix: "reintenta en unos minutos" });
+      results.push({ status: "warn", label, detail: check.message, fix: "tente de novo em alguns minutos" });
     } else {
       results.push({
         status: "fail",
         label,
         detail: check.message,
-        fix: "revisa el Phone Number ID y el token en Configuración → WhatsApp",
+        fix: "verifique o Phone Number ID e o token em Configurações → WhatsApp",
       });
     }
   }
@@ -509,19 +509,19 @@ export function checkAi(env: Env): CheckResult {
     return {
       status: "skip",
       label: "OPENROUTER_API_TOKEN",
-      detail: "no definida: el CRM funciona completo salvo el agente y el Laboratorio",
-      fix: "para activarlos, OPENROUTER_API_TOKEN y OPENROUTER_MODEL en .env (guía en .env.example)",
+      detail: "não definida: o CRM funciona completo, exceto o agente e o Laboratório",
+      fix: "para ativá-los, OPENROUTER_API_TOKEN e OPENROUTER_MODEL no .env (guia no .env.example)",
     };
   }
   if (!env.OPENROUTER_MODEL) {
     return {
       status: "warn",
       label: "OPENROUTER_API_TOKEN",
-      detail: "definida, pero sin OPENROUTER_MODEL el agente no sabe qué modelo pedir",
-      fix: "en .env: OPENROUTER_MODEL=anthropic/claude-sonnet-4.5 (u otro de openrouter.ai/models)",
+      detail: "definida, mas sem OPENROUTER_MODEL o agente não sabe qual modelo pedir",
+      fix: "no .env: OPENROUTER_MODEL=anthropic/claude-sonnet-4.5 (ou outro de openrouter.ai/models)",
     };
   }
-  const judge = env.OPENROUTER_JUDGE_MODEL ? ` · juez ${env.OPENROUTER_JUDGE_MODEL}` : "";
+  const judge = env.OPENROUTER_JUDGE_MODEL ? ` · juiz ${env.OPENROUTER_JUDGE_MODEL}` : "";
   return {
     status: "ok",
     label: "OPENROUTER_API_TOKEN",
@@ -546,29 +546,29 @@ export function checkDispatch(
     return {
       status: "ok",
       label,
-      detail: `el CRM le despacha cada turno a ${config.host}, firmado con BOT_API_KEY; el agente incluido queda en silencio`,
+      detail: `o CRM envia cada turno para ${config.host}, assinado com BOT_API_KEY; o agente incluído fica em silêncio`,
     };
   }
   if (config.problem === "url") {
     return {
       status: "warn",
       label,
-      detail: "no es una URL http:// o https:// válida (o lleva usuario:clave): el despacho queda INACTIVO",
-      fix: "en .env: BRAIN_DISPATCH_URL=http://nea:8000/vocero/dispatch (la dirección interna de tu cerebro)",
+      detail: "não é uma URL http:// ou https:// válida (ou leva usuário:senha): o envio fica INATIVO",
+      fix: "no .env: BRAIN_DISPATCH_URL=http://nea:8000/vocero/dispatch (o endereço interno do seu cérebro)",
     };
   }
   if (config.problem === "sin_llave") {
     return {
       status: "warn",
       label,
-      detail: `apunta a ${config.host}, pero falta BOT_API_KEY (mínimo 16 caracteres): el despacho queda INACTIVO`,
-      fix: "en .env: BOT_API_KEY=$(openssl rand -base64 32), y la misma llave en tu cerebro",
+      detail: `aponta para ${config.host}, mas falta BOT_API_KEY (mínimo de 16 caracteres): o envio fica INATIVO`,
+      fix: "no .env: BOT_API_KEY=$(openssl rand -base64 32), e a mesma chave no seu cérebro",
     };
   }
   return {
     status: "skip",
     label,
-    detail: "no definida: contesta el agente incluido, o un cerebro que reciba el webhook por su cuenta",
+    detail: "não definida: responde o agente incluído, ou um cérebro que receba o webhook por conta própria",
   };
 }
 
@@ -594,14 +594,14 @@ export function summarize(results: CheckResult[]) {
  */
 export async function checkMediaBucket(env: Record<string, string | undefined>): Promise<CheckResult | null> {
   if ((env.MEDIA_STORE ?? "").trim().toLowerCase() !== "bucket") return null;
-  const label = "Bucket de adjuntos";
+  const label = "Bucket de anexos";
   const { MEDIA_BUCKET_ENDPOINT: endpoint, MEDIA_BUCKET_NAME: bucket, MEDIA_BUCKET_KEY_ID: keyId, MEDIA_BUCKET_SECRET: secret } = env;
   if (!endpoint || !bucket || !keyId || !secret) {
     return {
       status: "fail",
       label,
-      detail: "MEDIA_STORE=bucket pero faltan variables del bucket: los adjuntos se guardan en disco",
-      fix: "define MEDIA_BUCKET_ENDPOINT, MEDIA_BUCKET_NAME, MEDIA_BUCKET_KEY_ID y MEDIA_BUCKET_SECRET (y MEDIA_BUCKET_REGION si no es `auto`), o quita MEDIA_STORE",
+      detail: "MEDIA_STORE=bucket, mas faltam variáveis do bucket: os anexos são salvos em disco",
+      fix: "defina MEDIA_BUCKET_ENDPOINT, MEDIA_BUCKET_NAME, MEDIA_BUCKET_KEY_ID e MEDIA_BUCKET_SECRET (e MEDIA_BUCKET_REGION se não for `auto`), ou remova MEDIA_STORE",
     };
   }
   let host: string;
@@ -610,7 +610,7 @@ export async function checkMediaBucket(env: Record<string, string | undefined>):
     if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("protocolo");
     host = url.host;
   } catch {
-    return { status: "fail", label, detail: "MEDIA_BUCKET_ENDPOINT no es una URL http(s)", fix: "p. ej. http://minio:9000 o https://<cuenta>.r2.cloudflarestorage.com" };
+    return { status: "fail", label, detail: "MEDIA_BUCKET_ENDPOINT não é uma URL http(s)", fix: "ex.: http://minio:9000 ou https://<conta>.r2.cloudflarestorage.com" };
   }
   const r = await probeBucket({
     endpoint: endpoint.replace(/\/+$/, ""),
@@ -619,11 +619,11 @@ export async function checkMediaBucket(env: Record<string, string | undefined>):
     secretAccessKey: secret,
     region: env.MEDIA_BUCKET_REGION || "auto",
   });
-  if (r.writable) return { status: "ok", label, detail: `${host}/${bucket} acepta escrituras` };
+  if (r.writable) return { status: "ok", label, detail: `${host}/${bucket} aceita gravações` };
   return {
     status: "fail",
     label,
-    detail: `${host}/${bucket} no acepta escrituras (${r.code}): los adjuntos se guardan en disco mientras tanto`,
-    fix: "revisa que el bucket exista, la llave y su permiso de escritura, y la región (MinIO y R2: `auto` o `us-east-1`)",
+    detail: `${host}/${bucket} não aceita gravações (${r.code}): os anexos são salvos em disco enquanto isso`,
+    fix: "verifique se o bucket existe, a chave e a permissão de gravação dela, e a região (MinIO e R2: `auto` ou `us-east-1`)",
   };
 }

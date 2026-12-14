@@ -39,7 +39,7 @@ export type CuerpoRespuesta = z.infer<typeof cuerpoRespuesta>;
  * contrato comprueba que es esta misma cadena.
  */
 export const DISPATCH_SUPERADO = "dispatch_superado";
-export const MENSAJE_SUPERADO = "El cliente escribió de nuevo; responde el despacho más reciente";
+export const MENSAJE_SUPERADO = "O cliente escreveu de novo; responda ao envio mais recente";
 
 /**
  * 075 — ¿Esta respuesta pidió callar si su turno quedó superado? Hacen falta

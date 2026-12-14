@@ -245,7 +245,7 @@ export function AgendaClient() {
         </CardHeader>
         <CardContent className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label htmlFor="slot">Duração da consulta (min)</Label>
+            <Label htmlFor="slot">Duração da reunião (min)</Label>
             <Input
               id="slot"
               type="number"
@@ -294,7 +294,7 @@ export function AgendaClient() {
               id="tz"
               value={settings.timezone}
               onChange={(e) => patch({ timezone: e.target.value })}
-              placeholder="America/Mexico_City"
+              placeholder="America/Sao_Paulo"
             />
           </div>
         </CardContent>
@@ -390,7 +390,7 @@ export function AgendaClient() {
           {slots === null && <p className="text-sm text-text-3">Calculando…</p>}
           {slots?.length === 0 && (
             <p className="text-sm text-text-3">
-              Sem horários livres: revise o expediente, o aviso mínimo ou se já está tudo ocupado.
+              Sem horários livres: revise o horário de atendimento, o aviso mínimo ou se já está tudo ocupado.
             </p>
           )}
           {slots && slots.length > 0 && (

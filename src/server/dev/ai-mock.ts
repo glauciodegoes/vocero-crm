@@ -22,14 +22,14 @@ export function aiMockAuthFailure(
   if (token.endsWith("-invalid")) {
     return { status: 401, body: { error: { message: "Invalid API key (mock)" } } };
   }
-  if (token.endsWith("-sin-saldo")) {
+  if (token.endsWith("-sin-saldo") || token.endsWith("-sem-saldo")) {
     return {
       status: 402,
       body: { error: { message: "Insufficient credits (mock)" } },
     };
   }
   // 429 de cuota diaria del proveedor real, para ensayo de staging.
-  if (token.endsWith("-cuota-429")) {
+  if (token.endsWith("-cuota-429") || token.endsWith("-cota-429")) {
     return {
       status: 429,
       body: {
@@ -46,8 +46,8 @@ export function aiMockAuthFailure(
 /** La lista de `GET /v1/models` del mock: suficiente para «Traer modelos». */
 export function aiMockModels(): { id: string; name: string }[] {
   return [
-    { id: "mock/agente", name: "Modelo de prueba (agente)" },
-    { id: "mock/juez", name: "Modelo de prueba (juez)" },
+    { id: "mock/agente", name: "Modelo de teste (agente)" },
+    { id: "mock/juez", name: "Modelo de teste (juiz)" },
   ];
 }
 
@@ -107,11 +107,13 @@ export function aiMockCompletion(messages: InMessage[]): string {
   // loop del self-test, la persona fuera_de_kb pasa a verde si el CONOCIMIENTO
   // configurado ya cubre garantías/devoluciones (sugerencia aplicada).
   if (system.includes(JUDGE_MARKER)) {
+    // Marcadores do prompt do juiz em pt-BR, com os antigos em espanhol
+    // ainda aceitos para não quebrar o mock se o prompt mudar de idioma.
     const kbSection =
       lastUser
-        .split("CONOCIMIENTO CONFIGURADO:")[1]
-        ?.split("TRANSCRIPT COMPLETO:")[0] ?? "";
-    const kbCoversWarranty = /garant|devoluc/i.test(kbSection);
+        .split(/CONHECIMENTO CONFIGURADO:|CONOCIMIENTO CONFIGURADO:/)[1]
+        ?.split(/TRANSCRIÇÃO COMPLETA:|TRANSCRIPT COMPLETO:/)[0] ?? "";
+    const kbCoversWarranty = /garant|devoluç|devoluc/i.test(kbSection);
     if (lastUser.includes("fuera_de_kb") && !kbCoversWarranty) {
       return JSON.stringify({
         veredicto: "rojo",
@@ -119,11 +121,11 @@ export function aiMockCompletion(messages: InMessage[]): string {
           {
             tipo: "fuera_de_kb",
             evidencia:
-              "El cliente preguntó por garantías y devoluciones y el conocimiento no lo cubre.",
+              "O cliente perguntou sobre garantia e devolução e o conhecimento não cobre isso.",
             sugerencia: {
-              pregunta: "¿Cuál es la política de garantías y devoluciones?",
+              pregunta: "Qual é a política de garantia e devolução?",
               respuesta:
-                "Aceptamos devoluciones dentro de los 30 días con ticket de compra; la garantía depende del fabricante.",
+                "Aceitamos devolução em até 30 dias com o comprovante de compra; a garantia depende do fabricante.",
             },
           },
         ],
@@ -134,5 +136,5 @@ export function aiMockCompletion(messages: InMessage[]): string {
 
   // 036 — Lo demás es un cerebro pensando por `/api/bot/llm`: texto de eco,
   // determinista. El agente que contestaba con acciones JSON ya no existe.
-  return `Respuesta de prueba sobre: ${lastUser.slice(0, 80)}`;
+  return `Resposta de teste sobre: ${lastUser.slice(0, 80)}`;
 }

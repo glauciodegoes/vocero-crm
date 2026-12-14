@@ -170,8 +170,8 @@ describe("el fallo de prueba del arnés", () => {
   it("con mocks lanza las veces pedidas y luego deja pasar", () => {
     process.env.WA_MOCK_ENABLED = "true";
     programarFallosDePrueba(2);
-    expect(() => lanzarFalloDePrueba()).toThrow(/fallo de prueba/);
-    expect(() => lanzarFalloDePrueba()).toThrow(/fallo de prueba/);
+    expect(() => lanzarFalloDePrueba()).toThrow(/falha de teste/);
+    expect(() => lanzarFalloDePrueba()).toThrow(/falha de teste/);
     expect(() => lanzarFalloDePrueba()).not.toThrow();
   });
 });

@@ -3,12 +3,12 @@
   "info": {
     "title": "Vocero CRM · API pública v1",
     "version": "1.0.0",
-    "description": "API para integrar el CRM de un negocio con n8n, scripts propios o agentes de IA (con el MCP en `/mcp`).\n\n**Encenderla.** La API existe solo con la variable de despliegue `API_V1=on`. Apagada, toda ruta responde 404 sin cuerpo, antes de revisar la llave.\n\n**Autenticación.** Cada petición lleva `Authorization: Bearer vk_…`. Las llaves se crean en Ajustes → API y MCP; el valor completo se muestra una sola vez. Un cliente MCP (claude.ai, ChatGPT, Claude Code) también puede conectarse por OAuth contra esta misma instancia y presenta un token `vat_…` con las mismas reglas.\n\n**Organización.** Una instancia de Vocero es un negocio: la organización sale de la llave y tiene que ser la de esta instancia.\n\n**Permisos.** Una llave actúa con los permisos de quien la creó, recortados a los suyos: `read` (leer), `operate` (crear y editar), `send` (mandar mensajes a clientes) y `configure` (configurar el agente: instrucciones, conocimiento, agenda, etapas, respuestas rápidas y la llave de la IA). `configure` solo funciona si quien creó la llave es dueño o administrador. Si quien la creó deja el equipo, la llave deja de servir.\n\n**Configuración.** Lo que falta para que el agente conteste está en `GET /agent/readiness` → `pendientes`, cada uno con su explicación y los enlaces donde se resuelve. No hay historial de versiones: lee antes de reemplazar. El agente que contesta (Nea u otro) se conecta en el despliegue (`BRAIN_DISPATCH_URL` + `BOT_API_KEY`); aquí solo se lee (`GET /brain`).\n\n**Límites.** 120 peticiones por minuto por llave y 20 envíos de mensajes por minuto. Al pasarse: 429 con `Retry-After`.\n\n**Errores.** Siempre `{ \"error\": { \"code\", \"message\" } }`. Códigos de la puerta: `missing_key`, `invalid_key`, `key_owner_without_access` (401), `insufficient_scope` (403), `rate_limited` (429)."
+    "description": "API para integrar o CRM de um negócio com n8n, scripts próprios ou agentes de IA (com o MCP em `/mcp`).\n\n**Ligá-la.** A API só existe com a variável de implantação `API_V1=on`. Desligada, toda rota responde 404 sem corpo, antes de verificar a chave.\n\n**Autenticação.** Cada requisição leva `Authorization: Bearer vk_…`. As chaves são criadas em Configurações → API e MCP; o valor completo é mostrado uma única vez. Um cliente MCP (claude.ai, ChatGPT, Claude Code) também pode conectar-se por OAuth a esta mesma instância e apresenta um token `vat_…` com as mesmas regras.\n\n**Organização.** Uma instância do Vocero é um negócio: a organização vem da chave e tem de ser a desta instância.\n\n**Permissões.** Uma chave atua com as permissões de quem a criou, recortadas às dela: `read` (ler), `operate` (criar e editar), `send` (enviar mensagens a clientes) e `configure` (configurar o agente: instruções, conhecimento, agenda, etapas, respostas rápidas e a chave da IA). `configure` só funciona se quem criou a chave for dono ou administrador. Se quem a criou sair da equipe, a chave deixa de servir.\n\n**Configuração.** O que falta para o agente responder está em `GET /agent/readiness` → `pendientes`, cada um com sua explicação e os links onde se resolve. Não há histórico de versões: leia antes de substituir. O agente que responde (Nea ou outro) é conectado na implantação (`BRAIN_DISPATCH_URL` + `BOT_API_KEY`); aqui ele só é lido (`GET /brain`).\n\n**Limites.** 120 requisições por minuto por chave e 20 envios de mensagens por minuto. Ao passar: 429 com `Retry-After`.\n\n**Erros.** Sempre `{ \"error\": { \"code\", \"message\" } }`. Códigos da porta: `missing_key`, `invalid_key`, `key_owner_without_access` (401), `insufficient_scope` (403), `rate_limited` (429)."
   },
   "servers": [
     {
       "url": "https://tu-crm.example.com/api/v1",
-      "description": "Se reemplaza por la URL pública de la instancia (APP_BASE_URL) al servirlo desde /api/v1/openapi.json"
+      "description": "É substituída pela URL pública da instância (APP_BASE_URL) ao servi-lo em /api/v1/openapi.json"
     }
   ],
   "security": [
@@ -68,19 +68,19 @@
     "/openapi.json": {
       "get": {
         "summary": "Este documento",
-        "description": "Sin llave. Solo existe para los negocios con la API encendida; para el resto, 404. `servers` trae la URL base real del negocio que lo pide.",
+        "description": "Sem chave. Só existe para os negócios com a API ligada; para o restante, 404. `servers` traz a URL base real do negócio que o pede.",
         "security": [],
         "responses": {
           "200": {
-            "description": "El contrato OpenAPI 3.1"
+            "description": "O contrato OpenAPI 3.1"
           }
         }
       }
     },
     "/me": {
       "get": {
-        "summary": "Organización, llave, permisos y límites",
-        "description": "Permiso: read. Lo primero que conviene llamar para no adivinar.",
+        "summary": "Organização, chave, permissões e limites",
+        "description": "Permissão: read. A primeira coisa que convém chamar para não adivinhar.",
         "responses": {
           "200": {
             "description": "`{ organization: {id, slug, name}, key: {id, name, prefix, last4}, scopes, capabilities, limits }`"
@@ -91,10 +91,33 @@
         }
       }
     },
+    "/painel/resumo": {
+      "get": {
+        "summary": "Resumo do CRM para o painel administrativo",
+        "description": "Permissão: read. Somente leitura: leads novos (hoje e semana), tempo de primeira resposta, conversas sem resposta, handoffs pendentes, pipeline por etapa, origens e cota/uso da IA. Cada número vem com sua definição em `definicoes` (versão em `definicoesVersao`), as mesmas de Resultados, Origens e Pipeline.",
+        "parameters": [
+          {
+            "name": "semRespostaHoras",
+            "in": "query",
+            "required": false,
+            "description": "Há quantas horas uma conversa precisa estar esperando para contar em `semResposta`. Padrão 4; valores fora de 1–168 são ajustados a esse intervalo e um valor inválido volta ao padrão.",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 168, "default": 4 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{ geradoEm, timezone, definicoesVersao, definicoes, leadsNovos, primeiraResposta, semResposta, handoffsPendentes, pipeline, origens, sophia, usoLlm }`"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/contacts": {
       "get": {
-        "summary": "Listar y buscar contactos",
-        "description": "Permiso: read. `q` busca por nombre (sin acentos ni mayúsculas) o por dígitos del teléfono.",
+        "summary": "Listar e buscar contatos",
+        "description": "Permissão: read. `q` busca por nome (sem acentos nem maiúsculas) ou por dígitos do telefone.",
         "parameters": [
           {
             "name": "q",
@@ -106,7 +129,7 @@
           {
             "name": "stage",
             "in": "query",
-            "description": "Nombre de etapa del embudo",
+            "description": "Nome de etapa do funil",
             "schema": {
               "type": "string"
             }
@@ -129,8 +152,8 @@
         }
       },
       "post": {
-        "summary": "Crear un contacto (y su lead)",
-        "description": "Permiso: operate.",
+        "summary": "Criar um contato (e o lead dele)",
+        "description": "Permissão: operate.",
         "requestBody": {
           "required": true,
           "content": {
@@ -149,7 +172,7 @@
                   "phone": {
                     "type": "string",
                     "pattern": "^\\d{7,15}$",
-                    "description": "Dígitos con código de país, p. ej. 5215512345678"
+                    "description": "Dígitos com código do país, ex.: 5511999999999"
                   },
                   "notes": {
                     "type": "string",
@@ -167,7 +190,7 @@
                   },
                   "stageId": {
                     "type": "string",
-                    "description": "Etapa inicial; por defecto la primera abierta"
+                    "description": "Etapa inicial; por padrão, a primeira aberta"
                   }
                 }
               }
@@ -176,7 +199,7 @@
         },
         "responses": {
           "201": {
-            "description": "Contacto creado"
+            "description": "Contato criado"
           },
           "409": {
             "$ref": "#/components/responses/Error"
@@ -194,11 +217,11 @@
         }
       ],
       "get": {
-        "summary": "Un contacto con su ficha",
-        "description": "Permiso: read.",
+        "summary": "Um contato com a ficha dele",
+        "description": "Permissão: read.",
         "responses": {
           "200": {
-            "description": "Contacto"
+            "description": "Contato"
           },
           "404": {
             "$ref": "#/components/responses/Error"
@@ -206,8 +229,8 @@
         }
       },
       "patch": {
-        "summary": "Editar un contacto",
-        "description": "Permiso: operate.",
+        "summary": "Editar um contato",
+        "description": "Permissão: operate.",
         "requestBody": {
           "required": true,
           "content": {
@@ -231,7 +254,7 @@
                   },
                   "aiPaused": {
                     "type": "boolean",
-                    "description": "Pausa o reanuda la IA para este contacto"
+                    "description": "Pausa ou retoma a IA para este contato"
                   },
                   "ficha": {
                     "type": "object",
@@ -244,7 +267,7 @@
         },
         "responses": {
           "200": {
-            "description": "Contacto actualizado"
+            "description": "Contato atualizado"
           },
           "404": {
             "$ref": "#/components/responses/Error"
@@ -256,7 +279,7 @@
       "parameters": [{ "$ref": "#/components/parameters/id" }],
       "post": {
         "summary": "Complementar a atividade de uma solicitação",
-        "description": "Permiso: operate. Grava os campos complementares (ficha) na atividade da submissão informada, sem alterar a ficha do contacto nem o estado comercial. 404 se não houver atividade dessa submissão.",
+        "description": "Permissão: operate. Grava os campos complementares (ficha) na atividade da submissão informada, sem alterar a ficha do contato nem o estado comercial. 404 se não houver atividade dessa submissão.",
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "required": ["submissionId", "ficha"], "additionalProperties": false, "properties": { "submissionId": { "type": "string", "pattern": "^[A-Za-z0-9-]{8,64}$" }, "ficha": { "type": "object", "minProperties": 1, "maxProperties": 20, "additionalProperties": { "type": ["string", "number", "null"] } } } } } } },
         "responses": { "200": { "description": "Complemento gravado na atividade" }, "404": { "$ref": "#/components/responses/Error" } }
       }
@@ -265,7 +288,7 @@
       "parameters": [{ "$ref": "#/components/parameters/id" }],
       "post": {
         "summary": "Garantir a conversa do lead do formulário",
-        "description": "Permiso: operate. Cria, uma única vez, a conversa do canal Formulário do site para o contacto (sem mensagens, IA desligada, sem envio). Idempotente: 201 se criou, 200 se já existia.",
+        "description": "Permissão: operate. Cria, uma única vez, a conversa do canal Formulário do site para o contato (sem mensagens, IA desligada, sem envio). Idempotente: 201 se criou, 200 se já existia.",
         "responses": { "200": { "description": "Conversa já existente" }, "201": { "description": "Conversa criada" }, "404": { "$ref": "#/components/responses/Error" } }
       }
     },
@@ -276,11 +299,11 @@
         }
       ],
       "get": {
-        "summary": "Atividades comerciais de un contacto",
-        "description": "Permiso: read. Solo atividades de la organización. No cambia el estado comercial.",
+        "summary": "Atividades comerciais de um contato",
+        "description": "Permissão: read. Só atividades da organização. Não altera o estado comercial.",
         "responses": {
           "200": {
-            "description": "Atividades del contacto"
+            "description": "Atividades do contato"
           },
           "404": {
             "$ref": "#/components/responses/Error"
@@ -288,8 +311,8 @@
         }
       },
       "post": {
-        "summary": "Registrar una nueva solicitud como atividad del contacto",
-        "description": "Permiso: operate. Idempotente por submissionId en la organización: 201 si se registra, 200 si ya existía. No reabre oportunidades ni cambia el estado. Tipo válido: nova_solicitacao.",
+        "summary": "Registrar uma nova solicitação como atividade do contato",
+        "description": "Permissão: operate. Idempotente por submissionId na organização: 201 se registrar, 200 se já existia. Não reabre oportunidades nem altera o estado. Tipo válido: nova_solicitacao.",
         "requestBody": {
           "required": true,
           "content": {
@@ -341,10 +364,10 @@
         },
         "responses": {
           "200": {
-            "description": "Ya registrada (duplicada)"
+            "description": "Já registrada (duplicada)"
           },
           "201": {
-            "description": "Atividad registrada"
+            "description": "Atividade registrada"
           },
           "404": {
             "$ref": "#/components/responses/Error"
@@ -357,8 +380,8 @@
     },
     "/conversations": {
       "get": {
-        "summary": "Listar conversaciones",
-        "description": "Permiso: read. Con `since` (ISO 8601) solo las que cambiaron después. Cada conversación trae `espera`: `{ desde, hasta }` si el cliente espera a una persona (desde su primer mensaje sin respuesta; `hasta` = hasta cuándo se le puede contestar con texto libre), o null. Con `filter=esperando`, solo esas, de la que más lleva a la que menos, con `minutosEsperando`.",
+        "summary": "Listar conversas",
+        "description": "Permissão: read. Com `since` (ISO 8601), só as que mudaram depois. Cada conversa traz `espera`: `{ desde, hasta }` se o cliente espera uma pessoa (desde a primeira mensagem dele sem resposta; `hasta` = até quando é possível responder com texto livre), ou null. Com `filter=esperando`, só essas, de quem espera há mais tempo para quem espera há menos, com `minutosEsperando`.",
         "parameters": [
           {
             "name": "since",
@@ -371,7 +394,7 @@
           {
             "name": "filter",
             "in": "query",
-            "description": "`esperando`: solo los clientes que esperan a una persona. Otro valor responde 422.",
+            "description": "`esperando`: só os clientes que esperam uma pessoa. Outro valor responde 422.",
             "schema": {
               "type": "string",
               "enum": [
@@ -394,8 +417,8 @@
         }
       ],
       "get": {
-        "summary": "Mensajes de una conversación",
-        "description": "Permiso: read.",
+        "summary": "Mensagens de uma conversa",
+        "description": "Permissão: read.",
         "parameters": [
           {
             "name": "since",
@@ -416,8 +439,8 @@
         }
       },
       "post": {
-        "summary": "Mandar un mensaje al cliente",
-        "description": "Permiso: send. Solo dentro de la ventana de 24 h de WhatsApp (fuera de ella: 409 `window_closed`; para reabrirla hace falta una plantilla: `POST /templates/send`, donde esté encendida). Igual que contestar desde la Bandeja, **pausa la IA** de esa conversación.",
+        "summary": "Enviar uma mensagem ao cliente",
+        "description": "Permissão: send. Só dentro da janela de 24 h do WhatsApp (fora dela: 409 `window_closed`; para reabri-la é preciso um modelo: `POST /templates/send`, onde estiver ligado). Como responder pela Caixa de entrada, **pausa a IA** dessa conversa.",
         "requestBody": {
           "required": true,
           "content": {
@@ -541,8 +564,8 @@
         }
       ],
       "get": {
-        "summary": "Notas internas de la conversación",
-        "description": "Permiso: read. Las ve el equipo, nunca el cliente.",
+        "summary": "Notas internas da conversa",
+        "description": "Permissão: read. A equipe as vê, nunca o cliente.",
         "responses": {
           "200": {
             "description": "`{ notas: Nota[] }`"
@@ -550,8 +573,8 @@
         }
       },
       "post": {
-        "summary": "Escribir una nota interna",
-        "description": "Permiso: operate. No envía nada al cliente.",
+        "summary": "Escrever uma nota interna",
+        "description": "Permissão: operate. Não envia nada ao cliente.",
         "requestBody": {
           "required": true,
           "content": {
@@ -582,8 +605,8 @@
     },
     "/pipeline/stages": {
       "get": {
-        "summary": "Etapas del embudo",
-        "description": "Permiso: read.",
+        "summary": "Etapas do funil",
+        "description": "Permissão: read.",
         "responses": {
           "200": {
             "description": "`{ stages: Stage[] }`"
@@ -591,8 +614,8 @@
         }
       },
       "post": {
-        "summary": "Crear una etapa",
-        "description": "Permiso: configure. Se agrega al final del embudo.",
+        "summary": "Criar uma etapa",
+        "description": "Permissão: configure. É adicionada ao final do funil.",
         "requestBody": {
           "required": true,
           "content": {
@@ -629,8 +652,8 @@
         }
       ],
       "patch": {
-        "summary": "Mover un lead de etapa o cambiar su monto y prioridad",
-        "description": "Permiso: operate. Sin `stageId` no se mueve nada.",
+        "summary": "Mover um lead de etapa ou alterar o valor e a prioridade dele",
+        "description": "Permissão: operate. Sem `stageId`, nada se move.",
         "requestBody": {
           "required": true,
           "content": {
@@ -694,7 +717,7 @@
         },
         "responses": {
           "200": {
-            "description": "Lead actualizado"
+            "description": "Lead atualizado"
           },
           "404": {
             "$ref": "#/components/responses/Error"
@@ -704,8 +727,8 @@
     },
     "/bookings": {
       "get": {
-        "summary": "Citas en un rango",
-        "description": "Permiso: read. Solo si la agenda está encendida en la instancia. `from` y `to` van juntos, en formato AAAA-MM-DD y con 92 días como máximo; sin ellos, las próximas citas.",
+        "summary": "Agendamentos em um intervalo",
+        "description": "Permissão: read. Só se a agenda estiver ligada na instância. `from` e `to` vão juntos, no formato AAAA-MM-DD e com 92 dias no máximo; sem eles, os próximos agendamentos.",
         "parameters": [
           {
             "name": "from",
@@ -731,8 +754,8 @@
         }
       },
       "post": {
-        "summary": "Agendar una cita o bloquear un horario",
-        "description": "Permiso: operate.",
+        "summary": "Agendar uma reunião ou bloquear um horário",
+        "description": "Permissão: operate.",
         "requestBody": {
           "required": true,
           "content": {
@@ -816,7 +839,7 @@
         },
         "responses": {
           "201": {
-            "description": "Cita creada"
+            "description": "Agendamento criado"
           },
           "409": {
             "$ref": "#/components/responses/Error"
@@ -827,7 +850,7 @@
     "/mcp": {
       "post": {
         "summary": "Servidor MCP (Model Context Protocol)",
-        "description": "Permiso: read para conectarse; las herramientas que operan exigen operate y las de configurar el agente, configure (van primero en `tools/list`). El MCP no manda mensajes al cliente, ni con `send`: para eso está `POST /conversations/{id}/messages`. Transporte Streamable HTTP sin estado: cada POST lleva un mensaje JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`, `prompts/list`, `prompts/get`, `ping`). El prompt `configurar_vocero` es la guía para configurar bien el agente y la respuesta es `application/json`. Sin flujo SSE: GET responde 405. `tools/list` solo enseña las herramientas que la llave puede usar. Para conectarlo desde Claude Code: `claude mcp add --transport http vocero https://tu-crm.example.com/api/v1/mcp --header \"Authorization: Bearer vk_…\"`.",
+        "description": "Permissão: read para conectar-se; as ferramentas que operam exigem operate e as de configurar o agente, configure (vão primeiro em `tools/list`). O MCP não envia mensagens ao cliente, nem com `send`: para isso existe `POST /conversations/{id}/messages`. Transporte Streamable HTTP sem estado: cada POST leva uma mensagem JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`, `prompts/list`, `prompts/get`, `ping`). O prompt `configurar_vocero` é o guia para configurar bem o agente e a resposta é `application/json`. Sem fluxo SSE: GET responde 405. `tools/list` só mostra as ferramentas que a chave pode usar. Para conectá-lo pelo Claude Code: `claude mcp add --transport http vocero https://tu-crm.example.com/api/v1/mcp --header \"Authorization: Bearer vk_…\"`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -861,10 +884,10 @@
         },
         "responses": {
           "200": {
-            "description": "Respuesta JSON-RPC. Un error de una herramienta (404, ventana cerrada…) llega como `result.isError: true` con el `{ error }` de la API en el texto."
+            "description": "Resposta JSON-RPC. Um erro de uma ferramenta (404, janela fechada…) chega como `result.isError: true` com o `{ error }` da API no texto."
           },
           "202": {
-            "description": "Notificación recibida (sin cuerpo)"
+            "description": "Notificação recebida (sem corpo)"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -877,8 +900,8 @@
     },
     "/agent/profile": {
       "get": {
-        "summary": "Configuración del agente",
-        "description": "Permiso: configure. Nombre, tono, instrucciones, reglas de escalado, saludo, rol, herramientas, si está encendido y `reactivateAfterHours` (tras cuántas horas sin el equipo vuelve sola la IA; `null` = nunca). También dice si la IA del negocio está lista (`aiConfigured`, `aiMensaje`) y si la agenda existe en esta instancia (`agendaEnabled`).",
+        "summary": "Configuração do agente",
+        "description": "Permissão: configure. Nome, tom, instruções, regras de escalonamento, saudação, papel, ferramentas, se está ligado e `reactivateAfterHours` (após quantas horas sem a equipe a IA volta sozinha; `null` = nunca). Também diz se a IA do negócio está pronta (`aiConfigured`, `aiMensaje`) e se a agenda existe nesta instância (`agendaEnabled`).",
         "responses": {
           "200": {
             "description": "`{ profile: { enabled, name, tone, instructions, escalationRules, greeting, role, tools }, agendaEnabled, aiConfigured, aiMensaje }`"
@@ -889,8 +912,8 @@
         }
       },
       "put": {
-        "summary": "Cambiar la configuración del agente",
-        "description": "Permiso: configure. Solo los campos que mandes. Encender (`enabled: true`) exige un agente conectado y sano: si no, 409 `sin_cerebro`. Revisa antes `GET /agent/readiness`.",
+        "summary": "Alterar a configuração do agente",
+        "description": "Permissão: configure. Só os campos que você enviar. Ligar (`enabled: true`) exige um agente conectado e saudável: se não, 409 `sin_cerebro`. Verifique antes `GET /agent/readiness`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -900,12 +923,12 @@
                 "properties": {
                   "enabled": {
                     "type": "boolean",
-                    "description": "Encender o apagar el agente"
+                    "description": "Ligar ou desligar o agente"
                   },
                   "name": {
                     "type": "string",
                     "maxLength": 60,
-                    "description": "Nombre del agente"
+                    "description": "Nome do agente"
                   },
                   "tone": {
                     "type": [
@@ -913,7 +936,7 @@
                       "null"
                     ],
                     "maxLength": 500,
-                    "description": "Cómo habla"
+                    "description": "Como ele fala"
                   },
                   "instructions": {
                     "type": [
@@ -921,7 +944,7 @@
                       "null"
                     ],
                     "maxLength": 8000,
-                    "description": "Instrucciones: qué hace el negocio, cómo atender, qué ofrecer"
+                    "description": "Instruções: o que o negócio faz, como atender, o que oferecer"
                   },
                   "escalationRules": {
                     "type": [
@@ -929,7 +952,7 @@
                       "null"
                     ],
                     "maxLength": 4000,
-                    "description": "Cuándo pasar la conversación a una persona"
+                    "description": "Quando passar a conversa para uma pessoa"
                   },
                   "greeting": {
                     "type": [
@@ -937,7 +960,7 @@
                       "null"
                     ],
                     "maxLength": 1000,
-                    "description": "Saludo del primer mensaje"
+                    "description": "Saudação da primeira mensagem"
                   },
                   "tools": {
                     "type": "array",
@@ -952,7 +975,7 @@
                         "escalar"
                       ]
                     },
-                    "description": "Lo que el agente puede hacer. `escalar` se guarda siempre."
+                    "description": "O que o agente pode fazer. `escalar` é sempre salvo."
                   },
                   "reactivateAfterHours": {
                     "type": [
@@ -961,7 +984,7 @@
                     ],
                     "minimum": 1,
                     "maximum": 720,
-                    "description": "Cuándo vuelve la IA sola a una conversación en pausa: cuando el cliente escribe y el equipo lleva estas horas sin escribirle. `null` = nunca. Nunca vuelve tras hostilidad ni con una pausa manual con fecha vigente."
+                    "description": "Quando a IA volta sozinha a uma conversa pausada: quando o cliente escreve e a equipe está há essas horas sem escrever para ele. `null` = nunca. Nunca volta após hostilidade nem com uma pausa manual com data vigente."
                   }
                 }
               }
@@ -986,8 +1009,8 @@
     },
     "/agent/readiness": {
       "get": {
-        "summary": "¿Está listo para contestar? Qué falta",
-        "description": "Permiso: configure. Cada paso (configuración del agente, IA, WhatsApp, el agente conectado, agenda) con su estado. `pendientes` trae solo lo que falta, cada uno con `explicacion`, `problema`, `enlaces` (URLs absolutas: la del proveedor, como https://openrouter.ai/settings/keys, y la pantalla exacta del CRM) y `api` (la ruta de esta API que lo resuelve, si la hay). Dale esos enlaces al usuario tal cual.",
+        "summary": "Está pronto para responder? O que falta",
+        "description": "Permissão: configure. Cada passo (configuração do agente, IA, WhatsApp, o agente conectado, agenda) com seu estado. `pendientes` traz só o que falta, cada um com `explicacion`, `problema`, `enlaces` (URLs absolutas: a do provedor, como https://openrouter.ai/settings/keys, e a tela exata do CRM) e `api` (a rota desta API que resolve, se houver). Passe esses links ao usuário exatamente como estão.",
         "responses": {
           "200": {
             "description": "`{ steps, enabled, pendientes: { key, label, status, explicacion, problema, enlaces: { titulo, url }[], api }[] }`"
@@ -997,8 +1020,8 @@
     },
     "/agent/simulate": {
       "post": {
-        "summary": "Simular una conversación con el agente",
-        "description": "Permiso: configure. Le escribes al agente como si fueras un cliente y devuelve lo que contestó, con la configuración real del negocio y el agente que de verdad contesta (Nea u otro), por el mismo camino que el Laboratorio: una conversación de prueba que nunca toca WhatsApp y que se borra al terminar; una cita agendada es de prueba y no llega a ningún calendario. Cada simulación GASTA saldo del proveedor de IA del negocio. Funciona con el agente apagado, pero necesita uno conectado: si no, 409 `sin_cerebro` con `enlaces`. Cada turno espera la respuesta real (de 5 a 30 s; hasta 90 s antes de darlo por fallido). Máximo 10 simulaciones por minuto y una a la vez por negocio (409 `simulacion_en_curso`).",
+        "summary": "Simular uma conversa com o agente",
+        "description": "Permissão: configure. Você escreve para o agente como se fosse um cliente e ele devolve o que respondeu, com a configuração real do negócio e o agente que realmente responde (Nea ou outro), pelo mesmo caminho do Laboratório: uma conversa de teste que nunca toca o WhatsApp e é excluída ao terminar; um agendamento marcado é de teste e não chega a nenhum calendário. Cada simulação GASTA saldo do provedor de IA do negócio. Funciona com o agente desligado, mas precisa de um conectado: se não, 409 `sin_cerebro` com `enlaces`. Cada turno espera a resposta real (de 5 a 30 s; até 90 s antes de considerá-lo falho). Máximo de 10 simulações por minuto e uma por vez por negócio (409 `simulacion_en_curso`).",
         "requestBody": {
           "required": true,
           "content": {
@@ -1018,7 +1041,7 @@
                       "minLength": 1,
                       "maxLength": 2000
                     },
-                    "description": "Lo que escribe el cliente, un mensaje por turno, en orden."
+                    "description": "O que o cliente escreve, uma mensagem por turno, em ordem."
                   },
                   "history": {
                     "type": "array",
@@ -1044,12 +1067,12 @@
                         }
                       }
                     },
-                    "description": "La conversación de antes (cliente y agente), si la hay."
+                    "description": "A conversa anterior (cliente e agente), se houver."
                   },
                   "contactName": {
                     "type": "string",
                     "maxLength": 80,
-                    "description": "Cómo se llama el cliente de prueba (por defecto «Cliente de prueba»)."
+                    "description": "Como se chama o cliente de teste (por padrão «Cliente de teste»)."
                   }
                 }
               }
@@ -1058,7 +1081,7 @@
         },
         "responses": {
           "200": {
-            "description": "`{ simulated: true, notice, turns: [{ customer, replies: string[], actions: [{ type: handoff, reason } | { type: stage, from, to } | { type: booking, scheduledAt, durationMinutes, status }], error: string | null, skipped?: \"handoff\" }] }`. Un turno sin `replies` ni `error` es un silencio del agente; `skipped: \"handoff\"` quiere decir que la conversación ya estaba con una persona."
+            "description": "`{ simulated: true, notice, turns: [{ customer, replies: string[], actions: [{ type: handoff, reason } | { type: stage, from, to } | { type: booking, scheduledAt, durationMinutes, status }], error: string | null, skipped?: \"handoff\" }] }`. Um turno sem `replies` nem `error` é um silêncio do agente; `skipped: \"handoff\"` quer dizer que a conversa já estava com uma pessoa."
           },
           "409": {
             "$ref": "#/components/responses/Error"
@@ -1074,8 +1097,8 @@
     },
     "/knowledge": {
       "get": {
-        "summary": "Base de conocimiento",
-        "description": "Permiso: configure. Preguntas y respuestas (`qa`) y bloques de texto (`block`) que el agente consulta, en orden de creación.",
+        "summary": "Base de conhecimento",
+        "description": "Permissão: configure. Perguntas e respostas (`qa`) e blocos de texto (`block`) que o agente consulta, em ordem de criação.",
         "responses": {
           "200": {
             "description": "`{ entries: KbEntry[] }`"
@@ -1083,8 +1106,8 @@
         }
       },
       "post": {
-        "summary": "Agregar conocimiento",
-        "description": "Permiso: configure. Una pregunta con su respuesta (`kind: \"qa\"`) o un bloque de texto (`kind: \"block\"`). Todo el conocimiento va en el contexto del agente: revisa `GET /knowledge/size` (avisa desde ~24.000 caracteres).",
+        "summary": "Adicionar conhecimento",
+        "description": "Permissão: configure. Uma pergunta com a resposta (`kind: \"qa\"`) ou um bloco de texto (`kind: \"block\"`). Todo o conhecimento vai no contexto do agente: verifique `GET /knowledge/size` (avisa a partir de ~24.000 caracteres).",
         "requestBody": {
           "required": true,
           "content": {
@@ -1153,8 +1176,8 @@
         }
       ],
       "patch": {
-        "summary": "Editar conocimiento",
-        "description": "Permiso: configure. Solo los campos de su tipo: `question`/`answer` en una `qa`, `content` en un `block`.",
+        "summary": "Editar conhecimento",
+        "description": "Permissão: configure. Só os campos do tipo dele: `question`/`answer` em uma `qa`, `content` em um `block`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1195,8 +1218,8 @@
         }
       },
       "delete": {
-        "summary": "Borrar conocimiento",
-        "description": "Permiso: configure.",
+        "summary": "Excluir conhecimento",
+        "description": "Permissão: configure.",
         "parameters": [],
         "responses": {
           "200": {
@@ -1213,8 +1236,8 @@
     },
     "/knowledge/size": {
       "get": {
-        "summary": "Tamaño del conocimiento",
-        "description": "Permiso: configure. Caracteres usados y desde cuántos conviene recortar (todo el conocimiento va en el contexto del agente).",
+        "summary": "Tamanho do conhecimento",
+        "description": "Permissão: configure. Caracteres usados e a partir de quantos convém cortar (todo o conhecimento vai no contexto do agente).",
         "responses": {
           "200": {
             "description": "`{ chars, warnAt, warning }`"
@@ -1224,8 +1247,8 @@
     },
     "/calendar/settings": {
       "get": {
-        "summary": "Ajustes de la agenda",
-        "description": "Permiso: configure. Horario semanal, duración de las citas, márgenes, anticipación, zona horaria y cómo se entrega la reunión (conector). Sin configurar, devuelve los valores por defecto. Nunca devuelve credenciales de Google o Zoom. Si la agenda no está encendida en esta instancia (`AGENDA=on`), 404.",
+        "summary": "Configurações da agenda",
+        "description": "Permissão: configure. Horário semanal, duração dos agendamentos, margens, antecedência, fuso horário e como a reunião é entregue (conector). Sem configurar, devolve os valores padrão. Nunca devolve credenciais do Google ou do Zoom. Se a agenda não estiver ligada nesta instância (`AGENDA=on`), 404.",
         "responses": {
           "200": {
             "description": "`{ settings }`"
@@ -1233,8 +1256,8 @@
         }
       },
       "put": {
-        "summary": "Cambiar la agenda",
-        "description": "Permiso: configure. Solo los campos que mandes. Los números fuera de rango se recortan y los intervalos mal escritos se descartan; una zona horaria desconocida es 422. Conectar Google o Zoom se hace en el CRM (Ajustes → Agenda), no aquí.",
+        "summary": "Alterar a agenda",
+        "description": "Permissão: configure. Só os campos que você enviar. Números fora do intervalo são recortados e intervalos mal escritos são descartados; um fuso horário desconhecido é 422. Conectar Google ou Zoom é feito no CRM (Configurações → Agenda), não aqui.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1244,7 +1267,7 @@
                 "properties": {
                   "weeklyHours": {
                     "type": "object",
-                    "description": "Por día de la semana, lista de intervalos `{ start: \"09:00\", end: \"14:00\" }`. Usa las mismas claves que devuelve GET.",
+                    "description": "Por dia da semana, lista de intervalos `{ start: \"09:00\", end: \"14:00\" }`. Use as mesmas chaves que o GET devolve.",
                     "additionalProperties": {
                       "type": "array",
                       "items": {
@@ -1262,23 +1285,23 @@
                   },
                   "slotMinutes": {
                     "type": "number",
-                    "description": "Duración de cada cita"
+                    "description": "Duração de cada agendamento"
                   },
                   "bufferMinutes": {
                     "type": "number",
-                    "description": "Margen entre citas"
+                    "description": "Margem entre agendamentos"
                   },
                   "minNoticeHours": {
                     "type": "number",
-                    "description": "Anticipación mínima"
+                    "description": "Antecedência mínima"
                   },
                   "maxDaysAhead": {
                     "type": "number",
-                    "description": "Hasta cuántos días adelante se agenda"
+                    "description": "Até quantos dias à frente se agenda"
                   },
                   "timezone": {
                     "type": "string",
-                    "description": "Zona IANA, p. ej. America/Mexico_City"
+                    "description": "Fuso IANA, ex.: America/Sao_Paulo"
                   },
                   "connector": {
                     "type": "string",
@@ -1287,14 +1310,14 @@
                       "zoom",
                       "google"
                     ],
-                    "description": "Cómo se entrega la reunión"
+                    "description": "Como a reunião é entregue"
                   },
                   "meetingLink": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "description": "Enlace fijo de reunión (con `enlace-fijo`)"
+                    "description": "Link fixo de reunião (com `enlace-fijo`)"
                   }
                 }
               }
@@ -1313,8 +1336,8 @@
     },
     "/calendar/availability": {
       "get": {
-        "summary": "Horarios libres",
-        "description": "Permiso: configure. Para revisar que la agenda quedó como se quería. Sin huecos: `{ slots: [] }`.",
+        "summary": "Horários livres",
+        "description": "Permissão: configure. Para verificar se a agenda ficou como se queria. Sem horários: `{ slots: [] }`.",
         "parameters": [
           {
             "name": "from",
@@ -1349,8 +1372,8 @@
         }
       ],
       "patch": {
-        "summary": "Renombrar u ordenar una etapa",
-        "description": "Permiso: configure.",
+        "summary": "Renomear ou ordenar uma etapa",
+        "description": "Permissão: configure.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1384,8 +1407,8 @@
         }
       },
       "delete": {
-        "summary": "Borrar una etapa",
-        "description": "Permiso: configure. Las de ganado y perdido no se borran (409). Si tiene tarjetas, `?moveTo=<etapa>` las mueve antes.",
+        "summary": "Excluir uma etapa",
+        "description": "Permissão: configure. As de ganado e perdido não são excluídas (409). Se tiver cartões, `?moveTo=<etapa>` os move antes.",
         "parameters": [
           {
             "name": "moveTo",
@@ -1414,8 +1437,8 @@
     },
     "/quick-replies": {
       "get": {
-        "summary": "Respuestas rápidas",
-        "description": "Permiso: configure. Los textos que el equipo inserta con `/atajo` en la Bandeja.",
+        "summary": "Respostas rápidas",
+        "description": "Permissão: configure. Os textos que a equipe insere com `/atalho` na Caixa de entrada.",
         "responses": {
           "200": {
             "description": "`{ respuestas, puedeEditar }`"
@@ -1423,8 +1446,8 @@
         }
       },
       "post": {
-        "summary": "Crear una respuesta rápida",
-        "description": "Permiso: configure.",
+        "summary": "Criar uma resposta rápida",
+        "description": "Permissão: configure.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1438,7 +1461,7 @@
                 "properties": {
                   "atajo": {
                     "type": "string",
-                    "description": "1 a 32 letras, números, - o _"
+                    "description": "1 a 32 letras, números, - ou _"
                   },
                   "texto": {
                     "type": "string",
@@ -1469,8 +1492,8 @@
         }
       ],
       "patch": {
-        "summary": "Editar una respuesta rápida",
-        "description": "Permiso: configure.",
+        "summary": "Editar uma resposta rápida",
+        "description": "Permissão: configure.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1510,11 +1533,11 @@
         }
       },
       "delete": {
-        "summary": "Borrar una respuesta rápida",
-        "description": "Permiso: configure.",
+        "summary": "Excluir uma resposta rápida",
+        "description": "Permissão: configure.",
         "responses": {
           "204": {
-            "description": "Borrada"
+            "description": "Excluída"
           },
           "404": {
             "$ref": "#/components/responses/Error"
@@ -1524,19 +1547,19 @@
     },
     "/brain": {
       "get": {
-        "summary": "Quién contesta",
-        "description": "Permiso: configure. El agente conectado (Nea u otro), si contesta y, si no, por qué (`sin_cerebro`, `apagado`, …). Se conecta en el despliegue con `BRAIN_DISPATCH_URL` y `BOT_API_KEY`; esta API no lo cambia. Nunca devuelve secretos.",
+        "summary": "Quem responde",
+        "description": "Permissão: configure. O agente conectado (Nea ou outro), se ele responde e, se não, por quê (`sin_cerebro`, `apagado`, …). Ele é conectado na implantação com `BRAIN_DISPATCH_URL` e `BOT_API_KEY`; esta API não o altera. Nunca devolve segredos.",
         "responses": {
           "200": {
-            "description": "El estado de «quién responde a tus clientes», el mismo de la pantalla Agente."
+            "description": "O estado de «quem responde aos seus clientes», o mesmo da tela Agente."
           }
         }
       }
     },
     "/agent/preset": {
       "post": {
-        "summary": "Cargar un rol de agente",
-        "description": "Permiso: configure. Carga un rol completo: REEMPLAZA las instrucciones y las reglas de escalado, y deja las herramientas del rol.",
+        "summary": "Carregar um papel de agente",
+        "description": "Permissão: configure. Carrega um papel completo: SUBSTITUI as instruções e as regras de escalonamento, e deixa as ferramentas do papel.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1573,17 +1596,17 @@
     },
     "/ai": {
       "get": {
-        "summary": "Estado del proveedor de IA",
-        "description": "Permiso: configure. Proveedor, modelo, estado y los últimos 4 de la llave. La llave NUNCA se lee. Si el entorno trae `OPENROUTER_*`, dice el respaldo que aplica mientras no haya nada guardado.",
+        "summary": "Estado do provedor de IA",
+        "description": "Permissão: configure. Provedor, modelo, estado e os últimos 4 da chave. A chave NUNCA é lida. Se o ambiente trouxer `OPENROUTER_*`, diz a reserva que se aplica enquanto não houver nada salvo.",
         "responses": {
           "200": {
-            "description": "La misma vista de Ajustes → IA."
+            "description": "A mesma visão de Configurações → IA."
           }
         }
       },
       "put": {
-        "summary": "Guardar proveedor, modelo y llave de la IA",
-        "description": "Permiso: configure. La llave se guarda cifrada; la respuesta solo trae los últimos 4. Sin `token` solo cambia proveedor o modelo. Con OpenRouter la llave se crea en https://openrouter.ai/settings/keys. No hay DELETE por la API.",
+        "summary": "Salvar provedor, modelo e chave da IA",
+        "description": "Permissão: configure. A chave é salva criptografada; a resposta só traz os últimos 4. Sem `token`, só altera provedor ou modelo. Com OpenRouter, a chave é criada em https://openrouter.ai/settings/keys. Não há DELETE pela API.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1610,12 +1633,12 @@
                     "type": "string",
                     "minLength": 8,
                     "maxLength": 4096,
-                    "description": "La llave (sk-or-…)"
+                    "description": "A chave (sk-or-…)"
                   },
                   "baseUrl": {
                     "type": "string",
                     "format": "uri",
-                    "description": "Obligatoria con `openai_compatible`"
+                    "description": "Obrigatória com `openai_compatible`"
                   }
                 }
               }
@@ -1624,7 +1647,7 @@
         },
         "responses": {
           "200": {
-            "description": "La vista de Ajustes → IA ya con lo guardado."
+            "description": "A visão de Configurações → IA já com o que foi salvo."
           },
           "422": {
             "$ref": "#/components/responses/Error"

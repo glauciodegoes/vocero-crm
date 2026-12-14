@@ -78,7 +78,7 @@ export const PATCH = conSesion(async (session, req: Request, ctx: Params) => {
   // sigue contento: aquí jamás se escribe `stageId`.
   if (!body.data.stageId) {
     if (Object.keys(extra).length === 0) {
-      return apiError(422, "nothing_to_update", "No hay nada que actualizar");
+      return apiError(422, "nothing_to_update", "Não há nada para atualizar");
     }
     const db = getDb();
     const updated = await db
@@ -92,7 +92,7 @@ export const PATCH = conSesion(async (session, req: Request, ctx: Params) => {
         )
       )
       .returning();
-    if (!updated[0]) return apiError(404, "not_found", "Lead no encontrado");
+    if (!updated[0]) return apiError(404, "not_found", "Lead não encontrado");
     return Response.json({ lead: updated[0] });
   }
 
@@ -110,7 +110,7 @@ export const PATCH = conSesion(async (session, req: Request, ctx: Params) => {
 
   if (!res.ok) {
     if (res.reason === "lead_not_found") {
-      return apiError(404, "not_found", "Lead no encontrado");
+      return apiError(404, "not_found", "Lead não encontrado");
     }
     if (res.reason === "stage_not_found") {
       return apiError(422, "invalid_stage", "Etapa inexistente");
@@ -120,7 +120,7 @@ export const PATCH = conSesion(async (session, req: Request, ctx: Params) => {
     return apiError(
       422,
       "loss_reason_required",
-      "Falta el motivo de la pérdida"
+      "Falta o motivo da perda"
     );
   }
 

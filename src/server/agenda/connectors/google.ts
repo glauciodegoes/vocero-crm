@@ -86,14 +86,14 @@ async function getAccessToken(creds: GoogleCreds): Promise<string> {
       }).toString(),
     });
   } catch (err) {
-    throw new ConnectorError("google", `No se pudo contactar a Google: ${err}`);
+    throw new ConnectorError("google", `Não foi possível falar com o Google: ${err}`);
   }
 
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     throw new ConnectorError(
       "google",
-      `Google rechazó el refresh token: ${detail}. Si tu app OAuth sigue en modo prueba, Google lo revoca a los 7 días: publícala en producción y vuelve a conectar.`,
+      `O Google recusou o refresh token: ${detail}. Se o seu app OAuth ainda estiver em modo de teste, o Google o revoga em 7 dias: publique-o em produção e conecte de novo.`,
       // `invalid_grant` llega como 400 y significa exactamente eso: hay que
       // reconectar.
       { status: res.status, isAuthError: res.status === 401 || res.status === 400 }
@@ -105,7 +105,7 @@ async function getAccessToken(creds: GoogleCreds): Promise<string> {
     expires_in?: number;
   } | null;
   if (!data?.access_token) {
-    throw new ConnectorError("google", "Google no devolvió un token de acceso");
+    throw new ConnectorError("google", "O Google não devolveu um token de acesso");
   }
   setCachedGoogleToken(key, data.access_token, data.expires_in ?? 3600);
   return data.access_token;
@@ -128,7 +128,7 @@ async function googleFetch(
       },
     });
   } catch (err) {
-    throw new ConnectorError("google", `No se pudo contactar a Google: ${err}`);
+    throw new ConnectorError("google", `Não foi possível falar com o Google: ${err}`);
   }
 
   if (res.status === 404 && init.allow404) return null;
@@ -211,7 +211,7 @@ export const googleConnector: AgendaConnector<GoogleCreds> = {
 
     const eventId = created?.id ?? null;
     if (!eventId) {
-      throw new ConnectorError("google", "Google no devolvió el evento creado");
+      throw new ConnectorError("google", "O Google não devolveu o evento criado");
     }
 
     let link = meetLinkOf(created);
@@ -226,7 +226,7 @@ export const googleConnector: AgendaConnector<GoogleCreds> = {
       link = meetLinkOf(refreshed);
     }
 
-    // Con el evento creado y sin enlace, el motor deja la cita "sin enlace" y
+    // Con el evento creado y sin enlace, el motor deja la cita "sem link" y
     // el operador reintenta: eso re-lee este mismo evento, no crea otro.
     return { externalId: eventId, joinUrl: link };
   },
@@ -305,7 +305,7 @@ export const googleConnector: AgendaConnector<GoogleCreds> = {
       return {
         ok: false,
         error:
-          err instanceof Error ? err.message : "No se pudo conectar con Google",
+          err instanceof Error ? err.message : "Não foi possível conectar ao Google",
       };
     }
   },

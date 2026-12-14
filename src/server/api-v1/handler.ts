@@ -111,18 +111,18 @@ export async function autenticarLlave(
   const auth = req.headers.get("authorization") ?? "";
   const valor = /^Bearer\s+(\S+)$/i.exec(auth)?.[1];
   if (!valor) {
-    return apiError(401, "missing_key", "Falta la credencial: Authorization: Bearer vk_… (o conecta por OAuth)");
+    return apiError(401, "missing_key", "Falta a credencial: Authorization: Bearer vk_… (ou conecte por OAuth)");
   }
   const llave = await credencialPorValor(valor);
   if (!llave) {
     const fallos = checkRateLimit(`api_v1_fail:${clientIp(req.headers)}`, { windowMs: 60_000, max: FALLOS_POR_MINUTO });
     if (!fallos.allowed) return limitado();
-    return apiError(401, "invalid_key", "Llave o token inválido, caducado o revocado");
+    return apiError(401, "invalid_key", "Chave ou token inválido, expirado ou revogado");
   }
 
   const instancia = await resolveInstanceOrg();
   if (!instancia || llave.organizationId !== instancia) {
-    return apiError(401, "invalid_key", "Llave o token inválido, caducado o revocado");
+    return apiError(401, "invalid_key", "Chave ou token inválido, expirado ou revogado");
   }
 
   // Actúa como quien la creó, recortado a los scopes de la llave. Fuera del
@@ -143,7 +143,7 @@ export async function autenticarLlave(
   // administrador): si lo bajan a miembro, su llave deja de configurar.
   const necesita = capacidadDe(requerido);
   if (!permitidas.includes(necesita) || (requerido === "send" && !llave.scopes.includes("send"))) {
-    return apiError(403, "insufficient_scope", `Esta llave no tiene el permiso «${requerido}»`);
+    return apiError(403, "insufficient_scope", `Esta chave não tem a permissão «${requerido}»`);
   }
   return { ctx, llave };
 }
@@ -158,7 +158,7 @@ async function registrarUso(llave: Llave) {
 }
 
 export function limitado(): Response {
-  const res = apiError(429, "rate_limited", "Demasiadas peticiones con esta llave; espera un minuto");
+  const res = apiError(429, "rate_limited", "Muitas requisições com esta chave; aguarde um minuto");
   res.headers.set("Retry-After", "60");
   return res;
 }

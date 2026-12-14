@@ -77,8 +77,8 @@ export type ResultadoEtapa =
 
 function listaParaElModelo(stages: readonly { name: string }[]): string {
   return stages.length
-    ? `Puedes moverlo a: ${stages.map((s) => s.name).join(", ")}.`
-    : "No hay etapas a las que puedas moverlo.";
+    ? `Você pode movê-lo para: ${stages.map((s) => s.name).join(", ")}.`
+    : "Não há etapas para as quais você possa movê-lo.";
 }
 
 /** Quién puede mover el lead a una etapa, según la arquitectura aprobada (03/12/2026). */
@@ -153,7 +153,7 @@ export async function moverEtapaPorElCerebro(input: {
     .limit(1);
   const conv = convRows[0];
   if (!conv) {
-    return { ok: false, status: 404, code: "not_found", message: "Conversación no encontrada" };
+    return { ok: false, status: 404, code: "not_found", message: "Conversa não encontrada" };
   }
   // Misma regla que `/api/bot/messages`: con una persona al frente, el
   // cerebro no toca la conversación.
@@ -162,7 +162,7 @@ export async function moverEtapaPorElCerebro(input: {
       ok: false,
       status: 409,
       code: "ai_paused",
-      message: "La IA está en pausa en esta conversación",
+      message: "A IA está pausada nesta conversa",
     };
   }
 
@@ -177,7 +177,7 @@ export async function moverEtapaPorElCerebro(input: {
       ok: false,
       status: 409,
       code: "herramienta_apagada",
-      message: "La herramienta «Mover de etapa» está apagada en el perfil del agente",
+      message: "A ferramenta «Mover de etapa» está desligada no perfil do agente",
     };
   }
 
@@ -202,7 +202,7 @@ export async function moverEtapaPorElCerebro(input: {
   ]);
   const lead = leadRows[0];
   if (!lead) {
-    return { ok: false, status: 404, code: "sin_lead", message: "El contacto no tiene lead en el pipeline" };
+    return { ok: false, status: 404, code: "sin_lead", message: "O contato não tem lead no pipeline" };
   }
 
   const siguientes = etapasSiguientes(stages, lead.stageId);
@@ -212,7 +212,7 @@ export async function moverEtapaPorElCerebro(input: {
       ok: false,
       status: 422,
       code: "etapa_desconocida",
-      message: `No existe la etapa «${input.stage.trim()}». ${listaParaElModelo(siguientes)}`,
+      message: `Não existe a etapa «${input.stage.trim()}». ${listaParaElModelo(siguientes)}`,
     };
   }
 
@@ -223,7 +223,7 @@ export async function moverEtapaPorElCerebro(input: {
       ok: false,
       status: 409,
       code: "etapa_no_permitida",
-      message: `No puedes mover al lead a «${destino.name}»: solo hacia adelante y a etapas abiertas. ${listaParaElModelo(siguientes)}`,
+      message: `Você não pode mover o lead para «${destino.name}»: só para frente e para etapas abertas. ${listaParaElModelo(siguientes)}`,
     };
   }
 
@@ -236,7 +236,7 @@ export async function moverEtapaPorElCerebro(input: {
         ok: false,
         status: 409,
         code: "etapa_reservada_humano",
-        message: `«${destino.name}» la define el equipo humano, no la IA.`,
+        message: `«${destino.name}» é definida pela equipe humana, não pela IA.`,
       };
     }
     if (politica === "reuniao_agendada" && !(await tieneReunionActiva(organizationId, conv.contactId))) {
@@ -244,7 +244,7 @@ export async function moverEtapaPorElCerebro(input: {
         ok: false,
         status: 409,
         code: "etapa_requiere_reunion_agendada",
-        message: `Para pasar a «${destino.name}» debe haber una reunión agendada con el contacto.`,
+        message: `Para passar para «${destino.name}» deve haver uma reunião agendada com o contato.`,
       };
     }
   }
@@ -271,7 +271,7 @@ export async function moverEtapaPorElCerebro(input: {
         ok: false,
         status: 409,
         code: "etapa_requiere_reunion",
-        message: `No puedes mover al lead a «${destino.name}» antes de realizar la reunión de diagnóstico.`,
+        message: `Você não pode mover o lead para «${destino.name}» antes de realizar a reunião de diagnóstico.`,
       };
     }
   }
@@ -286,7 +286,7 @@ export async function moverEtapaPorElCerebro(input: {
   if (!res.ok) {
     // Solo si el lead o la etapa desaparecieron entre la lectura y el
     // movimiento (el dueño borró algo en ese instante).
-    return { ok: false, status: 404, code: "sin_lead", message: "El lead o la etapa ya no existen" };
+    return { ok: false, status: 404, code: "sin_lead", message: "O lead ou a etapa já não existem" };
   }
 
   return {

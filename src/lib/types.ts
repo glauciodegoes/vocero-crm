@@ -188,12 +188,12 @@ export type LossReason =
   | "otro";
 
 export const LOSS_REASON_LABEL: Record<LossReason, string> = {
-  precio: "Le pareció caro",
-  no_es_perfil: "No era el perfil",
+  precio: "Achou caro",
+  no_es_perfil: "Não era o perfil",
   sin_presupuesto: "Sem orçamento agora",
-  eligio_otro: "Se fue con otro",
-  nunca_contesto: "Nunca contestó",
-  otro: "Otro",
+  eligio_otro: "Fechou com outro",
+  nunca_contesto: "Nunca respondeu",
+  otro: "Outro",
 };
 
 /** Quién provocó un movimiento de etapa. */

@@ -88,7 +88,7 @@ export async function GET(req: Request, ctx: Ctx) {
 
   // GET /calendars/{id} — la prueba de conexión.
   if (path[0] === "calendars" && path.length === 2) {
-    return Response.json({ id: path[1], summary: "Calendario de prueba" });
+    return Response.json({ id: path[1], summary: "Agenda de teste" });
   }
 
   // GET /calendars/{id}/events/{eventId}

@@ -26,7 +26,7 @@ import {
 
 /** Solo `[\w.-]+` por segmento: la llave del objeto es la misma ruta relativa. */
 function comprobarSegmento(s: string): void {
-  if (!/^[\w.-]+$/.test(s)) throw new Error(`segmento de ruta inválido: ${s}`);
+  if (!/^[\w.-]+$/.test(s)) throw new Error(`segmento de caminho inválido: ${s}`);
 }
 
 /** La llave del objeto y, a la vez, la ruta relativa que se guarda en la BD. */

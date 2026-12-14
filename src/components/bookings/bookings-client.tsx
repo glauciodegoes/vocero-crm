@@ -263,7 +263,7 @@ export function BookingsClient({
     const clamped = clampListTo(from, to);
     setNotice(
       daysBetween(from, to) > MAX_RANGE_DAYS - 1
-        ? `La lista abarca hasta ${MAX_RANGE_DAYS} días: se muestra del ${spanLabel({ from, to: clamped })}.`
+        ? `A lista cobre até ${MAX_RANGE_DAYS} dias: mostrando ${spanLabel({ from, to: clamped })}.`
         : null
     );
     setAnchor(from);
@@ -301,7 +301,7 @@ export function BookingsClient({
       const data = (await res?.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      return { ok: false, message: data?.error?.message ?? "No se pudo completar la acción" };
+      return { ok: false, message: data?.error?.message ?? "Não foi possível concluir a ação" };
     }
     await reload();
     return { ok: true };
@@ -496,7 +496,7 @@ function StatusBar({
               label="Mostrar testes do Laboratório"
               onCheckedChange={onShowTests}
             />
-            <span>Mostrar pruebas{counts.tests > 0 ? ` (${counts.tests})` : ""}</span>
+            <span>Mostrar testes{counts.tests > 0 ? ` (${counts.tests})` : ""}</span>
           </div>
         )}
         <div className="flex items-center gap-2">

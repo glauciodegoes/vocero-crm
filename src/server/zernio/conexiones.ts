@@ -326,7 +326,7 @@ export async function ensureWebhookForOrg(
       : {
           ok: false,
           code: "zernio_rejected",
-          message: "Zernio no aceptó el webhook. Reinténtalo desde Canales → Estado o créalo a mano en Zernio.",
+          message: "O Zernio não aceitou o webhook. Tente de novo em Canais → Estado ou crie-o manualmente no Zernio.",
         };
   }
 }

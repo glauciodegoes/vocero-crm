@@ -89,14 +89,14 @@ export function AdsSection({
 
           <div className="space-y-1 text-[11px] text-text-3">
             <p>
-              Conversas são fluxo (começaram no período); prospects e «Vendas»
+              Conversas são fluxo (começaram no período); prospects e “Vendas”
               são coorte: prospects criados no período e, deles, os cujo
-              desenlace atual é Ganho — o mesmo ganho de Vendas, na janela
-              coorte. «Fechamento» é vendas entre prospects, atenuado com
+              desfecho atual é Ganho — o mesmo ganho de Vendas, na janela
+              coorte. “Fechamento” é vendas entre prospects, atenuado com
               menos de 10 (amostra pequena).
             </p>
             <p>
-              A origem é a que você registrou no contato; se não houver, deduz-se «Anúncio»
+              A origem é a que você registrou no contato; se não houver, deduz-se “Anúncio”
               quando a Meta informou de qual anúncio veio. Aqui só se conta: o custo por
               prospect e o retorno precisariam do gasto de cada anúncio.
             </p>
@@ -120,7 +120,7 @@ function Filas({ primera, filas }: { primera: string; filas: Fila[] }) {
             <dl className="mt-2 grid grid-cols-4 gap-2 text-center">
               <Dato etiqueta="conversas" valor={f.conteos.conversations} />
               <Dato etiqueta="prospects" valor={f.conteos.leads} />
-              <Dato etiqueta="ventas" valor={f.conteos.won} />
+              <Dato etiqueta="vendas" valor={f.conteos.won} />
               <div className="min-w-0">
                 <dt className="sr-only">Fechamento</dt>
                 <dd className="text-sm font-semibold">
@@ -171,7 +171,7 @@ function Anuncio({ anuncio: a }: { anuncio: AdRowDto }) {
   const titular = titularDeOrigen(a.headline, a.sourceType);
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <MiniaturaDeAnuncio imageAssetId={a.imageAssetId} alt={`Creativo: ${titular}`} />
+      <MiniaturaDeAnuncio imageAssetId={a.imageAssetId} alt={`Criativo: ${titular}`} />
       <div className="min-w-0">
         <p className="truncate font-medium sm:max-w-[20rem]" title={titular}>
           {titular}

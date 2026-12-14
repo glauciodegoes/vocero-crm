@@ -61,15 +61,15 @@ const DOT: Record<Level, string> = {
 /** «hace 5 min», «hace 3 h», «hace 2 días». */
 function hace(iso: string, now: number): string {
   const min = Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
-  if (min < 1) return "hace un momento";
-  if (min < 60) return `hace ${min} min`;
+  if (min < 1) return "agora há pouco";
+  if (min < 60) return `há ${min} min`;
   const h = Math.round(min / 60);
-  if (h < 48) return `hace ${h} h`;
-  return `hace ${Math.round(h / 24)} días`;
+  if (h < 48) return `há ${h} h`;
+  return `há ${Math.round(h / 24)} dias`;
 }
 
 function fecha(iso: string): string {
-  return new Date(iso).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
+  return new Date(iso).toLocaleString("pt-BR", { dateStyle: "medium", timeStyle: "short" });
 }
 
 export function ChannelsClient() {
@@ -139,12 +139,12 @@ export function ChannelsClient() {
       });
       return;
     }
-    const cuentas = data?.accounts === 1 ? "sua conta conectada" : `tus ${data?.accounts} cuentas conectadas`;
+    const cuentas = data?.accounts === 1 ? "sua conta conectada" : `suas ${data?.accounts} contas conectadas`;
     setNotice({
       ok: true,
       text: data?.created
-        ? `Webhook dado de alta en Zernio, limitado a ${cuentas}.`
-        : `Webhook actualizado en Zernio y limitado a ${cuentas}.`,
+        ? `Webhook cadastrado no Zernio, limitado a ${cuentas}.`
+        : `Webhook atualizado no Zernio e limitado a ${cuentas}.`,
     });
     void refetch();
   }
@@ -167,9 +167,9 @@ export function ChannelsClient() {
           <div className="space-y-1.5">
             <CardTitle>Estado dos canais</CardTitle>
             <CardDescription>
-              Los canales encendidos en esta instancia: si están conectados,
-              cuándo entró el último mensaje de un cliente y, si llegan por
-              Zernio, cómo están la cuenta y el webhook.
+              Os canais ativados nesta instância: se estão conectados,
+              quando chegou a última mensagem de um cliente e, se chegam pelo
+              Zernio, como estão a conta e o webhook.
             </CardDescription>
           </div>
           <Button
@@ -180,7 +180,7 @@ export function ChannelsClient() {
             className="shrink-0"
           >
             <RefreshCw className={cn("mr-1.5 h-3.5 w-3.5", loading && "animate-spin")} />
-            Actualizar
+            Atualizar
           </Button>
         </CardHeader>
         <CardContent className="divide-y p-0">
@@ -219,7 +219,7 @@ export function ChannelsClient() {
                         <span className="text-text-2"> · {fecha(r.lastInboundAt)}</span>
                       </>
                     ) : (
-                      <span className="text-text-2">Ainda não entra nenhum por este canal</span>
+                      <span className="text-text-2">Ainda não chegou nenhuma por este canal</span>
                     )}
                   </dd>
 
@@ -229,7 +229,7 @@ export function ChannelsClient() {
                       <dd>
                         <Salud health={r.health.account} />
                       </dd>
-                      <dt className="text-text-2">Webhook de Zernio</dt>
+                      <dt className="text-text-2">Webhook do Zernio</dt>
                       <dd>
                         <Salud health={r.health.webhook} />
                         {r.health.webhook.lastFiredAt && (
@@ -251,12 +251,12 @@ export function ChannelsClient() {
       {porZernio.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Webhook de Zernio</CardTitle>
+            <CardTitle>Webhook do Zernio</CardTitle>
             <CardDescription>
-              Es el aviso con el que Zernio le entrega cada mensaje a esta
-              instancia. Vocero lo da de alta al conectar un canal, con el evento{" "}
-              <code>message.received</code> y limitado a tus cuentas conectadas.
-              Si se desactivó o quedó sin una cuenta, aquí se repara.
+              É o aviso com o qual o Zernio entrega cada mensagem a esta
+              instância. O Vocero o cadastra ao conectar um canal, com o evento{" "}
+              <code>message.received</code> e limitado às suas contas conectadas.
+              Se ele foi desativado ou ficou sem uma conta, aqui dá para corrigir.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -274,7 +274,7 @@ export function ChannelsClient() {
               </Button>
             ) : (
               <p className="text-sm text-text-2">
-                Solo el propietario puede cambiar el webhook.
+                Só o proprietário pode alterar o webhook.
               </p>
             )}
             {notice && (
@@ -288,21 +288,21 @@ export function ChannelsClient() {
             {webhookUrl && (
               <details className="text-sm">
                 <summary className="cursor-pointer text-xs font-semibold text-text-2">
-                  Crearlo a mano en Zernio
+                  Criar manualmente no Zernio
                 </summary>
                 <div className="mt-3 space-y-2">
                   <p className="text-xs text-text-2">
-                    En Zernio → Webhooks, da de alta esta URL con el evento{" "}
-                    <code>message.received</code> y limítalo a tus cuentas. El
-                    secreto de firma lo lee Vocero de Zernio: no hay que
-                    copiarlo aquí.
+                    No Zernio → Webhooks, cadastre esta URL com o evento{" "}
+                    <code>message.received</code> e limite às suas contas. O
+                    segredo de assinatura é lido pelo Vocero no Zernio: não é preciso
+                    copiá-lo aqui.
                   </p>
                   <div className="flex gap-2">
                     <Input readOnly value={webhookUrl} className="font-mono text-xs" />
                     <Button
                       variant="outline"
                       size="icon"
-                      aria-label="Copiar la URL"
+                      aria-label="Copiar a URL"
                       onClick={() => void copy(webhookUrl)}
                     >
                       {copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
@@ -330,7 +330,7 @@ function Estado({ row }: { row: Row }) {
   }
   const niveles = row.health ? [row.health.account.level, row.health.webhook.level] : [];
   if (niveles.includes("error")) return <Badge variant="destructive">Com problemas</Badge>;
-  if (niveles.includes("warn")) return <Badge variant="warning">Revisar</Badge>;
+  if (niveles.includes("warn")) return <Badge variant="warning">Verificar</Badge>;
   return <Badge variant="success">Conectado</Badge>;
 }
 

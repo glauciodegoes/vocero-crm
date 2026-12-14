@@ -80,7 +80,7 @@ function oauthGet(url: URL): Promise<string | null> {
     process.env.NODE_ENV !== "production" &&
     ["localhost", "127.0.0.1"].includes(url.hostname);
   if (url.protocol !== "https:" && !local) {
-    return Promise.reject(new Error("transporte no permitido"));
+    return Promise.reject(new Error("transporte não permitido"));
   }
   const send = url.protocol === "https:" ? httpsRequest : httpRequest;
   return new Promise((resolve, reject) => {
@@ -131,7 +131,7 @@ async function graph<T>(
     if (err instanceof MetaApiError && (err.status === 0 || err.status >= 500)) {
       throw new EmbeddedSignupError(
         "meta_unavailable",
-        "No pudimos contactar con Meta. Inténtalo de nuevo; tu conexión anterior se conserva.",
+        "Não conseguimos contatar a Meta. Tente de novo; sua conexão anterior é mantida.",
         503
       );
     }
@@ -178,14 +178,14 @@ export async function resolverNumero(
     throw new EmbeddedSignupError(
       phoneNumberId ? "asset_mismatch" : numeros.length > 1 ? "varios_numeros" : "sin_numero",
       phoneNumberId
-        ? "El número elegido no pertenece a la cuenta de WhatsApp que se autorizó."
+        ? "O número escolhido não pertence à conta do WhatsApp que foi autorizada."
         : numeros.length > 1
-          ? "La cuenta de WhatsApp tiene varios números y Meta no dijo cuál se conectó. Repite la conexión eligiendo el número, o conéctalo a mano."
+          ? "A conta do WhatsApp tem vários números e a Meta não disse qual foi conectado. Repita a conexão escolhendo o número, ou conecte-o manualmente."
           : "A Meta não devolveu nenhum número nessa conta do WhatsApp. Repita a conexão e adicione o número na janela da Meta."
     );
   }
   if (!elegido.display_phone_number) {
-    throw new EmbeddedSignupError("asset_mismatch", "Meta no devolvió los datos del número.");
+    throw new EmbeddedSignupError("asset_mismatch", "A Meta não devolveu os dados do número.");
   }
   if (elegido.platform_type === "ON_PREMISE") {
     throw new EmbeddedSignupError(

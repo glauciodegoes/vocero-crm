@@ -68,7 +68,7 @@ export function QuickRepliesClient() {
   }
 
   async function borrar(r: RespuestaRapida) {
-    if (!window.confirm(`¿Borrar la respuesta /${r.atajo}?`)) return;
+    if (!window.confirm(`Excluir a resposta /${r.atajo}?`)) return;
     const res = await fetch(`/api/quick-replies/${r.id}`, { method: "DELETE" }).catch(() => null);
     if (res?.ok) void cargar();
   }
@@ -81,13 +81,13 @@ export function QuickRepliesClient() {
         <CardHeader>
           <CardTitle>Respostas rápidas</CardTitle>
           <CardDescription>
-            Lo que escribes treinta veces al día. En la Bandeja, escribe{" "}
-            <span className="font-mono">/</span> y el atajo (por ejemplo{" "}
-            <span className="font-mono">/horario</span>) y elige la respuesta: se
-            pone en la caja y la revisas antes de mandarla.{" "}
-            <span className="font-mono">{"{nombre}"}</span> se cambia por el primer
-            nombre del cliente. Solo dentro de la ventana de 24 h: para reabrirla
-            están las plantillas.
+            Aquilo que você escreve trinta vezes por dia. Na Caixa de entrada, digite{" "}
+            <span className="font-mono">/</span> e o atalho (por exemplo{" "}
+            <span className="font-mono">/horario</span>) e escolha a resposta: ela
+            entra na caixa e você revisa antes de enviar.{" "}
+            <span className="font-mono">{"{nome}"}</span> é trocado pelo primeiro
+            nome do cliente. Só dentro da janela de 24 h: para reabri-la,
+            use os modelos.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -108,7 +108,7 @@ export function QuickRepliesClient() {
                       <Button variant="ghost" size="icon" aria-label={`Editar /${r.atajo}`} onClick={() => abrir(r)}>
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" aria-label={`Borrar /${r.atajo}`} onClick={() => void borrar(r)}>
+                      <Button variant="ghost" size="icon" aria-label={`Excluir /${r.atajo}`} onClick={() => void borrar(r)}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </span>
@@ -120,14 +120,14 @@ export function QuickRepliesClient() {
 
           {puedeEditar && editando === null && (
             <Button variant="outline" size="sm" onClick={() => abrir(null)}>
-              <Plus className="h-4 w-4" /> Nueva respuesta
+              <Plus className="h-4 w-4" /> Nova resposta
             </Button>
           )}
 
           {editando !== null && (
             <div className="space-y-3 rounded-md border bg-subtle p-3" data-testid="form-respuesta">
               <div className="space-y-1.5">
-                <Label htmlFor="qr-atajo">Atajo</Label>
+                <Label htmlFor="qr-atajo">Atalho</Label>
                 <Input
                   id="qr-atajo"
                   value={atajo}
@@ -137,8 +137,8 @@ export function QuickRepliesClient() {
                   autoFocus
                 />
                 <p className="text-xs text-text-3">
-                  Se escribe como <span className="font-mono">/{atajoFinal || "atajo"}</span>: letras,
-                  números, - o _, sin espacios.
+                  É escrito como <span className="font-mono">/{atajoFinal || "atalho"}</span>: letras,
+                  números, - ou _, sem espaços.
                 </p>
               </div>
               <div className="space-y-1.5">
@@ -149,7 +149,7 @@ export function QuickRepliesClient() {
                   onChange={(e) => setTexto(e.target.value)}
                   rows={4}
                   maxLength={TEXTO_MAX}
-                  placeholder="Abrimos de lunes a sábado de 8:00 a 19:00."
+                  placeholder="Abrimos de segunda a sábado, das 8h às 19h."
                 />
               </div>
               {error && (

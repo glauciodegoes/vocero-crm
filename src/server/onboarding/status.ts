@@ -85,12 +85,12 @@ export async function onboardingStatus(
     pasoPerfil(profile, Boolean(kb)),
     {
       key: "ai",
-      label: "Proveedor de IA",
+      label: "Provedor de IA",
       status: ia.activa ? "ready" : "pending",
       nextAction: ia.activa
         ? ia.origen === "org"
           ? "Chave salva em Configurações → IA"
-          : "Respaldo del entorno (OPENROUTER_*)"
+          : "Reserva do ambiente (OPENROUTER_*)"
         : "Cole a chave do seu provedor e escolha o modelo em Configurações → IA",
       href: "/settings/ai",
       // «Sin configurar» es lo obvio del paso; lo que sí hay que decir es por
@@ -113,7 +113,7 @@ export async function onboardingStatus(
           ? "Número conectado"
           : channel
             ? "Conecte o número de novo com um token válido"
-            : "Vincular tu número",
+            : "Vincular seu número",
       href: "/settings/whatsapp",
       problem:
         channel?.status === "reconnect_required"
@@ -138,7 +138,7 @@ export async function onboardingStatus(
       label: "Agenda",
       status: "not_applicable",
       nextAction:
-        "La agenda no está encendida en esta instancia (variable AGENDA).",
+        "A agenda não está ligada nesta instância (variável AGENDA).",
       href: null,
       problem: null,
     });
@@ -164,10 +164,10 @@ async function pasoCerebro(): Promise<ReadinessStep> {
       ...base,
       status: "pending",
       nextAction:
-        "Levanta tu agente (Nea) al lado del CRM y pon BRAIN_DISPATCH_URL y BOT_API_KEY en el entorno",
+        "Suba seu agente (Nea) ao lado do CRM e coloque BRAIN_DISPATCH_URL e BOT_API_KEY no ambiente",
       problem:
         despacho.problem === "url"
-          ? "BRAIN_DISPATCH_URL no es una dirección válida."
+          ? "BRAIN_DISPATCH_URL não é um endereço válido."
           : despacho.problem === "sin_llave"
             ? "Falta BOT_API_KEY (16 caracteres ou mais): sem ela o envio não é assinado."
             : null,
@@ -187,8 +187,8 @@ async function pasoCerebro(): Promise<ReadinessStep> {
     return {
       ...base,
       status: "pending",
-      nextAction: `Tu agente (${despacho.host}) está configurado pero no contesta`,
-      problem: `El /health de ${salud.host || despacho.host} no responde: revisa que el servicio esté corriendo.`,
+      nextAction: `Seu agente (${despacho.host}) está configurado, mas não responde`,
+      problem: `O /health de ${salud.host || despacho.host} não responde: verifique se o serviço está rodando.`,
       keys: {
         nextAction: { key: "onb.hint.cerebro_sem_resposta", vars: { host: String(despacho.host ?? "") } },
         problem: { key: "onb.hint.cerebro_health", vars: { host: String(salud.host || despacho.host || "") } },
@@ -199,7 +199,7 @@ async function pasoCerebro(): Promise<ReadinessStep> {
     ...base,
     status: "ready",
     nextAction: salud?.version
-      ? `Conectado: ${despacho.host} (versión ${salud.version})`
+      ? `Conectado: ${despacho.host} (versão ${salud.version})`
       : `Conectado: ${despacho.host}`,
     problem: null,
   };
@@ -216,11 +216,11 @@ function pasoPerfil(profile: Perfil | undefined, hayConocimiento: boolean): Read
     (Boolean(profile?.instructions?.trim()) || hayConocimiento);
   return {
     key: "profile",
-    label: "Configuración del agente",
+    label: "Configuração do agente",
     status: listo ? "ready" : "pending",
     nextAction: listo
       ? "Nome, instruções e conhecimento revisados"
-      : "Dale un nombre y escribe sus instrucciones o carga conocimiento del negocio",
+      : "Dê um nome a ele e escreva suas instruções ou carregue conhecimento do negócio",
     href: "/agent",
     problem: null,
     keys: listo ? undefined : { nextAction: { key: "onb.hint.perfil" } },
@@ -255,14 +255,14 @@ async function pasoAgenda(organizationId: string, db: Db): Promise<ReadinessStep
   let problem: string | null = null;
   let problemKey: TextoClave | undefined;
   if (status === "unsupported") {
-    problem = `El conector «${settings?.connector}» no existe en esta instancia: elige otro en Ajustes → Agenda.`;
+    problem = `O conector «${settings?.connector}» não existe nesta instância: escolha outro em Configurações → Agenda.`;
     problemKey = { key: "onb.hint.agenda_conector_inexistente", vars: { conector: String(settings?.connector) } };
   } else if (status === "pending" && settings && settings.connector !== "enlace-fijo") {
     const nombre = settings.connector === "zoom" ? "Zoom" : "Google";
     const cred = settings.connector === "zoom" ? zoom : google;
     problem = cred
       ? `${nombre} recusou a credencial salva: conecte de novo em Configurações → Agenda.`
-      : `Elegiste ${nombre} pero no está conectado: pega sus credenciales en Ajustes → Agenda.`;
+      : `Você escolheu ${nombre}, mas ele não está conectado: cole as credenciais em Configurações → Agenda.`;
     problemKey = cred
       ? { key: "onb.hint.agenda_rejeitada", vars: { nombre } }
       : { key: "onb.hint.agenda_sem_credencial", vars: { nombre } };
@@ -274,7 +274,7 @@ async function pasoAgenda(organizationId: string, db: Db): Promise<ReadinessStep
     status,
     nextAction:
       status === "ready"
-        ? "Horarios y conector listos"
+        ? "Horários e conector prontos"
         : "Salve seus horários e como a reunião é entregue em Configurações → Agenda",
     href: "/settings/calendar",
     problem,

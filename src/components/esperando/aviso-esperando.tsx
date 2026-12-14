@@ -92,7 +92,7 @@ export function AvisoEsperando({
     // Con la pestaña de fondo y permiso dado, también un aviso del sistema.
     if (document.visibilityState !== "visible" && permisoAvisos() === "granted") {
       void mostrarAvisoSistema({
-        titulo: "Esperando a una persona",
+        titulo: "Aguardando atendimento",
         cuerpo: textoAviso(nuevas, t),
         tag: "esperando",
         url: urlParaAtender(nuevas),
@@ -154,7 +154,7 @@ export function AvisoEsperando({
             type="button"
             // Ocultar tira só o cintillo (fica o aviso de 15 min); a escolha é só desta pessoa.
             onClick={() => guardarAvisoEsperando({ ...ajuste, modo: "solo_aviso" })}
-            title="Ocultar o cintillo (o aviso de 15 min continua). Muda em Ajustes → Aparência."
+            title="Ocultar a faixa (o aviso de 15 min continua). Altere em Configurações → Aparência."
             data-esperando-ocultar
             className="shrink-0 rounded-md px-2 py-0.5 text-[12.5px] font-semibold opacity-80 hover:bg-black/5 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/10"
           >

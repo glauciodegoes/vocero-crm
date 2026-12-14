@@ -13,9 +13,9 @@ describe("describeSendError (fallo real del 2026-08-05)", () => {
 
   it("códigos conocidos de plantillas y ventana", () => {
     expect(describeSendError(131047)).toMatch(/24 h/);
-    expect(describeSendError(132001)).toMatch(/plantilla/i);
-    expect(describeSendError(132015)).toMatch(/pausada/i);
-    expect(describeSendError(131026)).toMatch(/no puede recibir/i);
+    expect(describeSendError(132001)).toMatch(/modelo/i);
+    expect(describeSendError(132015)).toMatch(/pausado/i);
+    expect(describeSendError(131026)).toMatch(/não pode receber/i);
   });
 
   it("código desconocido → conserva el texto crudo de Meta y el número", () => {

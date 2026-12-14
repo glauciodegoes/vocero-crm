@@ -1,6 +1,5 @@
 "use client";
 
-import { SeletorIdioma } from "@/components/seletor-idioma";
 import { useT } from "@/i18n/context";
 
 import { useState } from "react";
@@ -56,7 +55,6 @@ export default function LoginPage() {
 
   return (
     <div className="w-full max-w-md space-y-3">
-    <div className="flex justify-end"><SeletorIdioma /></div>
     <Card className="gd5-assinatura shadow-md">
       <CardHeader>
         <CardTitle className="text-[20px]">Entrar</CardTitle>

@@ -130,7 +130,7 @@ async function ingerirEvento(
   const creds = await getMessengerCredentialsByPageId(evento.pageId);
   if (!creds) {
     throw new Error(
-      `lead_ads_pagina_sem_credencial: página ${evento.pageId} sem conexão em Ajustes → Messenger; ` +
+      `lead_ads_pagina_sem_credencial: página ${evento.pageId} sem conexão em Configurações → Messenger; ` +
         "conecte a Página (fonte Meta) com token que tenha leads_retrieval e reenvie o evento"
     );
   }

@@ -30,9 +30,9 @@ export const QUALIFIED_EVENT = "QualifiedLead";
 export const PURCHASE_EVENT = "Purchase";
 
 const NO_CLID_REASON =
-  "sin ctwa_clid: la conversación no vino de un anuncio de WhatsApp";
+  "sem ctwa_clid: a conversa não veio de um anúncio do WhatsApp";
 const NOT_CONFIGURED_REASON =
-  "atribución no configurada: falta el dataset de Meta o la conexión de WhatsApp";
+  "atribuição não configurada: falta o dataset da Meta ou a conexão do WhatsApp";
 
 type EmitOutcome = "sent" | "failed" | "skipped" | "dedup" | "error";
 
@@ -264,20 +264,20 @@ async function origemWebsite(event: FilaConversion): Promise<OrigemWeb> {
 
   const consent = (sub.consent ?? {}) as Record<string, unknown>;
   if (consent.privacy_acknowledged !== true) {
-    return { ok: false, motivo: "sin ctwa_clid: formulario sin reconocimiento de privacidad registrado; no se envía" };
+    return { ok: false, motivo: "sem ctwa_clid: formulário sem reconhecimento de privacidade registrado; não é enviado" };
   }
   if (consent.campaigns !== true) {
-    return { ok: false, motivo: "sin ctwa_clid: sin consentimiento de campañas registrado; evento web no enviado" };
+    return { ok: false, motivo: "sem ctwa_clid: sem consentimento de campanhas registrado; evento web não enviado" };
   }
   const source = (sub.source ?? {}) as Record<string, unknown>;
   const url = typeof source.page_url === "string" ? source.page_url : "";
   if (!url.startsWith("https://gd5.com.br/")) {
-    return { ok: false, motivo: "sin ctwa_clid: URL de origen del formulario ausente o fuera del sitio" };
+    return { ok: false, motivo: "sem ctwa_clid: URL de origem do formulário ausente ou fora do site" };
   }
   const answers = (sub.answers ?? {}) as Record<string, unknown>;
   const phone = typeof answers.phone === "string" ? answers.phone : null;
   const email = typeof answers.email === "string" ? answers.email : null;
-  if (!phone && !email) return { ok: false, motivo: "sin ctwa_clid: sin teléfono ni e-mail para identificar el evento web" };
+  if (!phone && !email) return { ok: false, motivo: "sem ctwa_clid: sem telefone nem e-mail para identificar o evento web" };
   return { ok: true, eventSourceUrl: url, phone, email };
 }
 

@@ -343,7 +343,7 @@ describe("configurar el agente por el MCP", () => {
   it("la guía se ofrece como prompt, y el plugin trae el mismo texto como skill", async () => {
     const lista = await (await rpc("prompts/list")).json();
     expect(lista.result.prompts.map((p: { name: string }) => p.name)).toEqual(["configurar_vocero", "probar_agente"]);
-    expect(JSON.stringify(lista.result.prompts)).not.toContain("Reglas que no se rompen"); // la lista no trae el texto
+    expect(JSON.stringify(lista.result.prompts)).not.toContain("Regras que não se quebram"); // la lista no trae el texto
     const p = await (await rpc("prompts/get", { name: "configurar_vocero" })).json();
     expect(p.result.messages[0].content.text).toBe(GUIA_CONFIGURAR);
     const desconocido = await (await rpc("prompts/get", { name: "otro" })).json();
@@ -410,7 +410,7 @@ describe("probar el agente sin WhatsApp", () => {
     expect(ventana).toContain('"simulate_conversation"');
     expect(ventana).toContain("__CONECTOR__");
     // Los casos difíciles van siempre.
-    for (const caso of ["Desconfianza", "Baja", "no está en el conocimiento", "hablar con una persona", "Otro bot"]) {
+    for (const caso of ["Desconfiança", "Descadastro", "não está no conhecimento", "falar com uma pessoa", "Outro bot"]) {
       expect(GUIA_PROBAR).toContain(caso);
     }
   });

@@ -16,7 +16,7 @@ export const envSchema = z.object({
     .string()
     .refine((v) => Buffer.from(v, "base64").length === 32, {
       message:
-        "ENCRYPTION_KEY debe ser 32 bytes en base64 (genera con: openssl rand -base64 32)",
+        "ENCRYPTION_KEY deve ter 32 bytes em base64 (gere com: openssl rand -base64 32)",
     }),
   META_WEBHOOK_VERIFY_TOKEN: z.string().min(8),
   META_APP_SECRET: z.string().optional(),
@@ -135,8 +135,8 @@ export function getEnv(): Env {
       .map((i) => `${i.path.join(".")}: ${i.message}`)
       .join("\n  ");
     throw new Error(
-      `Variables de entorno inválidas o faltantes:\n  ${missing}\n` +
-        "Revisa .env.example para la guía de cada variable."
+      `Variáveis de ambiente inválidas ou faltantes:\n  ${missing}\n` +
+        "Veja o .env.example para a orientação de cada variável."
     );
   }
   cached = parsed.data;

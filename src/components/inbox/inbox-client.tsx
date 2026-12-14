@@ -683,7 +683,7 @@ export function InboxClient({
                 notas={notas}
                 eventos={eventos}
                 onBorrarNota={async (n) => {
-                  if (!window.confirm("¿Borrar esta nota interna?")) return;
+                  if (!window.confirm("Excluir esta nota interna?")) return;
                   const res = await fetch(`/api/conversations/${n.conversationId}/notes/${n.id}`, {
                     method: "DELETE",
                   }).catch(() => null);

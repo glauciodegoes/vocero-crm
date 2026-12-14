@@ -38,7 +38,7 @@ export const MEDIA_LIMITS: Record<
   image: {
     maxBytes: 5 * 1024 * 1024,
     mimes: /^image\/(jpeg|png|webp)$/,
-    label: "imagen (jpeg/png/webp, máx. 5 MB)",
+    label: "imagem (jpeg/png/webp, máx. 5 MB)",
   },
   sticker: {
     maxBytes: 100 * 1024,
@@ -48,12 +48,12 @@ export const MEDIA_LIMITS: Record<
   audio: {
     maxBytes: 16 * 1024 * 1024,
     mimes: /^audio\/(aac|mp4|mpeg|amr|ogg|opus)/,
-    label: "audio (aac/mp4/mpeg/amr/ogg, máx. 16 MB)",
+    label: "áudio (aac/mp4/mpeg/amr/ogg, máx. 16 MB)",
   },
   video: {
     maxBytes: 16 * 1024 * 1024,
     mimes: /^video\/(mp4|3gpp)$/,
-    label: "video (mp4/3gpp, máx. 16 MB)",
+    label: "vídeo (mp4/3gpp, máx. 16 MB)",
   },
   document: {
     maxBytes: 100 * 1024 * 1024,
@@ -91,12 +91,12 @@ export function validateOutgoing(mimeConParametros: string, sizeBytes: number) {
   // trae parámetros; el tipo es lo de antes del `;`.
   const mime = mimeConParametros.split(";")[0]!.trim();
   if (!/^[\w.-]+\/[\w.+-]+$/.test(mime)) {
-    throw new MediaValidationError("unsupported_type", "Tipo de archivo no reconocido");
+    throw new MediaValidationError("unsupported_type", "Tipo de arquivo não reconhecido");
   }
   if (isForbiddenUploadMime(mime)) {
     throw new MediaValidationError(
       "unsupported_type",
-      "Los archivos HTML y SVG no se pueden enviar como adjunto: un navegador los abriría como página. Conviértelo a PDF o a imagen"
+      "Arquivos HTML e SVG não podem ser enviados como anexo: um navegador os abriria como página. Converta para PDF ou imagem"
     );
   }
   const kind = kindFromMime(mime);
@@ -104,7 +104,7 @@ export function validateOutgoing(mimeConParametros: string, sizeBytes: number) {
   if (sizeBytes > limit.maxBytes) {
     throw new MediaValidationError(
       "too_large",
-      `El archivo excede el límite de ${limit.label}`
+      `O arquivo excede o limite de ${limit.label}`
     );
   }
   return kind;
@@ -169,11 +169,11 @@ export async function downloadGraphMedia(
     meta = await graphRequest<GraphMediaMeta>(waMediaId, { token });
   } catch (err) {
     const gone = err instanceof MetaApiError && err.status === 404;
-    throw new MediaFetchError("Meta no entregó la metadata del adjunto", gone);
+    throw new MediaFetchError("A Meta não entregou os metadados do anexo", gone);
   }
-  if (!meta.url) throw new MediaFetchError("Meta no entregó URL del adjunto");
+  if (!meta.url) throw new MediaFetchError("A Meta não entregou a URL do anexo");
   if (meta.file_size && meta.file_size > maxBytes) {
-    throw new MediaFetchError("El adjunto excede el límite de tamaño", true);
+    throw new MediaFetchError("O anexo excede o limite de tamanho", true);
   }
 
   let res: Response;
@@ -182,7 +182,7 @@ export async function downloadGraphMedia(
       headers: { Authorization: `Bearer ${token}` },
     });
   } catch {
-    throw new MediaFetchError("No se pudo descargar el adjunto");
+    throw new MediaFetchError("Não foi possível baixar o anexo");
   }
   if (!res.ok) {
     throw new MediaFetchError(
@@ -192,7 +192,7 @@ export async function downloadGraphMedia(
   }
   const buf = Buffer.from(await res.arrayBuffer());
   if (buf.byteLength > maxBytes) {
-    throw new MediaFetchError("El adjunto excede el límite de tamaño", true);
+    throw new MediaFetchError("O anexo excede o limite de tamanho", true);
   }
   return {
     data: buf,
@@ -319,7 +319,7 @@ export async function uploadGraphMedia(
   form.set(
     "file",
     new Blob([bytes], { type: file.mimeType }),
-    file.fileName ?? "adjunto"
+    file.fileName ?? "anexo"
   );
 
   let res: Response;
@@ -330,7 +330,7 @@ export async function uploadGraphMedia(
       body: form,
     });
   } catch (cause) {
-    throw new MetaApiError("No se pudo contactar la API de Meta", {
+    throw new MetaApiError("Não foi possível contatar a API da Meta", {
       status: 0,
       details: cause,
     });
@@ -343,7 +343,7 @@ export async function uploadGraphMedia(
   if (!res.ok) {
     const err = (json as { error?: { message?: string; code?: number; type?: string } })
       ?.error;
-    throw new MetaApiError(err?.message ?? `Meta respondió ${res.status}`, {
+    throw new MetaApiError(err?.message ?? `A Meta respondeu ${res.status}`, {
       status: res.status,
       code: err?.code ?? null,
       type: err?.type ?? null,
@@ -352,7 +352,7 @@ export async function uploadGraphMedia(
   }
   const id = (json as { id?: string })?.id;
   if (!id) {
-    throw new MetaApiError("Meta no devolvió ID del media subido", {
+    throw new MetaApiError("A Meta não devolveu o ID da mídia enviada", {
       status: res.status,
     });
   }

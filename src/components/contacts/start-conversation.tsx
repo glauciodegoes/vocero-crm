@@ -81,13 +81,13 @@ export function StartConversation({
     return (
       <div className="rounded-md border border-dashed bg-subtle px-3 py-2.5">
         <p className="text-[13px]">
-          Esta persona nunca te ha escrito, así que WhatsApp solo permite
-          contactarla con una <strong>plantilla aprobada</strong>, y todavía no
-          tienes ninguna.
+          Esta pessoa nunca escreveu para você, então o WhatsApp só permite
+          contato com um <strong>modelo aprovado</strong> — e você ainda não
+          tem nenhum.
         </p>
         <Link href="/settings/templates">
           <Button size="sm" variant="secondary" className="mt-2">
-            Ir a plantillas
+            Ir para os modelos
           </Button>
         </Link>
       </div>
@@ -97,7 +97,7 @@ export function StartConversation({
   return (
     <div className="space-y-2">
       <p className="text-xs text-text-3">
-        Nunca te ha escrito: para iniciar hay que usar una plantilla aprobada.
+        Nunca escreveu para você: para iniciar, é preciso usar um modelo aprovado.
       </p>
       <select
         value={templateId}
@@ -125,7 +125,7 @@ export function StartConversation({
         <Input
           key={i}
           value={vars[i] ?? ""}
-          aria-label={`Valor de la variable ${i + 1}`}
+          aria-label={`Valor da variável ${i + 1}`}
           placeholder={`Valor de {{${i + 1}}}`}
           onChange={(e) => {
             const next = [...vars];

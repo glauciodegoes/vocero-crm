@@ -109,8 +109,8 @@ describe("evaluateEnv", () => {
       APP_BASE_URL: "crm.ejemplo.com",
       BETTER_AUTH_SECRET: "corto",
     });
-    expect(porLabel(results, "APP_BASE_URL")?.detail).toContain("no es una URL válida");
-    expect(porLabel(results, "BETTER_AUTH_SECRET")?.detail).toContain("mínimo 16");
+    expect(porLabel(results, "APP_BASE_URL")?.detail).toContain("não é uma URL válida");
+    expect(porLabel(results, "BETTER_AUTH_SECRET")?.detail).toContain("mínimo de 16");
   });
 
   it("una opcional mal escrita también sale ✗: tumba el arranque igual", () => {
@@ -175,7 +175,7 @@ describe("checkDatabase", () => {
       throw Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED" });
     });
     expect(r.status).toBe("fail");
-    expect(r.detail).toContain("nada escucha");
+    expect(r.detail).toContain("nada escuta");
     expect(r.fix).toContain("docker compose");
   });
 
@@ -196,7 +196,7 @@ describe("checkDatabase", () => {
   it("28P01: contraseña rechazada, y dónde se corrige", () => {
     const r = describeDbError(Object.assign(new Error("password authentication failed"), { code: "28P01" }), url);
     expect(r.status).toBe("fail");
-    expect(r.detail).toContain("contraseña");
+    expect(r.detail).toContain("senha");
     expect(r.fix).toContain("POSTGRES_PASSWORD");
     expect(formatResult(r)).not.toContain("pw-secreta-xyz");
   });
@@ -247,7 +247,7 @@ describe("checkWhatsApp", () => {
   it("sin conexión guardada: informativo, no ✗ (se conecta desde la app)", async () => {
     const [r] = await checkWhatsApp({ load: async () => [] });
     expect(r?.status).toBe("skip");
-    expect(r?.detail).toContain("Configuración → WhatsApp");
+    expect(r?.detail).toContain("Configurações → WhatsApp");
   });
 
   it("token vigente: ✓ con los últimos 4 del token y nunca el token entero", async () => {
@@ -267,7 +267,7 @@ describe("checkWhatsApp", () => {
       test: async () => ({ ok: false, code: "invalid_token", message: "El token no es válido o expiró." }),
     });
     expect(r?.status).toBe("fail");
-    expect(r?.fix).toContain("Configuración → WhatsApp");
+    expect(r?.fix).toContain("Configurações → WhatsApp");
     expect(formatResult(r!)).not.toContain("EAAG-vencido");
   });
 

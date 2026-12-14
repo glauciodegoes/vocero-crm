@@ -41,7 +41,7 @@ export function fichaValueText(value: FichaValue): string {
   return value ?? "";
 }
 
-const SI = new Set(["si", "sí", "true", "1"]);
+const SI = new Set(["sim", "si", "sí", "true", "1"]);
 const NO = new Set(["no", "false", "0"]);
 
 /**
@@ -73,5 +73,5 @@ export function parseFichaValue(
 
 /** Claves ordenadas para que la ficha no baile de posición entre recargas. */
 export function fichaEntries(ficha: FichaDto): [string, FichaValue][] {
-  return Object.entries(ficha).sort(([a], [b]) => a.localeCompare(b, "es"));
+  return Object.entries(ficha).sort(([a], [b]) => a.localeCompare(b, "pt-BR"));
 }

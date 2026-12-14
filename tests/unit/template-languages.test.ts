@@ -18,16 +18,16 @@ describe("idiomas de plantilla", () => {
     expect([...codes].sort()).toEqual([...META].sort());
   });
 
-  it("el español va primero y el de México es el predeterminado", () => {
+  it("o português vai primeiro e o do Brasil é o padrão", () => {
     expect(TEMPLATE_LANGUAGES[0]?.code).toBe(DEFAULT_TEMPLATE_LANGUAGE);
-    expect(DEFAULT_TEMPLATE_LANGUAGE).toBe("es_MX");
-    expect(TEMPLATE_LANGUAGE_GROUPS[0]?.id).toBe("es");
+    expect(DEFAULT_TEMPLATE_LANGUAGE).toBe("pt_BR");
+    expect(TEMPLATE_LANGUAGE_GROUPS[0]?.id).toBe("pt-en");
   });
 
   it("valida y nombra", () => {
     expect(isTemplateLanguage("es_CO")).toBe(true);
     expect(isTemplateLanguage("es_LA")).toBe(false);
-    expect(templateLanguageName("pt_BR")).toBe("Portugués (Brasil)");
+    expect(templateLanguageName("pt_BR")).toBe("Português (Brasil)");
     // Un código que llegue sincronizado de Meta y no conozcamos se muestra tal cual.
     expect(templateLanguageName("xx_YY")).toBe("xx_YY");
   });

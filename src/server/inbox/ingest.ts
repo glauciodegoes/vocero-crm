@@ -321,7 +321,7 @@ export async function getOrCreateConversation(
       )
     );
   const existing = escolherConversaDoCanal(rows, channel);
-  if (!existing) throw new Error("conversación no encontrada tras upsert");
+  if (!existing) throw new Error("conversa não encontrada após a gravação");
   // 014: el hilo de la plataforma puede aparecer despues (o cambiar); se
   // guarda en cuanto se conoce para poder responder.
   if (opts?.threadRef && existing.channelThreadRef !== opts.threadRef) {
@@ -352,7 +352,7 @@ export async function processMessagesValue(value: WebhookValue): Promise<void> {
     // en el wizard — el evento llega pero no hay a qué organización enrutarlo.
     console.warn(
       `[webhook] evento para phone_number_id desconocido (${phoneNumberId}): ` +
-        "guarda la conexión en Configuración → WhatsApp para recibir mensajes"
+        "salve a conexão em Configurações → WhatsApp para receber mensagens"
     );
     return;
   }

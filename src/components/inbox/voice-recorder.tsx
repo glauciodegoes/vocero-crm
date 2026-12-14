@@ -37,7 +37,7 @@ function motivoDelError(err: unknown): string {
     return "Permita o microfone no navegador para gravar notas de voz.";
   }
   if (nombre === "NotFoundError" || nombre === "OverconstrainedError") {
-    return "No se encontró un micrófono en este equipo.";
+    return "Nenhum microfone foi encontrado neste dispositivo.";
   }
   if (nombre === "NotReadableError") {
     return "Outro programa está usando o microfone. Feche-o e tente de novo.";
@@ -247,7 +247,7 @@ export function VoiceRecorder({
               {formatoTiempo(segundos)}
             </span>
             <span className="sr-only">
-              {fase === "pidiendo" ? "Pedindo o microfone…" : "Grabando nota de voz"}
+              {fase === "pidiendo" ? "Pedindo o microfone…" : "Gravando nota de voz"}
             </span>
             <div aria-hidden className="flex h-6 min-w-0 flex-1 items-center gap-px overflow-hidden">
               {niveles.map((n, i) => (
@@ -262,7 +262,7 @@ export function VoiceRecorder({
               <button
                 type="button"
                 onClick={() => recorder.current?.state === "recording" && recorder.current.stop()}
-                aria-label="Detener y escuchar"
+                aria-label="Parar e ouvir"
                 title="Parar e ouvir antes de enviar"
                 className="rounded-full p-1.5 text-danger-text transition-colors hover:bg-danger-tint"
               >

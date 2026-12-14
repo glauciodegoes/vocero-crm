@@ -114,7 +114,7 @@ export function ContactsClient() {
               onChange={(e) => setShowArchived(e.target.checked)}
               className="accent-primary"
             />
-            Ver archivados
+            Ver arquivados
           </label>
           {stages.length > 0 && (
             <select
@@ -123,7 +123,7 @@ export function ContactsClient() {
               aria-label="Filtrar por etapa do funil"
               className="h-9 rounded-md border border-input bg-card px-2 text-sm"
             >
-              <option value="all">Toda etapa</option>
+              <option value="all">Todas as etapas</option>
               {stages.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -154,10 +154,10 @@ export function ContactsClient() {
               title={t("contatos.sem_resultados")}
               description={
                 <>
-                  Nadie coincide con
+                  Ninguém corresponde a
                   {query.trim() ? ` «${query.trim()}»` : ""}
-                  {query.trim() && stage !== "all" ? " en" : ""}
-                  {stage !== "all" ? ` la etapa «${stage}»` : ""}.
+                  {query.trim() && stage !== "all" ? " na" : ""}
+                  {stage !== "all" ? ` etapa «${stage}»` : ""}.
                 </>
               }
             />
@@ -189,7 +189,7 @@ export function ContactsClient() {
                       <Badge variant="outline">{c.stageName}</Badge>
                     )}
                     {c.archivedAt && (
-                      <Badge variant="secondary">Archivado</Badge>
+                      <Badge variant="secondary">Arquivado</Badge>
                     )}
                     {c.aiPaused && (
                       <Badge
@@ -241,7 +241,7 @@ export function ContactsClient() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label={c.archivedAt ? "Desarchivar" : "Archivar"}
+                    aria-label={c.archivedAt ? "Desarquivar" : "Arquivar"}
                     onClick={() => void patch(c.id, { archived: !c.archivedAt })}
                   >
                     {c.archivedAt ? (
@@ -278,10 +278,10 @@ export function ContactsClient() {
           <div className="w-full max-w-md rounded-lg border bg-popover p-4 shadow-pop">
             <div className="mb-3 flex items-baseline justify-between gap-2">
               <h3 className="font-semibold">
-                Escribir a {escribiendo.name}
+                Escrever para {escribiendo.name}
               </h3>
               <Button variant="ghost" size="sm" onClick={() => setEscribiendo(null)}>
-                Cerrar
+                Fechar
               </Button>
             </div>
             <StartConversation
@@ -348,7 +348,7 @@ function EditDialog({
         <div className="space-y-3">
           <div className="space-y-1.5">
             <label className="text-sm font-medium" htmlFor="edit-name">
-              Nombre
+              Nome
             </label>
             <Input
               id="edit-name"
@@ -376,9 +376,9 @@ function EditDialog({
               className="mt-0.5 accent-primary"
             />
             <span>
-              El agente no le responde
+              O agente não responde a este contato
               <span className="block text-[11px] text-text-3">
-                Sus mensajes llegan a la Bandeja y los atiendes tú.
+                As mensagens dele chegam à Caixa de entrada e você atende.
               </span>
             </span>
           </label>
@@ -399,7 +399,7 @@ function EditDialog({
               })
             }
           >
-            Guardar
+            Salvar
           </Button>
         </div>
       </div>

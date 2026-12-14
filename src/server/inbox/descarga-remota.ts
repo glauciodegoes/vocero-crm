@@ -52,7 +52,7 @@ export const lookupPublico: LookupFunction = (hostname, options, callback) => {
     if (err) return callback(err, "", 0);
     const lista = direcciones as unknown as LookupAddress[];
     if (!lista.length || !lista.every((d) => ipPublica(d.address))) {
-      const e = new Error(`${hostname} no resuelve a una IP pública`) as NodeJS.ErrnoException;
+      const e = new Error(`${hostname} não resolve para um IP público`) as NodeJS.ErrnoException;
       e.code = "EPRIVADA";
       return callback(e, "", 0);
     }
@@ -72,7 +72,7 @@ type Respuesta = {
 function pedir(url: URL, maxBytes: number, esMock: boolean, fin: number): Promise<Respuesta> {
   return new Promise((resolve, reject) => {
     const restante = fin - Date.now();
-    if (restante <= 0) return reject(new DescargaRemotaError("Se acabó el tiempo de descarga"));
+    if (restante <= 0) return reject(new DescargaRemotaError("O tempo de download acabou"));
     const mod = url.protocol === "https:" ? https : http;
     const req = mod.get(
       url,
@@ -99,7 +99,7 @@ function pedir(url: URL, maxBytes: number, esMock: boolean, fin: number): Promis
         const declarado = Number(res.headers["content-length"] ?? 0);
         if (declarado > maxBytes) {
           res.destroy();
-          return reject(new DescargaRemotaError("El adjunto excede el límite de tamaño", true));
+          return reject(new DescargaRemotaError("O anexo excede o limite de tamanho", true));
         }
         const trozos: Buffer[] = [];
         let total = 0;
@@ -107,7 +107,7 @@ function pedir(url: URL, maxBytes: number, esMock: boolean, fin: number): Promis
           total += c.byteLength;
           if (total > maxBytes) {
             res.destroy();
-            reject(new DescargaRemotaError("El adjunto excede el límite de tamaño", true));
+            reject(new DescargaRemotaError("O anexo excede o limite de tamanho", true));
             return;
           }
           trozos.push(c);
@@ -124,14 +124,14 @@ function pedir(url: URL, maxBytes: number, esMock: boolean, fin: number): Promis
       }
     );
     req.setTimeout(restante, () => {
-      req.destroy(new DescargaRemotaError("Se acabó el tiempo de descarga"));
+      req.destroy(new DescargaRemotaError("O tempo de download acabou"));
     });
     req.on("error", (err) => {
       if (err instanceof DescargaRemotaError) return reject(err);
       const privada = (err as NodeJS.ErrnoException).code === "EPRIVADA";
       reject(
         new DescargaRemotaError(
-          privada ? "La URL del adjunto apunta a una red privada" : "No se pudo descargar el adjunto",
+          privada ? "A URL do anexo aponta para uma rede privada" : "Não foi possível baixar o anexo",
           privada
         )
       );
@@ -149,25 +149,25 @@ export async function descargarAdjuntoRemoto(
   let actual = url;
   for (let salto = 0; salto <= MAX_REDIRECCIONES; salto++) {
     if (!urlDeAdjuntoPermitida(actual, origen, origenMock)) {
-      throw new DescargaRemotaError("La URL del adjunto no es de un origen permitido", true);
+      throw new DescargaRemotaError("A URL do anexo não é de uma origem permitida", true);
     }
     const u = new URL(actual);
     const res = await pedir(u, maxBytes, origenMock !== null && u.origin === origenMock, fin);
     if (res.status >= 300 && res.status < 400) {
-      if (!res.location) throw new DescargaRemotaError("Redirección sin destino", true);
+      if (!res.location) throw new DescargaRemotaError("Redirecionamento sem destino", true);
       actual = new URL(res.location, actual).toString();
       continue;
     }
     if (res.status < 200 || res.status >= 300 || !res.body) {
       // Los CDN responden 403 cuando la firma de la URL ya caducó.
       throw new DescargaRemotaError(
-        `La descarga devolvió ${res.status}`,
+        `O download retornou ${res.status}`,
         [400, 401, 403, 404, 410].includes(res.status)
       );
     }
-    if (res.body.byteLength === 0) throw new DescargaRemotaError("El adjunto llegó vacío", true);
+    if (res.body.byteLength === 0) throw new DescargaRemotaError("O anexo chegou vazio", true);
     const mimeType = res.contentType?.split(";")[0]?.trim().toLowerCase() || null;
     return { data: res.body, mimeType, fileSize: res.body.byteLength };
   }
-  throw new DescargaRemotaError("Demasiadas redirecciones", true);
+  throw new DescargaRemotaError("Redirecionamentos demais", true);
 }

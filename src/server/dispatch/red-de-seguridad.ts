@@ -108,24 +108,24 @@ export type EntradaDecision = {
  */
 export function decidir(e: EntradaDecision): Decision {
   const nada = (motivo: string): Decision => ({ accion: "nada", motivo });
-  if (e.hayPosterior) return nada("el cliente volvió a escribir: lo contesta el despacho siguiente");
-  if (e.hayRespuesta) return nada("ya salió una respuesta después de la entrega");
+  if (e.hayPosterior) return nada("o cliente escreveu de novo: quem responde é o próximo envio");
+  if (e.hayRespuesta) return nada("já saiu uma resposta depois da entrega");
   const conv = e.conversacion;
-  if (!conv) return nada("la conversación ya no existe");
+  if (!conv) return nada("a conversa já não existe");
   // El sandbox del Laboratorio no pasa por aquí: nada de prueba se relanza.
-  if (conv.isTest) return nada("conversación de prueba");
-  if (!e.despachoActivo) return nada("el despacho al cerebro ya no está configurado");
-  if (!e.agenteEncendido) return nada("el agente está apagado");
-  if (!conv.aiEnabled || conv.handoffAt) return nada("la IA está en pausa o la atiende una persona");
+  if (conv.isTest) return nada("conversa de teste");
+  if (!e.despachoActivo) return nada("o envio ao cérebro já não está configurado");
+  if (!e.agenteEncendido) return nada("o agente está desligado");
+  if (!conv.aiEnabled || conv.handoffAt) return nada("a IA está pausada ou uma pessoa está atendendo");
   if (
     !conv.lastInboundAt ||
     e.ahora.getTime() - conv.lastInboundAt.getTime() > conv.ventanaMs - MARGEN_DE_VENTANA_MS
   ) {
-    return nada("fuera de la ventana del canal");
+    return nada("fora da janela do canal");
   }
-  if (e.pendientes.length === 0) return nada("no queda nada sin contestar");
+  if (e.pendientes.length === 0) return nada("não resta nada sem resposta");
   if (todoEsCierre(e.pendientes, e.ultimaSalida)) {
-    return nada("solo hay cierres («gracias», «ok»): callar estuvo bien");
+    return nada("só há encerramentos («obrigado», «ok»): ficar em silêncio foi certo");
   }
   if (e.relaunchCount >= MAX_RELANZAMIENTOS) return { accion: "traspasar" };
   return { accion: "relanzar", vuelta: e.relaunchCount + 1 };

@@ -70,24 +70,24 @@ const STARTERS: {
 }[] = [
   {
     title: "modelos.inicio.cotizacao",
-    name: "seguimiento_cotizacion",
+    name: "acompanhamento_orcamento",
     category: "UTILITY",
     body: "Olá {{1}}, estou entrando em contato para dar seguimento ao orçamento que enviamos. Ficou alguma dúvida ou quer que a gente revise juntos?",
     examples: ["Ana"],
   },
   {
     title: "modelos.inicio.cita",
-    name: "recordatorio_cita",
+    name: "lembrete_reuniao",
     category: "UTILITY",
     body: "Olá {{1}}, lembramos da sua reunião do dia {{2}} às {{3}}. Se precisar remarcar, responda a esta mensagem.",
     examples: ["Ana", "terça-feira, 14 de outubro", "10:30"],
   },
   {
     title: "modelos.inicio.retomar",
-    name: "retomar_conversacion",
+    name: "retomar_conversa",
     category: "MARKETING",
-    body: "Hola {{1}}, ¿sigues interesado en {{2}}? Esta semana tenemos lugares disponibles. Responde a este mensaje y te ayudamos.",
-    examples: ["Ana", "la limpieza dental"],
+    body: "Olá {{1}}, você ainda tem interesse em {{2}}? Esta semana temos horários disponíveis. Responda a esta mensagem que a gente ajuda.",
+    examples: ["Ana", "a limpeza dental"],
   },
 ];
 
@@ -139,7 +139,7 @@ export function TemplatesClient() {
         if (!silent) {
           setSyncMsg(
             data.updated > 0
-              ? `${data.updated} plantilla(s) actualizada(s)`
+              ? `${data.updated} modelo(s) atualizado(s)`
               : "Tudo em dia"
           );
         }
@@ -149,7 +149,7 @@ export function TemplatesClient() {
         const data = (await res?.json().catch(() => null)) as {
           error?: { message?: string };
         } | null;
-        setSyncMsg(data?.error?.message ?? "No se pudo sincronizar");
+        setSyncMsg(data?.error?.message ?? "Não foi possível sincronizar");
       }
     },
     [refetch]
@@ -168,7 +168,7 @@ export function TemplatesClient() {
       <section className="space-y-3" aria-labelledby="tpl-list-title">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 id="tpl-list-title" className="text-base font-semibold">
-            Tus plantillas
+            Seus modelos
           </h3>
           <div className="flex items-center gap-2">
             <Button
@@ -179,7 +179,7 @@ export function TemplatesClient() {
               title="Consulte na Meta o estado da revisão"
             >
               <RefreshCw className={`h-4 w-4 ${syncing ? "animate-spin" : ""}`} />
-              Actualizar estado
+              Atualizar status
             </Button>
             {!creating && (
               <Button size="sm" onClick={() => setCreating(true)}>
@@ -213,7 +213,7 @@ export function TemplatesClient() {
               action={
                 <Button size="sm" onClick={() => setCreating(true)}>
                   <Plus className="h-4 w-4" />
-                  Crear mi primera plantilla
+                  Criar meu primeiro modelo
                 </Button>
               }
             />
@@ -242,7 +242,7 @@ export function TemplatesClient() {
                   )}
                 >
                   {plantilla.status === "rejected" && plantilla.rejectionReason
-                    ? `Motivo del rechazo: ${plantilla.rejectionReason}. ${STATUS_BADGE.rejected.hint}`
+                    ? `Motivo da recusa: ${plantilla.rejectionReason}. ${STATUS_BADGE.rejected.hint}`
                     : STATUS_BADGE[plantilla.status].hint}
                 </p>
               </li>
@@ -293,7 +293,7 @@ function HowItWorks({ defaultOpen }: { defaultOpen: boolean }) {
         <span className="flex-1">
           <span className="block text-sm font-semibold">{t("modelos.para_que")}</span>
           <span className="block text-xs text-muted-foreground">
-            Son el único mensaje que WhatsApp te deja enviar pasadas 24 horas.
+            São a única mensagem que o WhatsApp deixa enviar depois de 24 horas.
           </span>
         </span>
         <ChevronDown className={cn("h-4 w-4 shrink-0 transition-transform", open && "rotate-180")} />
@@ -301,10 +301,10 @@ function HowItWorks({ defaultOpen }: { defaultOpen: boolean }) {
       {open && (
         <div className="space-y-4 border-t p-4 text-sm">
           <p className="text-muted-foreground">
-            WhatsApp solo te deja escribir con libertad durante las 24 horas
-            que siguen al último mensaje de tu cliente. Pasado ese tiempo —o
-            para escribirle a alguien que nunca te ha escrito— necesitas un
-            mensaje que Meta haya aprobado antes: una plantilla.
+            O WhatsApp só deixa você escrever livremente durante as 24 horas
+            seguintes à última mensagem do seu cliente. Passado esse tempo — ou
+            para escrever para alguém que nunca escreveu para você — é preciso uma
+            mensagem aprovada antes pela Meta: um modelo.
           </p>
           <ol className="grid gap-3 sm:grid-cols-3">
             {steps.map((s, i) => (
@@ -323,7 +323,7 @@ function HowItWorks({ defaultOpen }: { defaultOpen: boolean }) {
             <summary className="cursor-pointer font-medium">Dicas para a Meta aprovar</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-muted-foreground">
               <li>Não comece nem termine a mensagem com uma variável, e não coloque duas variáveis juntas.</li>
-              <li>Di quién escribe y por qué: «Hola {"{{1}}"}, soy Ana de Clínica Sol…».</li>
+              <li>Diga quem escreve e por quê: “Olá {"{{1}}"}, sou a Ana, da Clínica Sol…”.</li>
               <li>Escreva exemplos reais para cada variável: é o que quem revisa vê.</li>
               <li>{t("modelos.utilidade")}</li>
               <li>O idioma escolhido deve ser o do texto.</li>
@@ -365,7 +365,7 @@ function CreateForm({
   const warnings = bodyError ? [] : templateWarnings(body);
   const preview = renderBody(
     body,
-    Array.from({ length: variableCount }, (_, i) => examples[i]?.trim() || `[variable ${i + 1}]`)
+    Array.from({ length: variableCount }, (_, i) => examples[i]?.trim() || `[variável ${i + 1}]`)
   );
 
   function applyStarter(s: (typeof STARTERS)[number]) {
@@ -420,13 +420,13 @@ function CreateForm({
       <CardHeader>
         <CardTitle>{t("modelos.novo")}</CardTitle>
         <CardDescription>
-          Se envía a revisión de Meta al crearla. Mientras la revisan puedes
-          seguir usando el CRM.
+          É enviado para revisão da Meta ao ser criado. Enquanto revisam, você pode
+          continuar usando o CRM.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="space-y-2">
-          <p className="text-xs font-medium text-muted-foreground">Empieza con un ejemplo (opcional)</p>
+          <p className="text-xs font-medium text-muted-foreground">Comece com um exemplo (opcional)</p>
           <div className="flex flex-wrap gap-2">
             {STARTERS.map((s) => (
               <Button key={s.name} type="button" variant="outline" size="sm" onClick={() => applyStarter(s)}>
@@ -438,16 +438,16 @@ function CreateForm({
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="tpl-name">Nombre interno</Label>
+            <Label htmlFor="tpl-name">Nome interno</Label>
             <Input
               id="tpl-name"
-              placeholder="seguimiento_cotizacion"
+              placeholder="acompanhamento_orcamento"
               value={name}
               onChange={(e) => setName(normalizeName(e.target.value))}
               maxLength={60}
             />
             <p className="text-xs text-muted-foreground">
-              Solo minúsculas, números y guion bajo. Tus clientes no lo ven.
+              Só minúsculas, números e sublinhado. Seus clientes não veem isso.
             </p>
           </div>
           <div className="space-y-1.5">
@@ -499,10 +499,10 @@ function CreateForm({
 
         <div className="space-y-1.5">
           <div className="flex items-end justify-between gap-2">
-            <Label htmlFor="tpl-body">Mensaje</Label>
+            <Label htmlFor="tpl-body">Mensagem</Label>
             <Button type="button" variant="ghost" size="sm" onClick={insertVariable}>
               <Plus className="h-3.5 w-3.5" />
-              Insertar variable {`{{${countVariables(body) + 1}}}`}
+              Inserir variável {`{{${countVariables(body) + 1}}}`}
             </Button>
           </div>
           <Textarea
@@ -516,8 +516,8 @@ function CreateForm({
             <p className="text-xs text-destructive">{bodyError}</p>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Las variables se llenan al enviar: {"{{1}}"} puede ser el nombre
-              del cliente, {"{{2}}"} una fecha…
+              As variáveis são preenchidas ao enviar: {"{{1}}"} pode ser o nome
+              do cliente, {"{{2}}"} uma data…
             </p>
           )}
           {warnings.map((w) => (
@@ -532,7 +532,7 @@ function CreateForm({
           <div className="space-y-2">
             <p className="text-sm font-medium">Exemplo de cada variável</p>
             <p className="text-xs text-muted-foreground">
-              Meta los usa para revisar la plantilla. No se envían a tus clientes.
+              A Meta os usa para revisar o modelo. Eles não são enviados aos seus clientes.
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
               {Array.from({ length: variableCount }, (_, i) => (
@@ -542,7 +542,7 @@ function CreateForm({
                   </Label>
                   <Input
                     id={`tpl-example-${i + 1}`}
-                    placeholder={i === 0 ? "Ana" : "p. ej. martes 14"}
+                    placeholder={i === 0 ? "Ana" : "ex.: terça-feira, dia 14"}
                     value={examples[i] ?? ""}
                     onChange={(e) => {
                       const next = [...examples];
@@ -583,7 +583,7 @@ function CreateForm({
         </div>
         <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
           <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          Cuando Meta la apruebe aparecerá en la Bandeja, lista para enviar.
+          Quando a Meta aprovar, ele aparecerá na Caixa de entrada, pronto para enviar.
         </p>
       </CardContent>
     </Card>

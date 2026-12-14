@@ -126,7 +126,7 @@ export function StageManager({
                 variant="ghost"
                 size="icon"
                 disabled={i === 0}
-                aria-label="Subir"
+                aria-label="Mover para cima"
                 onClick={() => void move(s, -1)}
               >
                 <ArrowUp className="h-4 w-4" />
@@ -135,7 +135,7 @@ export function StageManager({
                 variant="ghost"
                 size="icon"
                 disabled={i === sorted.length - 1}
-                aria-label="Descer"
+                aria-label="Mover para baixo"
                 onClick={() => void move(s, 1)}
               >
                 <ArrowDown className="h-4 w-4" />
@@ -147,7 +147,7 @@ export function StageManager({
         {deleting && (
           <div className="mt-4 rounded-md border border-warning-soft bg-warning-tint p-3">
             <p className="text-sm text-warning-text">
-              &quot;{deleting.name}&quot; tiene tarjetas. Elige a dónde moverlas:
+              &quot;{deleting.name}&quot; tem cards. Escolha para onde movê-los:
             </p>
             <div className="mt-2 flex gap-2">
               <select
@@ -170,7 +170,7 @@ export function StageManager({
                 disabled={!moveTo}
                 onClick={() => void remove(deleting, moveTo)}
               >
-                Mover y eliminar
+                Mover e excluir
               </Button>
             </div>
           </div>
@@ -188,13 +188,13 @@ export function StageManager({
             }}
           />
           <Button onClick={() => void add()} disabled={!newName.trim()}>
-            Agregar
+            Adicionar
           </Button>
         </div>
 
         <div className="mt-4 flex justify-end">
           <Button variant="ghost" onClick={onClose}>
-            Cerrar
+            Fechar
           </Button>
         </div>
       </div>

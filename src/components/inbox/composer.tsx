@@ -289,7 +289,7 @@ export function Composer({
   function attachImage(files: File[], origen: "paste" | "drop") {
     if (sending || mediaSending.current) return;
     if (!conversation.composer.media) {
-      setError(`Pegar y arrastrar imágenes está disponible en WhatsApp; ${CHANNEL_LABEL[conversation.channel]} no admite adjuntos.`);
+      setError(`Colar e arrastar imagens está disponível no WhatsApp; ${CHANNEL_LABEL[conversation.channel]} não aceita anexos.`);
       return;
     }
     if (!textoLibre) {
@@ -324,7 +324,7 @@ export function Composer({
     return (
       <div
         role="region"
-        aria-label="Chat: adjuntar imagen"
+        aria-label="Conversa: anexar imagem"
         // 061 — El hilo con su compositor es una tarjeta en escritorio. El
         // fondo (con sus dibujos) es de la tarjeta: hilo y compositor van
         // transparentes encima, así los dibujos no se cortan entre los dos.
@@ -367,7 +367,7 @@ export function Composer({
             className="pointer-events-none absolute inset-2 z-20 flex items-center justify-center rounded-[18px] border-2 border-dashed border-brand bg-brand-tint p-4"
           >
             <p className="rounded-md bg-background px-4 py-3 text-center text-sm font-semibold text-brand-ink shadow-sm">
-              Suelta la imagen para adjuntarla
+              Solte a imagem para anexá-la
             </p>
           </div>
         )}
@@ -383,7 +383,7 @@ export function Composer({
       const data = (await res.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      return data?.error?.message ?? `Error ${res.status}`;
+      return data?.error?.message ?? `Erro ${res.status}`;
     } catch {
       return "Não foi possível conectar ao servidor. O que você ia enviar continua aqui para tentar de novo.";
     }
@@ -564,7 +564,7 @@ export function Composer({
             <span />
           )}
           <p className="font-mono text-[10.5px] tracking-[0.04em] text-text-3">
-            No se envía al cliente
+            Não é enviado ao cliente
           </p>
         </div>
       </div>
@@ -580,9 +580,9 @@ export function Composer({
           <div>
             <p className="font-medium">A janela de 48 horas do TikTok está fechada.</p>
             <p className="opacity-80">
-              TikTok solo deja contestar dentro de las 48 horas siguientes al
-              último mensaje del cliente, y no permite reabrir la conversación.
-              Podrás escribirle cuando vuelva a mandar un mensaje.
+              O TikTok só permite responder dentro das 48 horas seguintes à
+              última mensagem do cliente e não permite reabrir a conversa.
+              Você poderá escrever quando ele enviar uma nova mensagem.
             </p>
           </div>
         </div>
@@ -606,11 +606,11 @@ export function Composer({
         >
           <Clock3 className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.7} />
           <div>
-            <p className="font-medium">La ventana de atención de {canal} está cerrada.</p>
+            <p className="font-medium">A janela de atendimento do {canal} está fechada.</p>
             <p className="opacity-80">
-              {canal} deja contestar hasta 7 días después del último mensaje
-              del cliente, y no tiene plantillas para reabrir la conversación.
-              Podrás escribirle cuando vuelva a mandar un mensaje.
+              O {canal} permite responder até 7 dias depois da última mensagem
+              do cliente e não tem modelos para reabrir a conversa.
+              Você poderá escrever quando ele enviar uma nova mensagem.
             </p>
           </div>
         </div>
@@ -628,9 +628,9 @@ export function Composer({
           <div>
             <p className="font-medium">A janela de 24 horas está fechada.</p>
             <p className="opacity-80">
-              WhatsApp solo permite texto libre dentro de las 24 horas
-              siguientes al último mensaje del cliente. Para retomar la
-              conversación, envía una plantilla aprobada.
+              O WhatsApp só permite texto livre dentro das 24 horas seguintes
+              à última mensagem do cliente. Para retomar a conversa,
+              envie um modelo aprovado.
             </p>
           </div>
         </div>
@@ -662,8 +662,8 @@ export function Composer({
           <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
           <p>
             <span className="font-semibold">Só uma pessoa pode responder.</span>{" "}
-            Pasaron más de 24 horas desde el último mensaje del cliente: {canal}{" "}
-            te deja responder a ti hasta 7 días, al agente ya no.
+            Passaram mais de 24 horas desde a última mensagem do cliente: o {canal}{" "}
+            permite que você responda por até 7 dias, mas o agente já não pode.
           </p>
         </div>
       )}
@@ -723,7 +723,7 @@ export function Composer({
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{file.name}</p>
             <p className="text-xs text-text-3">
-              {formatBytes(file.size)} · el texto de abajo va como pie del adjunto
+              {formatBytes(file.size)} · o texto abaixo vai como legenda do anexo
             </p>
           </div>
           <button
@@ -780,8 +780,8 @@ export function Composer({
           <button
             onClick={() => fileRef.current?.click()}
             disabled={sending}
-            aria-label="Adjuntar archivo"
-            title="Adjuntar imagen, video, audio o documento"
+            aria-label="Anexar arquivo"
+            title="Anexar imagem, vídeo, áudio ou documento"
             className="shrink-0 rounded p-1.5 text-text-3 transition-colors hover:bg-secondary hover:text-foreground"
           >
             <Paperclip className="h-[18px] w-[18px]" strokeWidth={1.7} />
@@ -789,7 +789,7 @@ export function Composer({
         )}
         <textarea
           ref={taRef}
-          placeholder={file ? "Pie del adjunto (opcional)…" : "Escreva uma resposta…"}
+          placeholder={file ? "Legenda do anexo (opcional)…" : "Escreva uma resposta…"}
           value={text}
           rows={1}
           onPaste={(e) => {
@@ -851,8 +851,8 @@ export function Composer({
               setGrabando(true);
             }}
             disabled={sending}
-            aria-label="Grabar nota de voz"
-            title="Grabar nota de voz"
+            aria-label="Gravar nota de voz"
+            title="Gravar nota de voz"
             className={cn(
               "gd5-enviar flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-enviar text-enviar-texto transition-[opacity,transform] hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               sending && "opacity-40"
@@ -885,8 +885,8 @@ export function Composer({
         )}
         <p className="font-mono text-[10.5px] tracking-[0.04em] text-text-3">
           {soloPersona
-            ? `Ventana humana · quedan ${formatRemainingLong(human!.remainingMs)}`
-            : `Ventana abierta · quedan ${formatRemaining(conversation.windowRemainingMs)}`}
+            ? `Janela humana · restam ${formatRemainingLong(human!.remainingMs)}`
+            : `Janela aberta · restam ${formatRemaining(conversation.windowRemainingMs)}`}
         </p>
       </div>
     </div>

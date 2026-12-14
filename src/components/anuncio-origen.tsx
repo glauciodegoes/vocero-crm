@@ -69,7 +69,7 @@ export function AnuncioOrigen({ anuncio }: { anuncio: AnuncioDto }) {
     >
       <p className="flex items-center gap-1.5 text-[13px] font-medium text-info-text">
         <Megaphone className="h-4 w-4 shrink-0" strokeWidth={1.7} />
-        {etiqueta === "Anuncio" ? "Llegó por un anuncio" : "Llegó por una publicación"}
+        {etiqueta === "Anuncio" ? "Chegou por um anúncio" : "Chegou por uma publicação"}
       </p>
 
       <div className="mt-2 flex items-start gap-2.5">
@@ -77,7 +77,7 @@ export function AnuncioOrigen({ anuncio }: { anuncio: AnuncioDto }) {
           // eslint-disable-next-line @next/next/no-img-element -- adjunto privado servido con sesión; no hay host que optimizar
           <img
             src={`/api/media/${anuncio.imageAssetId}`}
-            alt={`Creativo: ${titular}`}
+            alt={`Criativo: ${titular}`}
             loading="lazy"
             onError={() => setImagenRota(true)}
             className="h-14 w-14 shrink-0 rounded border border-info-soft bg-background object-cover"
@@ -97,7 +97,7 @@ export function AnuncioOrigen({ anuncio }: { anuncio: AnuncioDto }) {
 
       <div className="mt-2 space-y-0.5 text-[11px] text-text-3">
         <p>
-          Primer mensaje · {fecha}
+          Primeira mensagem · {fecha}
           {anuncio.mediaType === "video" ? " · com vídeo" : ""}
         </p>
         {anuncio.sourceId && (
@@ -117,7 +117,7 @@ export function AnuncioOrigen({ anuncio }: { anuncio: AnuncioDto }) {
           rel="noopener noreferrer"
           className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brand-text underline underline-offset-2 hover:text-brand"
         >
-          Ver {etiqueta.toLowerCase()}
+          Ver {etiqueta === "Anuncio" ? "anúncio" : "publicação"}
           <ExternalLink className="h-3 w-3" strokeWidth={1.8} />
         </a>
       )}

@@ -100,7 +100,7 @@ export async function sendBusinessMessagingEvent(input: {
   // con un 400 opaco, así que se falla aquí y con el motivo escrito.
   if (!isMetaBusinessMessagingEvent(input.event.eventName)) {
     throw new Error(
-      `"${input.event.eventName}" no está en el catálogo de eventos ` +
+      `"${input.event.eventName}" não está no catálogo de eventos ` +
         `business_messaging de Meta (${META_BUSINESS_MESSAGING_EVENTS.join(", ")})`
     );
   }
@@ -119,7 +119,7 @@ export async function sendBusinessMessagingEvent(input: {
     // 200 con cero recibidos: Meta lo descartó. Se falla para que la fila quede
     // `failed` con el motivo, en vez de un `sent` que miente.
     throw new Error(
-      `Meta respondió 200 pero events_received=${eventsReceived} ` +
+      `A Meta respondeu 200, mas events_received=${eventsReceived} ` +
         `(evento descartado; fbtrace_id: ${res?.fbtrace_id ?? "n/d"})`
     );
   }
@@ -219,7 +219,7 @@ export async function sendWebsiteEvent(input: {
   );
   const eventsReceived = res?.events_received ?? 0;
   if (eventsReceived < 1) {
-    throw new Error(`Meta respondió 200 pero events_received=${eventsReceived} (evento web descartado; fbtrace_id: ${res?.fbtrace_id ?? "n/d"})`);
+    throw new Error(`A Meta respondeu 200, mas events_received=${eventsReceived} (evento web descartado; fbtrace_id: ${res?.fbtrace_id ?? "n/d"})`);
   }
   return { eventsReceived, fbTraceId: res?.fbtrace_id ?? null, raw: res };
 }

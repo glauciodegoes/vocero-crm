@@ -63,9 +63,9 @@ const id = (descripcion: string) => ({ type: "string", description: descripcion 
 const OPERATIVAS: Herramienta[] = [
   {
     name: "whoami",
-    title: "Quién soy",
+    title: "Quem sou",
     description:
-      "Devuelve la organización (negocio) a la que pertenece esta conexión, los permisos de la llave y los límites por minuto. Úsala primero si no sabes de qué negocio son los datos.",
+      "Devolve a organização (negócio) à qual esta conexão pertence, as permissões da chave e os limites por minuto. Use-a primeiro se não souber de qual negócio são os dados.",
     scope: "read",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
@@ -73,17 +73,17 @@ const OPERATIVAS: Herramienta[] = [
   },
   {
     name: "search_contacts",
-    title: "Buscar contactos",
+    title: "Buscar contatos",
     description:
-      "Busca contactos del CRM por nombre (sin importar acentos ni mayúsculas) o por teléfono (al menos 3 dígitos), y opcionalmente por etapa del embudo. Sin `query` lista los más recientes. Cada contacto trae su id, teléfono y etapa.",
+      "Busca contatos do CRM por nome (sem importar acentos nem maiúsculas) ou por telefone (pelo menos 3 dígitos), e opcionalmente por etapa do funil. Sem `query`, lista os mais recentes. Cada contato traz id, telefone e etapa.",
     scope: "read",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "Nombre o parte del teléfono" },
-        stage: { type: "string", description: "Nombre exacto de una etapa (ver list_pipeline_stages)" },
-        includeArchived: { type: "boolean", description: "Incluir contactos archivados" },
-        limit: { type: "integer", minimum: 1, maximum: 200, description: "Máximo de resultados (por defecto 50)" },
+        query: { type: "string", description: "Nome ou parte do telefone" },
+        stage: { type: "string", description: "Nome exato de uma etapa (veja list_pipeline_stages)" },
+        includeArchived: { type: "boolean", description: "Incluir contatos arquivados" },
+        limit: { type: "integer", minimum: 1, maximum: 200, description: "Máximo de resultados (padrão 50)" },
       },
       additionalProperties: false,
     },
@@ -98,13 +98,13 @@ const OPERATIVAS: Herramienta[] = [
   },
   {
     name: "get_contact",
-    title: "Ver contacto",
+    title: "Ver contato",
     description:
-      "Ficha completa de un contacto: datos, notas, etapa del embudo, el id de su lead (para move_lead) y el anuncio del que llegó, si lo hay.",
+      "Ficha completa de um contato: dados, notas, etapa do funil, o id do lead dele (para move_lead) e o anúncio de onde ele veio, se houver.",
     scope: "read",
     inputSchema: {
       type: "object",
-      properties: { contactId: id("Id del contacto (empieza con ct_)") },
+      properties: { contactId: id("Id do contato (começa com ct_)") },
       required: ["contactId"],
       additionalProperties: false,
     },
@@ -113,18 +113,18 @@ const OPERATIVAS: Herramienta[] = [
   },
   {
     name: "create_contact",
-    title: "Crear contacto",
+    title: "Criar contato",
     description:
-      "Da de alta un contacto nuevo y su lead en el embudo. No le escribe al cliente. El teléfono va en dígitos con código de país (México: 52 + 10 dígitos).",
+      "Cadastra um contato novo e o lead dele no funil. Não escreve para o cliente. O telefone vai em dígitos com código do país (Brasil: 55 + DDD + número).",
     scope: "operate",
     inputSchema: {
       type: "object",
       properties: {
         name: { type: "string", maxLength: 120 },
-        phone: { type: "string", pattern: "^\\d{7,15}$", description: "Solo dígitos con código de país, p. ej. 5215512345678" },
+        phone: { type: "string", pattern: "^\\d{7,15}$", description: "Só dígitos com código do país, ex.: 5511999999999" },
         notes: { type: "string", maxLength: 4000 },
-        source: { type: "string", enum: ["anuncio", "organico", "referido", "conocido", "otro"], description: "De dónde llegó" },
-        stageId: { type: "string", description: "Etapa inicial (ver list_pipeline_stages); por defecto la primera" },
+        source: { type: "string", enum: ["anuncio", "organico", "referido", "conocido", "otro"], description: "De onde ele veio" },
+        stageId: { type: "string", description: "Etapa inicial (veja list_pipeline_stages); por padrão, a primeira" },
       },
       required: ["name", "phone"],
       additionalProperties: false,
@@ -139,18 +139,18 @@ const OPERATIVAS: Herramienta[] = [
   },
   {
     name: "update_contact",
-    title: "Editar contacto",
+    title: "Editar contato",
     description:
-      "Cambia el nombre o las notas de un contacto, lo archiva o desarchiva, o pausa/reanuda la IA para él (aiPaused). Solo se tocan los campos que mandes.",
+      "Altera o nome ou as notas de um contato, arquiva ou desarquiva, ou pausa/retoma a IA para ele (aiPaused). Só os campos que você enviar são alterados.",
     scope: "operate",
     inputSchema: {
       type: "object",
       properties: {
-        contactId: id("Id del contacto"),
+        contactId: id("Id do contato"),
         name: { type: "string", maxLength: 120 },
-        notes: { type: ["string", "null"], maxLength: 4000, description: "Reemplaza las notas; null las borra" },
+        notes: { type: ["string", "null"], maxLength: 4000, description: "Substitui as notas; null as apaga" },
         archived: { type: "boolean" },
-        aiPaused: { type: "boolean", description: "true: la IA deja de contestarle; false: vuelve a contestarle" },
+        aiPaused: { type: "boolean", description: "true: a IA para de responder para ele; false: volta a responder" },
       },
       required: ["contactId"],
       additionalProperties: false,
@@ -166,17 +166,17 @@ const OPERATIVAS: Herramienta[] = [
   },
   {
     name: "list_conversations",
-    title: "Listar conversaciones",
+    title: "Listar conversas",
     description:
-      "Conversaciones del negocio, la más reciente primero, con el contacto, la etapa, si la ventana de 24 h está abierta y si la IA está activa. Filtra por contacto con contactId. Con esperando=true, solo los clientes que esperan a una persona (la IA pasó la conversación al equipo o está en pausa, el último mensaje es del cliente y nadie del equipo le ha contestado), del que más lleva al que menos, con espera.desde y minutosEsperando.",
+      "Conversas do negócio, a mais recente primeiro, com o contato, a etapa, se a janela de 24 h está aberta e se a IA está ativa. Filtre por contato com contactId. Com esperando=true, só os clientes que esperam uma pessoa (a IA passou a conversa para a equipe ou está pausada, a última mensagem é do cliente e ninguém da equipe respondeu), de quem espera há mais tempo para quem espera há menos, com espera.desde e minutosEsperando.",
     scope: "read",
     inputSchema: {
       type: "object",
       properties: {
-        contactId: id("Solo las de este contacto"),
-        esperando: { type: "boolean", description: "true: solo las que esperan a una persona, la que más lleva primero" },
-        since: { type: "string", format: "date-time", description: "Solo las que cambiaron después de esta fecha-hora ISO" },
-        limit: { type: "integer", minimum: 1, maximum: 200, description: "Máximo de resultados (por defecto 30)" },
+        contactId: id("Só as deste contato"),
+        esperando: { type: "boolean", description: "true: só as que esperam uma pessoa, quem espera há mais tempo primeiro" },
+        since: { type: "string", format: "date-time", description: "Só as que mudaram depois desta data-hora ISO" },
+        limit: { type: "integer", minimum: 1, maximum: 200, description: "Máximo de resultados (padrão 30)" },
       },
       additionalProperties: false,
     },
@@ -196,16 +196,16 @@ const OPERATIVAS: Herramienta[] = [
   },
   {
     name: "read_conversation",
-    title: "Leer conversación",
+    title: "Ler conversa",
     description:
-      "Los últimos mensajes de una conversación (del cliente, del equipo y de la IA), del más viejo al más nuevo. Para contestarle al cliente, la persona lo hace desde la Bandeja del CRM.",
+      "As últimas mensagens de uma conversa (do cliente, da equipe e da IA), da mais antiga para a mais nova. Para responder ao cliente, a pessoa faz isso pela Caixa de entrada do CRM.",
     scope: "read",
     inputSchema: {
       type: "object",
       properties: {
-        conversationId: id("Id de la conversación (empieza con cv_)"),
-        since: { type: "string", format: "date-time", description: "Solo los posteriores a esta fecha-hora ISO" },
-        limit: { type: "integer", minimum: 1, maximum: 500, description: "Cuántos de los últimos mensajes (por defecto 50)" },
+        conversationId: id("Id da conversa (começa com cv_)"),
+        since: { type: "string", format: "date-time", description: "Só as posteriores a esta data-hora ISO" },
+        limit: { type: "integer", minimum: 1, maximum: 500, description: "Quantas das últimas mensagens (padrão 50)" },
       },
       required: ["conversationId"],
       additionalProperties: false,
@@ -223,11 +223,11 @@ const OPERATIVAS: Herramienta[] = [
   {
     name: "list_notes",
     title: "Ver notas internas",
-    description: "Notas internas del equipo en una conversación. El cliente no las ve.",
+    description: "Notas internas da equipe em uma conversa. O cliente não as vê.",
     scope: "read",
     inputSchema: {
       type: "object",
-      properties: { conversationId: id("Id de la conversación") },
+      properties: { conversationId: id("Id da conversa") },
       required: ["conversationId"],
       additionalProperties: false,
     },
@@ -236,12 +236,12 @@ const OPERATIVAS: Herramienta[] = [
   },
   {
     name: "add_note",
-    title: "Escribir nota interna",
-    description: "Deja una nota interna en una conversación para el equipo. El cliente no la ve.",
+    title: "Escrever nota interna",
+    description: "Deixa uma nota interna em uma conversa para a equipe. O cliente não a vê.",
     scope: "operate",
     inputSchema: {
       type: "object",
-      properties: { conversationId: id("Id de la conversación"), text: { type: "string", minLength: 1 } },
+      properties: { conversationId: id("Id da conversa"), text: { type: "string", minLength: 1 } },
       required: ["conversationId", "text"],
       additionalProperties: false,
     },
@@ -256,8 +256,8 @@ const OPERATIVAS: Herramienta[] = [
   },
   {
     name: "list_pipeline_stages",
-    title: "Etapas del embudo",
-    description: "Las etapas del embudo de ventas, en orden, con su id (para move_lead y create_contact) y su tipo (kind: open, won o lost).",
+    title: "Etapas do funil",
+    description: "As etapas do funil de vendas, em ordem, com o id (para move_lead e create_contact) e o tipo (kind: open, won ou lost).",
     scope: "read",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
@@ -267,17 +267,17 @@ const OPERATIVAS: Herramienta[] = [
     name: "move_lead",
     title: "Mover lead de etapa",
     description:
-      "Mueve el lead de un contacto a otra etapa del embudo, o cambia su monto y prioridad. El leadId sale de get_contact. Si la etapa es de tipo perdida, manda lossReason.",
+      "Move o lead de um contato para outra etapa do funil, ou altera o valor e a prioridade dele. O leadId vem de get_contact. Se a etapa for do tipo perdida, envie lossReason.",
     scope: "operate",
     inputSchema: {
       type: "object",
       properties: {
-        leadId: id("Id del lead (campo lead.id de get_contact)"),
-        stageId: { type: "string", description: "Etapa destino (ver list_pipeline_stages)" },
+        leadId: id("Id do lead (campo lead.id de get_contact)"),
+        stageId: { type: "string", description: "Etapa destino (veja list_pipeline_stages)" },
         lossReason: { type: "string", enum: ["precio", "no_es_perfil", "sin_presupuesto", "eligio_otro", "nunca_contesto", "otro"] },
         lossNote: { type: "string", maxLength: 500 },
-        amountCents: { type: ["integer", "null"], minimum: 0, description: "Monto en centavos (MXN 1,500.00 = 150000)" },
-        currency: { type: ["string", "null"], minLength: 3, maxLength: 3, description: "Código ISO, p. ej. MXN" },
+        amountCents: { type: ["integer", "null"], minimum: 0, description: "Valor em centavos (R$ 1.500,00 = 150000)" },
+        currency: { type: ["string", "null"], minLength: 3, maxLength: 3, description: "Código ISO, ex.: BRL" },
         priority: { type: ["string", "null"], enum: ["alta", "media", "baja", null] },
       },
       required: ["leadId"],
@@ -294,14 +294,14 @@ const OPERATIVAS: Herramienta[] = [
   },
   {
     name: "list_bookings",
-    title: "Ver citas",
-    description: "Citas y horarios bloqueados entre dos fechas (AAAA-MM-DD, días del negocio, inclusivos, máximo 92 días). Sin fechas, las últimas 200. Trae también la zona horaria y el horario del negocio.",
+    title: "Ver agendamentos",
+    description: "Agendamentos e horários bloqueados entre duas datas (AAAA-MM-DD, dias do negócio, inclusivos, máximo de 92 dias). Sem datas, os últimos 200. Traz também o fuso horário e o horário do negócio.",
     scope: "read",
     inputSchema: {
       type: "object",
       properties: {
-        from: { type: "string", format: "date", description: "Desde, AAAA-MM-DD" },
-        to: { type: "string", format: "date", description: "Hasta, AAAA-MM-DD" },
+        from: { type: "string", format: "date", description: "De, AAAA-MM-DD" },
+        to: { type: "string", format: "date", description: "Até, AAAA-MM-DD" },
       },
       additionalProperties: false,
     },
@@ -310,16 +310,16 @@ const OPERATIVAS: Herramienta[] = [
   },
   {
     name: "book_appointment",
-    title: "Agendar cita",
+    title: "Agendar reunião",
     description:
-      "Agenda una cita con un contacto en la agenda del negocio. startUtc es fecha-hora ISO en UTC (convierte desde la zona del negocio). Falla si el horario no está disponible. Solo si la agenda está encendida en esta instancia.",
+      "Agenda uma reunião com um contato na agenda do negócio. startUtc é data-hora ISO em UTC (converta a partir do fuso do negócio). Falha se o horário não estiver disponível. Só se a agenda estiver ligada nesta instância.",
     scope: "operate",
     inputSchema: {
       type: "object",
       properties: {
-        contactId: id("Id del contacto"),
-        startUtc: { type: "string", format: "date-time", description: "Inicio en UTC, p. ej. 2026-11-10T17:00:00Z" },
-        conversationId: { type: "string", description: "Conversación a la que se liga (opcional)" },
+        contactId: id("Id do contato"),
+        startUtc: { type: "string", format: "date-time", description: "Início em UTC, ex.: 2026-11-10T17:00:00Z" },
+        conversationId: { type: "string", description: "Conversa à qual ele é ligado (opcional)" },
         notes: { type: "string" },
       },
       required: ["contactId", "startUtc"],
@@ -335,13 +335,13 @@ const OPERATIVAS: Herramienta[] = [
   },
   {
     name: "block_time",
-    title: "Bloquear horario",
-    description: "Bloquea un horario en la agenda para que nadie (ni la IA) agende ahí.",
+    title: "Bloquear horário",
+    description: "Bloqueia um horário na agenda para que ninguém (nem a IA) agende ali.",
     scope: "operate",
     inputSchema: {
       type: "object",
       properties: {
-        startUtc: { type: "string", format: "date-time", description: "Inicio en UTC" },
+        startUtc: { type: "string", format: "date-time", description: "Início em UTC" },
         durationMinutes: { type: "integer", minimum: 5, maximum: 600 },
         notes: { type: "string" },
       },

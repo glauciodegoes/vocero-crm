@@ -99,7 +99,7 @@ export function BlockDialog({
             {t("agenda.bloquear_horario")}
           </h3>
           <p className="mt-1 text-sm text-text-3">
-            Para compromisos que viven fuera del CRM: ese tiempo deja de ofrecerse.
+            Para compromissos fora do CRM: esse horário deixa de ser oferecido.
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export function BlockDialog({
             <Input id="bloqueo-dia" type="date" required value={day} onChange={(e) => setDay(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="bloqueo-hora">Hora</Label>
+            <Label htmlFor="bloqueo-hora">Horário</Label>
             <Input
               id="bloqueo-hora"
               type="time"
@@ -148,7 +148,7 @@ export function BlockDialog({
           />
         </div>
 
-        <p className="text-xs text-text-3">Hora de la zona del negocio ({timezone}).</p>
+        <p className="text-xs text-text-3">Horário no fuso do negócio ({timezone}).</p>
 
         {error && (
           <p role="alert" className="text-sm text-danger-text">

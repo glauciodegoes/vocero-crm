@@ -44,7 +44,7 @@ export function QuickReplyMenu({
       className="absolute bottom-full left-2 right-2 z-30 mb-2 max-h-[min(320px,50dvh)] overflow-hidden rounded-xl border border-border-strong bg-popover text-popover-foreground shadow-xl"
     >
       <p className="border-b px-3 py-2 font-mono text-[10.5px] uppercase tracking-[0.08em] text-text-3">
-        Respuestas rápidas
+        Respostas rápidas
       </p>
       {vacio ? (
         <div className="space-y-1 px-3 py-3 text-sm">
@@ -55,7 +55,7 @@ export function QuickReplyMenu({
               className="text-[13px] font-semibold text-brand-ink hover:underline"
               onMouseDown={(e) => e.preventDefault()}
             >
-              Crearlas en Ajustes →
+              Criá-las em Configurações →
             </Link>
           )}
         </div>

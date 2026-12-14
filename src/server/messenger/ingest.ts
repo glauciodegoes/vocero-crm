@@ -234,7 +234,7 @@ async function ingestAll(
     if (!creds) {
       console.warn(
         `[messenger] evento para una cuenta desconocida (${evt.routeKey}): ` +
-          "guarda la conexión en Configuración → Messenger para recibir mensajes"
+          "salve a conexão em Configurações → Messenger para receber mensagens"
       );
       continue;
     }

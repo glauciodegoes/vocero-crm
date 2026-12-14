@@ -52,7 +52,7 @@ export function AmountDialog({
         <p className="mt-0.5 text-xs text-text-3">{leadName}</p>
 
         <label className="mt-3 block text-xs font-medium" htmlFor="monto">
-          Cuánto vale este trato ({currency})
+          Quanto vale este negócio ({currency})
         </label>
         <Input
           id="monto"
@@ -60,23 +60,23 @@ export function AmountDialog({
           inputMode="decimal"
           autoFocus
           onChange={(e) => setTexto(e.target.value)}
-          placeholder="12,500.00"
+          placeholder="12.500,00"
           className="mt-1"
         />
         {invalido ? (
           <p className="mt-1 text-xs text-danger-text">
-            No reconozco ese número. Escríbelo como 12500 o 12,500.00
+            Não reconheci esse número. Escreva como 12500 ou 12.500,00
           </p>
         ) : (
           <p className="mt-1 text-xs text-text-3">
             {parsed === null
               ? "Deixe vazio para remover o valor."
-              : `Se guardará como ${formatMoneyCents(parsed, currency)}`}
+              : `Será salvo como ${formatMoneyCents(parsed, currency)}`}
           </p>
         )}
 
         <div className="mt-4">
-          <p className="text-xs font-medium">Prioridad</p>
+          <p className="text-xs font-medium">Prioridade</p>
           <div className="mt-1.5">
             <PriorityPicker value={priority} onChange={onPriorityChange} />
           </div>
@@ -87,7 +87,7 @@ export function AmountDialog({
             Cancelar
           </Button>
           <Button disabled={invalido} onClick={() => onSave(parsed)}>
-            Guardar
+            Salvar
           </Button>
         </div>
       </div>

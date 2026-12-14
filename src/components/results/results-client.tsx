@@ -46,7 +46,7 @@ async function cargar<T>(
     set(() => ({
       data: null,
       loading: false,
-      error: body?.error?.message ?? "No se pudo calcular este bloque.",
+      error: body?.error?.message ?? "Não foi possível calcular este bloco.",
     }));
     return;
   }
@@ -101,7 +101,7 @@ export function ResultsClient({
         <div className="min-w-0">
           <h2 className="text-[17px] font-bold tracking-tight">Resultados</h2>
           <p className="text-xs text-text-3">
-            Vendas, o trabalho do agente, de onde chegam e o que está caindo.
+            Vendas, o trabalho do agente, de onde chegam e o que está escapando.
           </p>
           <p className="text-[11px] text-text-3">
             {rotuloFluxoPeriodo(timezone)} · {UNIVERSO_TEXTO} Cada bloco diz

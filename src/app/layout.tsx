@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
 import localFont from "next/font/local";
 import { accentCssVariables, DEFAULT_BRANDING } from "@/lib/branding";
 import { faviconHref } from "@/lib/favicon";
@@ -10,7 +9,7 @@ import { aparienciaActual } from "@/server/apariencia";
 import { getBranding } from "@/server/branding";
 import { enabledChannels } from "@/server/channels/enabled";
 import { productName } from "@/lib/channels";
-import { esIdioma, IDIOMA_COOKIE, IDIOMA_PADRAO } from "@/lib/idioma";
+import { IDIOMA_PADRAO } from "@/lib/idioma";
 import { ProveedorIdioma } from "@/i18n/context";
 import "./globals.css";
 
@@ -86,7 +85,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const producto = productName([...enabledChannels()]);
   return {
     title: `${branding.name} — ${producto}`,
-    description: `${producto} con agente de IA y Laboratorio de auto-evaluación`,
+    description: `${producto} com agente de IA e Laboratório de autoavaliação`,
     // El `?v=` cambia con la marca: los navegadores guardan el favicon con una
     // insistencia notable y, sin eso, el logo nuevo tarda días en aparecer.
     icons: {
@@ -109,8 +108,8 @@ export default async function RootLayout({
   const branding = await getBranding().catch(() => DEFAULT_BRANDING);
   // 062 · D6 — La apariencia (tema, letra, tamaño y densidad) se resuelve en
   // el servidor: el primer pintado ya la trae, sin parpadeo.
-  const idiomaCookie = (await cookies()).get(IDIOMA_COOKIE)?.value;
-  const idiomaDoCookie = esIdioma(idiomaCookie) ? idiomaCookie : IDIOMA_PADRAO;
+  // GD5: experiência travada em português brasileiro, mesmo com cookie antigo.
+  const idiomaDoCookie = IDIOMA_PADRAO;
   const { apariencia } = await aparienciaActual().catch(() => ({
     apariencia: { tema: "menta", letra: "manrope", tamano: "normal", densidad: "normal" } as const,
   }));

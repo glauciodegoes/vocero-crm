@@ -10,6 +10,6 @@ type Params = { params: Promise<{ id: string }> };
 export const DELETE = withApiSettingsAuth(async (session, _req: Request, ctx: Params) => {
   const { id } = await ctx.params;
   const ok = await revocarLlave(session.organizationId, id);
-  if (!ok) return apiError(404, "not_found", "Llave no encontrada");
+  if (!ok) return apiError(404, "not_found", "Chave não encontrada");
   return Response.json({ revoked: true });
 });

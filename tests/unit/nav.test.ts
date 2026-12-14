@@ -18,7 +18,7 @@ const labels = (groups: { items: { label: string }[] }[]) =>
 describe("barra lateral agrupada", () => {
   it("con todo apagado y como miembro: Trabajo, Agente y Resultados", () => {
     const groups = appNavGroups({ role: "member" });
-    expect(groups.map((g) => g.title)).toEqual(["Trabajo", "Agente", undefined]);
+    expect(groups.map((g) => g.title)).toEqual(["Trabalho", "Agente", undefined]);
     expect(labels(groups)).toEqual([
       ["Caixa de entrada", "Pipeline", "Contatos"],
       ["Agente", "Laboratório"],
@@ -72,11 +72,11 @@ describe("ajustes en tres secciones", () => {
 
   it("con todo apagado: Canais, Agente y Negocio con lo mínimo", () => {
     const sections = settingsSections({});
-    expect(sections.map((s) => s.title)).toEqual(["Canais", "Agente", "Negocio"]);
+    expect(sections.map((s) => s.title)).toEqual(["Canais", "Agente", "Negócio"]);
     expect(links(sections)).toEqual({
       Canais: ["WhatsApp"],
       Agente: ["IA"],
-      Negocio: ["Marca", "Aparência", "Modelos", "Respostas rápidas", "Equipe"],
+      Negócio: ["Marca", "Aparência", "Modelos", "Respostas rápidas", "Equipe"],
     });
   });
 
@@ -85,7 +85,7 @@ describe("ajustes en tres secciones", () => {
     expect(links(settingsSections({ messenger: true }))).toEqual({
       Canais: ["Estado", "WhatsApp", "Messenger"],
       Agente: ["IA"],
-      Negocio: ["Marca", "Aparência", "Modelos", "Respostas rápidas", "Equipe"],
+      Negócio: ["Marca", "Aparência", "Modelos", "Respostas rápidas", "Equipe"],
     });
     expect(links(settingsSections({ instagram: true })).Canais).toEqual([
       "Estado",
@@ -98,12 +98,12 @@ describe("ajustes en tres secciones", () => {
     expect(links(settingsSections({ agenda: true }))).toEqual({
       Canais: ["WhatsApp"],
       Agente: ["IA", "Agenda"],
-      Negocio: ["Marca", "Aparência", "Modelos", "Respostas rápidas", "Equipe"],
+      Negócio: ["Marca", "Aparência", "Modelos", "Respostas rápidas", "Equipe"],
     });
     expect(links(settingsSections({ atribucion: true }))).toEqual({
       Canais: ["WhatsApp"],
       Agente: ["IA"],
-      Negocio: ["Marca", "Aparência", "Modelos", "Respostas rápidas", "Equipe", "Anúncios"],
+      Negócio: ["Marca", "Aparência", "Modelos", "Respostas rápidas", "Equipe", "Anúncios"],
     });
   });
 

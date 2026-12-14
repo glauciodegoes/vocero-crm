@@ -78,15 +78,15 @@ export function ResultadosMensajes({
 
   return (
     <section aria-label="Mensagens encontradas" data-resultados-mensajes>
-      <TituloSeccion>Mensajes</TituloSeccion>
+      <TituloSeccion>Mensagens</TituloSeccion>
       {estado.fase === "cargando" ? (
         <p className="px-4 py-3 text-xs text-text-3">Buscando nas mensagens…</p>
       ) : estado.fase === "error" ? (
         <p role="alert" className="px-4 py-3 text-xs text-danger-text">
-          No se pudo buscar en los mensajes. Intenta de nuevo.
+          Não foi possível buscar nas mensagens. Tente de novo.
         </p>
       ) : estado.resultados.length === 0 ? (
-        <p className="px-4 py-3 text-xs text-text-3">Ningún mensaje contiene «{estado.q}».</p>
+        <p className="px-4 py-3 text-xs text-text-3">Nenhuma mensagem contém «{estado.q}».</p>
       ) : (
         <ul>
           {estado.resultados.map((r) => (
@@ -109,7 +109,7 @@ export function ResultadosMensajes({
                     </span>
                   </span>
                   <span className="mt-0.5 line-clamp-2 break-words text-[13px] text-text-2">
-                    {r.direction === "out" && <span className="text-text-3">Tú: </span>}
+                    {r.direction === "out" && <span className="text-text-3">Você: </span>}
                     {fragmentoConCoincidencia(r.texto, estado.q).map((t, i) =>
                       t.coincide ? (
                         <mark key={i} className="rounded-[3px] bg-brand-tint font-semibold text-foreground">
@@ -126,7 +126,7 @@ export function ResultadosMensajes({
           ))}
           {estado.resultados.length >= BUSQUEDA_MAX_RESULTADOS && (
             <li className="px-4 py-2.5 text-[11.5px] text-text-3">
-              Se muestran los {BUSQUEDA_MAX_RESULTADOS} más recientes. Escribe algo más preciso para afinar.
+              Mostrando as {BUSQUEDA_MAX_RESULTADOS} mais recentes. Escreva algo mais preciso para refinar.
             </li>
           )}
         </ul>

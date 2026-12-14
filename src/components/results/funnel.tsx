@@ -48,7 +48,7 @@ export function Funnel({ steps }: { steps: FunnelStepDto[] }) {
             </div>
             {siguiente && step.advanceRate && step.reached > 0 && (
               <p className="mt-1 text-[11px] text-text-3">
-                pasan a {siguiente.name}:{" "}
+                avançam para {siguiente.name}:{" "}
                 <Rate rate={step.advanceRate} unit="prospects" className="text-[11px]" />
               </p>
             )}

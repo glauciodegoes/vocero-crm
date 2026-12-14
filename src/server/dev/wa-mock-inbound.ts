@@ -58,7 +58,7 @@ function applyMockContent(
   input: { text?: string } & MockMediaInput & MockButtonInput
 ): void {
   if (type === "text") {
-    message.text = { body: input.text ?? "hola" };
+    message.text = { body: input.text ?? "olá" };
   } else if (type === "reaction") {
     message.reaction = {
       message_id: input.reaction?.messageId ?? "wamid.mock.desconocido",
@@ -66,24 +66,24 @@ function applyMockContent(
     };
   } else if (type === "button") {
     // Como lo manda Meta: `context` apunta a la plantilla que traía el botón.
-    const text = input.button?.text ?? input.text ?? "Sí";
+    const text = input.button?.text ?? input.text ?? "Sim";
     message.context = { from: "5215500000000", id: `wamid.mock.tpl.${nextN()}` };
     message.button = { payload: input.button?.payload ?? text, text };
   } else if (type === "interactive") {
     message.context = { from: "5215500000000", id: `wamid.mock.int.${nextN()}` };
     message.interactive = input.interactive ?? {
       type: "button_reply",
-      button_reply: { id: "btn_mock", title: input.text ?? "Sí" },
+      button_reply: { id: "btn_mock", title: input.text ?? "Sim" },
     };
   } else if (type === "location") {
     message.location = input.location ?? {
-      latitude: 21.019,
-      longitude: -101.257,
-      name: "Oficina",
+      latitude: -23.5505,
+      longitude: -46.6333,
+      name: "Escritório",
     };
   } else if (type === "contacts") {
     message.contacts = input.contacts ?? [
-      { name: { formatted_name: "Luis Gómez", first_name: "Luis" } },
+      { name: { formatted_name: "Luís Gomes", first_name: "Luís" } },
     ];
   } else if (MOCK_BINARY_TYPES.has(type)) {
     const media: Record<string, unknown> = {
@@ -156,9 +156,9 @@ export function buildInboundPayload(input: {
     message.referral = {
       source_type: "ad",
       source_id: input.adSourceId ?? "1200000000000",
-      source_url: "https://fb.me/anuncio-de-prueba",
-      headline: input.adHeadline ?? "Anuncio de prueba",
-      body: "Escríbenos por WhatsApp",
+      source_url: "https://fb.me/anuncio-de-teste",
+      headline: input.adHeadline ?? "Anúncio de teste",
+      body: "Fale conosco pelo WhatsApp",
       media_type: "image",
       ...(input.ctwaClid ? { ctwa_clid: input.ctwaClid } : {}),
     };
@@ -294,8 +294,8 @@ export function buildStatusPayload(input: {
                         errors: [
                           {
                             code: input.errorCode,
-                            title: input.errorMessage ?? "Error de envío",
-                            message: input.errorMessage ?? "Error de envío",
+                            title: input.errorMessage ?? "Erro de envio",
+                            message: input.errorMessage ?? "Erro de envio",
                           },
                         ],
                       }

@@ -42,9 +42,9 @@ export function ForwardDialog({
   const candidates = conversations.filter(
     (c) => (!adjunto || c.composer.media) && c.id !== message.conversationId
   );
-  const q = query.trim().toLocaleLowerCase("es");
+  const q = query.trim().toLocaleLowerCase("pt-BR");
   const targets = candidates.filter((c) =>
-    `${c.contact.name} ${c.contact.phone ?? ""}`.toLocaleLowerCase("es").includes(q)
+    `${c.contact.name} ${c.contact.phone ?? ""}`.toLocaleLowerCase("pt-BR").includes(q)
   );
   const selected = candidates.find((c) => c.id === targetId);
   const canSend = Boolean(selected?.windowOpen);
@@ -129,7 +129,7 @@ export function ForwardDialog({
         )}
         {conPie && (
           <label className="mb-3 block text-xs text-text-2">
-            Pie (opcional)
+            Legenda (opcional)
             <textarea
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
@@ -141,12 +141,12 @@ export function ForwardDialog({
           </label>
         )}
         <label className="mb-2 block text-xs text-text-2">
-          Buscar destinatario
+          Buscar destinatário
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             disabled={sending}
-            placeholder="Nombre o teléfono"
+            placeholder="Nome ou telefone"
             className="mt-1"
           />
         </label>
@@ -204,9 +204,9 @@ export function ForwardDialog({
             onClick={() => void send()}
           >
             {sending
-              ? "Reenviando…"
+              ? "Reencaminhando…"
               : selected
-                ? `Reenviar a ${selected.contact.name}`
+                ? `Reencaminhar para ${selected.contact.name}`
                 : "Escolha para quem"}
           </Button>
         </div>

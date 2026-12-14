@@ -152,7 +152,7 @@ export async function createSessionBooking(input: {
       )
       .limit(1);
     const conv = rows[0];
-    if (!conv) throw new BookingError("not_found", "Conversación no encontrada");
+    if (!conv) throw new BookingError("not_found", "Conversa não encontrada");
     isTest = conv.isTest;
     contactId = contactId ?? conv.contactId;
   }
@@ -172,7 +172,7 @@ export async function createSessionBooking(input: {
   ) {
     throw new BookingError(
       "link_unavailable",
-      "No hay un enlace de videollamada válido configurado: la reunión no puede confirmarse"
+      "Não há um link de videochamada válido configurado: a reunião não pode ser confirmada"
     );
   }
 
@@ -228,13 +228,13 @@ export async function createSessionBooking(input: {
       if (activas.some((a) => a.scheduledAt.getTime() === instante)) {
         throw new BookingError(
           "already_booked",
-          "Esa reunión ya está agendada en ese horario"
+          "Essa reunião já está agendada nesse horário"
         );
       }
       if (activas.length > 0) {
         throw new BookingError(
           "ambiguous",
-          "El contacto ya tiene una reunión activa en otro horario: ¿quiere reagendarla o es una reunión adicional?"
+          "O contato já tem uma reunião ativa em outro horário: você quer reagendá-la ou é uma reunião adicional?"
         );
       }
     }
@@ -394,13 +394,13 @@ export async function rescheduleBooking(input: {
     if (estado === "ocupado") {
       throw new BookingError(
         "calendar_conflict",
-        "El calendario del dueño ya tiene otro compromiso en ese horario"
+        "O calendário do dono já tem outro compromisso nesse horário"
       );
     }
     if (estado === "indisponible") {
       throw new BookingError(
         "calendar_unavailable",
-        "No se pudo verificar el calendario; la reunión sigue en su horario original"
+        "Não foi possível verificar o calendário; a reunião continua no horário original"
       );
     }
     try {
@@ -414,7 +414,7 @@ export async function rescheduleBooking(input: {
       console.warn(`[agenda] no se pudo mover la reunión en ${connectorId}: ${err}`);
       throw new BookingError(
         "calendar_unavailable",
-        "No se pudo actualizar el calendario; la reunión sigue en su horario original"
+        "Não foi possível atualizar o calendário; a reunião continua no horário original"
       );
     }
   }
@@ -484,7 +484,7 @@ export async function rescheduleForConversation(input: {
     )
     .limit(1);
   const conv = convRows[0];
-  if (!conv) throw new BookingError("not_found", "Conversación no encontrada");
+  if (!conv) throw new BookingError("not_found", "Conversa não encontrada");
 
   // Mismas reglas que al crear: el instante nuevo tiene que haberse ofrecido.
   const offers = await getOffers(input.organizationId, input.conversationId);
@@ -517,12 +517,12 @@ export async function rescheduleForConversation(input: {
   if (input.bookingId) {
     target = rows.find((r) => r.id === input.bookingId);
     if (!target) {
-      throw new BookingError("not_found", "Esa cita no está activa para este contacto");
+      throw new BookingError("not_found", "Esse agendamento não está ativo para este contato");
     }
   } else if (rows.length > 1) {
     throw new BookingError(
       "ambiguous",
-      "Hay más de una cita activa: indique cuál reagendar",
+      "Há mais de um agendamento ativo: indique qual reagendar",
       []
     );
   }
@@ -562,7 +562,7 @@ export async function listActiveForConversation(input: {
     )
     .limit(1);
   const conv = convRows[0];
-  if (!conv) throw new BookingError("not_found", "Conversación no encontrada");
+  if (!conv) throw new BookingError("not_found", "Conversa não encontrada");
 
   const rows = await db
     .select()
@@ -611,7 +611,7 @@ export async function cancelForConversation(input: {
   if (input.confirmation !== true) {
     throw new BookingError(
       "confirmation_required",
-      "Se requiere confirmación explícita del cliente para cancelar"
+      "É necessária a confirmação explícita do cliente para cancelar"
     );
   }
   const db = getDb();
@@ -628,7 +628,7 @@ export async function cancelForConversation(input: {
     )
     .limit(1);
   const conv = convRows[0];
-  if (!conv) throw new BookingError("not_found", "Conversación no encontrada");
+  if (!conv) throw new BookingError("not_found", "Conversa não encontrada");
 
   const rows = await db
     .select()
@@ -681,16 +681,16 @@ export async function cancelForConversation(input: {
           label: labelInTz(previa.scheduledAt.toISOString(), settingsPrevia.timezone),
         };
       }
-      throw new BookingError("not_found", "Esa cita no está activa para este contacto");
+      throw new BookingError("not_found", "Esse agendamento não está ativo para este contato");
     }
   } else if (rows.length > 1) {
     throw new BookingError(
       "ambiguous",
-      "Hay más de una cita activa: indique cuál cancelar",
+      "Há mais de um agendamento ativo: indique qual cancelar",
       []
     );
   }
-  if (!target) throw new BookingError("not_found", "No hay una cita activa que cancelar");
+  if (!target) throw new BookingError("not_found", "Não há um agendamento ativo para cancelar");
 
   const settings = await getSettings(input.organizationId);
   await cancelBooking({ organizationId: input.organizationId, bookingId: target.id });
@@ -710,7 +710,7 @@ export async function cancelForConversation(input: {
   if (after[0]?.status !== "cancelada") {
     throw new BookingError(
       "invalid",
-      "La cancelación no quedó registrada; no se debe confirmar al cliente"
+      "O cancelamento não ficou registrado; não confirme ao cliente"
     );
   }
 
@@ -761,7 +761,7 @@ export async function cancelBooking(input: {
       console.warn(`[agenda] no se pudo borrar la reunión en ${connectorId}: ${err}`);
       throw new BookingError(
         "calendar_unavailable",
-        "No se pudo cancelar el evento en el calendario; la cita sigue activa"
+        "Não foi possível cancelar o evento no calendário; o agendamento continua ativo"
       );
     }
   }
@@ -780,7 +780,7 @@ export async function cancelBooking(input: {
     );
     throw new BookingError(
       "calendar_unavailable",
-      "El evento se borró pero la cita no pudo cancelarse; reintente la cancelación"
+      "O evento foi excluído, mas o agendamento não pôde ser cancelado; tente cancelar de novo"
     );
   }
 
@@ -899,7 +899,7 @@ async function deliverMeeting(
       booking.externalRef && conn.refreshMeeting
         ? await conn.refreshMeeting(booking.externalRef)
         : await conn.createMeeting({
-            topic: contactName ? `Cita — ${contactName}` : "Cita",
+            topic: contactName ? `Reunião — ${contactName}` : "Reunião",
             startUtc: booking.scheduledAt.toISOString(),
             durationMinutes: booking.durationMinutes,
             timezone: settings.timezone,
@@ -910,7 +910,7 @@ async function deliverMeeting(
       externalRef: meeting.externalId ?? booking.externalRef,
       meetingLink: meeting.joinUrl,
       // Un conector que promete enlace por cita y no lo trajo todavía deja la
-      // cita "sin enlace" — reintentable. `enlace-fijo` sin sala configurada,
+      // cita "sem link" — reintentable. `enlace-fijo` sin sala configurada,
       // en cambio, no tiene nada pendiente: simplemente no hay enlace.
       linkPending: CONNECTOR_META[connectorId].perBookingLink && !meeting.joinUrl,
     });
@@ -999,7 +999,7 @@ async function getOwnBooking(
       )
     )
     .limit(1);
-  if (!rows[0]) throw new BookingError("not_found", "Cita no encontrada");
+  if (!rows[0]) throw new BookingError("not_found", "Agendamento não encontrado");
   return rows[0];
 }
 

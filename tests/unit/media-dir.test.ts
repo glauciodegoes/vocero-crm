@@ -53,9 +53,9 @@ describe("checkMediaDir (arranque)", () => {
 
     expect(error).toHaveBeenCalledTimes(1);
     const mensaje = String(error.mock.calls[0]?.[0]);
-    expect(mensaje).toMatch(/^\[boot\] MEDIA_DIR=.+ no es escribible/);
-    expect(mensaje).toMatch(/adjuntos/);
-    expect(mensaje).toMatch(/volumen persistente en \/data/);
+    expect(mensaje).toMatch(/^\[boot\] MEDIA_DIR=.+ não é gravável/);
+    expect(mensaje).toMatch(/anexos/);
+    expect(mensaje).toMatch(/volume persistente em \/data/);
   });
 
   it("entorno inválido: no es su problema, no lanza ni duplica el error", async () => {

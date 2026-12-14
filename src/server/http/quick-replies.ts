@@ -21,7 +21,7 @@ export const GET = conSesion(async (session) => {
 /** Crear: solo quien configura. */
 export const POST = conSesion(async (session, req: Request) => {
   if (!canConfigure(session.role)) {
-    return apiError(403, "forbidden", "Solo quien administra crea respuestas rápidas");
+    return apiError(403, "forbidden", "Só quem administra cria respostas rápidas");
   }
   const body = await parseBody(req, respuestaSchema);
   if (!body.ok) return body.response;

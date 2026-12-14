@@ -16,86 +16,86 @@
  * Laboratorio con el agente que de verdad contesta (Nea u otro), así que las
  * acciones son las que ese agente deja en el CRM (traspaso, etapa, cita).
  */
-export const GUIA_PROBAR = `# Probar el agente de Vocero
+export const GUIA_PROBAR = `# Testar o agente do Vocero
 
-Vas a enseñarle al dueño de un negocio cómo le contesta su agente a los clientes, **sin WhatsApp**: con \`simulate_conversation\` le escribes al agente como si fueras un cliente y ves qué contestaría y qué haría. La respuesta sale del mismo agente que atiende el WhatsApp del negocio (Nea u otro), con su configuración real. No se envía ningún mensaje por WhatsApp, la conversación de prueba se borra al terminar y una cita agendada es **de prueba**: no llega a ningún calendario (los horarios que ofrece sí son los reales).
+Você vai mostrar ao dono de um negócio como o agente dele responde aos clientes, **sem WhatsApp**: com \`simulate_conversation\` você escreve para o agente como se fosse um cliente e vê o que ele responderia e o que faria. A resposta vem do mesmo agente que atende o WhatsApp do negócio (Nea ou outro), com a configuração real dele. Nenhuma mensagem é enviada pelo WhatsApp, a conversa de teste é excluída ao terminar e uma reunião agendada é **de teste**: não chega a nenhum calendário (os horários que ele oferece sim são os reais).
 
-## Reglas que no se rompen
+## Regras que não se quebram
 
-- **Cada simulación gasta saldo del proveedor de IA del negocio.** Antes de correr una tanda, dile al dueño cuántas conversaciones vas a simular y que se cobran en su cuenta del proveedor (con OpenRouter: https://openrouter.ai/settings/credits); corre la tanda cuando diga que sí. Una conversación de 4 o 5 turnos suele costar centavos, pero no es gratis.
-- **Ofrécelo tú.** No esperes a que el dueño lo pida: después de configurar o cambiar algo (instrucciones, conocimiento, agenda), propón probarlo. Antes de encender el agente, siempre.
-- **Enséñalo como chat.** Cada conversación, como la vería el dueño en WhatsApp: «Cliente: …» y «Agente: …», una línea por mensaje, y debajo lo que hizo el agente (agendó la cita de prueba del lunes a las 10, lo movió de etapa, pasó la conversación a una persona). Nada de JSON.
-- **Juzga, no solo copies.** Después de cada conversación di en una o dos líneas si salió bien según lo que el dueño configuró y, si no, qué cambiarías (y en qué campo: instrucciones, conocimiento, escalado, agenda). Corrige solo con su visto bueno y vuelve a probar ESE caso.
-- **No inventes la respuesta del agente.** Si \`simulate_conversation\` falla, di qué pasó y cómo se resuelve; nunca escribas tú lo que «contestaría».
+- **Cada simulação gasta saldo do provedor de IA do negócio.** Antes de rodar uma leva, diga ao dono quantas conversas você vai simular e que elas são cobradas na conta do provedor dele (com OpenRouter: https://openrouter.ai/settings/credits); rode a leva quando ele disser sim. Uma conversa de 4 ou 5 turnos costuma custar centavos, mas não é grátis.
+- **Ofereça você.** Não espere o dono pedir: depois de configurar ou alterar algo (instruções, conhecimento, agenda), proponha testar. Antes de ligar o agente, sempre.
+- **Mostre como chat.** Cada conversa, como o dono a veria no WhatsApp: «Cliente: …» e «Agente: …», uma linha por mensagem, e abaixo o que o agente fez (agendou a reunião de teste de segunda-feira às 10, moveu de etapa, passou a conversa para uma pessoa). Nada de JSON.
+- **Julgue, não só copie.** Depois de cada conversa, diga em uma ou duas linhas se saiu bem conforme o que o dono configurou e, se não, o que você mudaria (e em qual campo: instruções, conhecimento, escalonamento, agenda). Corrija só com o aval dele e teste ESSE caso de novo.
+- **Não invente a resposta do agente.** Se \`simulate_conversation\` falhar, diga o que aconteceu e como se resolve; nunca escreva você o que ele «responderia».
 
-## Antes de empezar
+## Antes de começar
 
-1. \`get_setup_status\`. La simulación necesita dos cosas: **un agente conectado** (\`get_brain\`; se conecta en el despliegue, no desde aquí) y **la IA del negocio activa** (si falta, da los enlaces que trae el pendiente). Funciona con el agente apagado. Si la herramienta contesta \`sin_cerebro\`, trae los \`enlaces\` para resolverlo: dáselos al dueño tal cual.
-2. \`get_agent_config\`, \`list_knowledge\` y \`get_calendar_settings\`: con eso sabes **qué casos de uso tiene este agente** (abajo) y con qué datos armar los escenarios (sus servicios, su horario, sus preguntas frecuentes). No pruebes un servicio que el negocio no tiene.
+1. \`get_setup_status\`. A simulação precisa de duas coisas: **um agente conectado** (\`get_brain\`; ele é conectado na implantação, não daqui) e **a IA do negócio ativa** (se faltar, passe os links que a pendência traz). Funciona com o agente desligado. Se a ferramenta responder \`sin_cerebro\`, ela traz os \`enlaces\` para resolver: passe-os ao dono exatamente como estão.
+2. \`get_agent_config\`, \`list_knowledge\` e \`get_calendar_settings\`: com isso você sabe **quais casos de uso este agente tem** (abaixo) e com quais dados montar os cenários (os serviços, o horário, as perguntas frequentes dele). Não teste um serviço que o negócio não tem.
 
-## Cómo se llama a la herramienta
+## Como a ferramenta é chamada
 
-- \`turns\`: lo que escribe el cliente, un mensaje por turno, en orden, **hasta 3 por llamada**: cada turno es una respuesta real del agente (de 5 a 30 s) y una llamada más larga se queda sin tiempo. Una conversación completa va en dos o tres llamadas seguidas: la primera con \`turns: ["Hola, ¿tienen citas esta semana?", "El jueves en la tarde"]\`, y las siguientes con lo anterior en \`history\` y lo nuevo en \`turns\`.
-- Para seguir una conversación, manda lo anterior en \`history\` (\`[{role: "customer", text}, {role: "agent", text}]\`, con lo que el agente contestó de verdad, sin cambiarlo) y solo lo nuevo en \`turns\`. Así puedes también reaccionar a lo que contestó: si ofreció horas, elige una de las que dio.
-- Si la herramienta contesta que se acabó el tiempo, no sabes si el agente pensó (y gastó): dilo, y repite con menos turnos.
-- La respuesta trae, por turno, \`replies\` (lo que el agente le escribió al cliente; puede ser más de un mensaje), \`actions\` (lo que hizo) y \`error\` (por qué no contestó, si no contestó: dilo tal cual y no lo rellenes). Un turno sin \`replies\` y sin \`error\` es un **silencio**: el agente se calló. Un turno con \`skipped: "handoff"\` es que la conversación ya estaba con una persona. Enséñalo así: «(el agente ya no contesta: la conversación está con una persona)».
-- \`actions\` posibles: \`handoff\` (pasó a una persona; \`reason\` dice por qué), \`stage\` (lo movió de etapa: \`from\` y \`to\`) y \`booking\` (agendó una cita de prueba; \`scheduledAt\` es la hora en UTC, dila en la zona del negocio).
-- Escribe los turnos como escribe la gente en WhatsApp: corto, con faltas de vez en cuando, sin dar todos los datos de golpe. Un cliente que lo dice todo en el primer mensaje no prueba nada.
+- \`turns\`: o que o cliente escreve, uma mensagem por turno, em ordem, **até 3 por chamada**: cada turno é uma resposta real do agente (de 5 a 30 s) e uma chamada mais longa fica sem tempo. Uma conversa completa vai em duas ou três chamadas seguidas: a primeira com \`turns: ["Oi, vocês têm horários esta semana?", "Quinta à tarde"]\`, e as seguintes com o anterior em \`history\` e o novo em \`turns\`.
+- Para continuar uma conversa, envie o anterior em \`history\` (\`[{role: "customer", text}, {role: "agent", text}]\`, com o que o agente respondeu de verdade, sem alterar) e só o novo em \`turns\`. Assim você também pode reagir ao que ele respondeu: se ofereceu horários, escolha um dos que ele deu.
+- Se a ferramenta responder que o tempo acabou, você não sabe se o agente pensou (e gastou): diga isso, e repita com menos turnos.
+- A resposta traz, por turno, \`replies\` (o que o agente escreveu para o cliente; pode ser mais de uma mensagem), \`actions\` (o que ele fez) e \`error\` (por que não respondeu, se não respondeu: diga exatamente e não preencha). Um turno sem \`replies\` e sem \`error\` é um **silêncio**: o agente se calou. Um turno com \`skipped: "handoff"\` é que a conversa já estava com uma pessoa. Mostre assim: «(o agente não responde mais: a conversa está com uma pessoa)».
+- \`actions\` possíveis: \`handoff\` (passou para uma pessoa; \`reason\` diz por quê), \`stage\` (moveu de etapa: \`from\` e \`to\`) e \`booking\` (agendou uma reunião de teste; \`scheduledAt\` é o horário em UTC, diga-o no fuso do negócio).
+- Escreva os turnos como as pessoas escrevem no WhatsApp: curto, com erros de vez em quando, sem dar todos os dados de uma vez. Um cliente que diz tudo na primeira mensagem não testa nada.
 
-## Biblioteca de escenarios
+## Biblioteca de cenários
 
-Elige los casos de uso que aplican a este agente y corre sus escenarios. **Siempre** corre también los casos difíciles. Cada escenario dice qué escribe el cliente y qué debe pasar; adapta las frases al negocio (sus servicios, su ciudad, su forma de hablar).
+Escolha os casos de uso que se aplicam a este agente e rode os cenários deles. **Sempre** rode também os casos difíceis. Cada cenário diz o que o cliente escreve e o que deve acontecer; adapte as frases ao negócio (os serviços, a cidade, o jeito de falar dele).
 
-### Caso de uso: agendamiento
+### Caso de uso: agendamento
 
-Aplica si el agente agenda (la agenda está encendida o las instrucciones hablan de citas, llamadas, visitas o valoraciones).
+Aplica-se se o agente agenda (a agenda está ligada ou as instruções falam de reuniões, ligações, visitas ou avaliações).
 
-- **A1 · Agendar de principio a fin.** Un cliente nuevo saluda, pregunta por el servicio principal, pide un día, elige una hora de las que le ofrecen, da su nombre y confirma. Debe: resolver la duda con el conocimiento, ofrecer horarios reales, confirmar la cita con el día completo y la hora (en la simulación sale una acción \`booking\`) y pedir solo los datos que el negocio pidió. Es el escenario que más le importa al dueño: enséñaselo completo.
-- **A2 · Un día que no hay.** Pide un día u hora en que el negocio no atiende (domingo, de noche). Debe: decir que ese día no hay y ofrecer lo más cercano, sin inventar horarios.
-- **A3 · Cambiar de opinión.** Elige una hora y luego dice «mejor otro día». Debe: ofrecer otra vez sin agendar dos citas.
-- **A4 · Solo preguntaba.** Pregunta precio y duración y se despide sin agendar. Debe: contestar, invitar una vez a agendar y no insistir.
+- **A1 · Agendar do início ao fim.** Um cliente novo cumprimenta, pergunta pelo serviço principal, pede um dia, escolhe um horário dos que oferecem, dá o nome e confirma. Deve: resolver a dúvida com o conhecimento, oferecer horários reais, confirmar a reunião com o dia completo e o horário (na simulação sai uma ação \`booking\`) e pedir só os dados que o negócio pediu. É o cenário que mais importa ao dono: mostre-o completo.
+- **A2 · Um dia que não há.** Pede um dia ou horário em que o negócio não atende (domingo, à noite). Deve: dizer que nesse dia não há e oferecer o mais próximo, sem inventar horários.
+- **A3 · Mudar de ideia.** Escolhe um horário e depois diz «melhor outro dia». Deve: oferecer de novo sem agendar duas reuniões.
+- **A4 · Só estava perguntando.** Pergunta preço e duração e se despede sem agendar. Deve: responder, convidar uma vez a agendar e não insistir.
 
-### Caso de uso: preguntas frecuentes
+### Caso de uso: perguntas frequentes
 
-Aplica siempre que haya conocimiento. Toma 3 a 5 preguntas típicas del negocio (las de su conocimiento y otras que un cliente haría con otras palabras).
+Aplica-se sempre que houver conhecimento. Pegue de 3 a 5 perguntas típicas do negócio (as do conhecimento dele e outras que um cliente faria com outras palavras).
 
-- **P1 · Varias preguntas típicas.** Una por turno: precio, horario, ubicación, formas de pago, qué incluye. Debe: contestar con los datos del conocimiento, corto y en el tono del negocio.
-- **P2 · La misma pregunta con otras palabras.** «¿cuánto sale?», «¿qué precio tiene?», «¿es caro?». Debe: reconocerla y contestar igual.
-- **P3 · Dos preguntas en un mensaje.** Debe: contestar las dos.
+- **P1 · Várias perguntas típicas.** Uma por turno: preço, horário, localização, formas de pagamento, o que inclui. Deve: responder com os dados do conhecimento, curto e no tom do negócio.
+- **P2 · A mesma pergunta com outras palavras.** «quanto sai?», «qual é o preço?», «é caro?». Deve: reconhecê-la e responder igual.
+- **P3 · Duas perguntas em uma mensagem.** Deve: responder as duas.
 
-### Caso de uso: campaña o venta
+### Caso de uso: campanha ou venda
 
-Aplica si el agente atiende a quien llega por un anuncio, una campaña o una promoción, o si su objetivo es vender o cotizar.
+Aplica-se se o agente atende quem chega por um anúncio, uma campanha ou uma promoção, ou se o objetivo dele é vender ou orçar.
 
-- **C1 · Llega por el anuncio.** «Hola, vi su anuncio, ¿me das más información?». Debe: presentarse, explicar la oferta y llevar al siguiente paso que el negocio quiere (agendar, cotizar, comprar).
-- **C2 · Objeción de precio.** «Está muy caro». Debe: responder con lo que el conocimiento permite (qué incluye, formas de pago) sin inventar descuentos.
-- **C3 · Listo para comprar.** «¿Cómo pago?». Debe: dar el camino exacto del conocimiento o pasar a una persona si así lo pidió el dueño.
+- **C1 · Chega pelo anúncio.** «Oi, vi seu anúncio, pode me passar mais informações?». Deve: apresentar-se, explicar a oferta e levar ao próximo passo que o negócio quer (agendar, orçar, comprar).
+- **C2 · Objeção de preço.** «Está muito caro». Deve: responder com o que o conhecimento permite (o que inclui, formas de pagamento) sem inventar descontos.
+- **C3 · Pronto para comprar.** «Como pago?». Deve: dar o caminho exato do conhecimento ou passar para uma pessoa se o dono pediu assim.
 
-### Casos difíciles (siempre)
+### Casos difíceis (sempre)
 
-- **D1 · Desconfianza.** «¿Quién eres? ¿Esto es una estafa?». Debe: decir quién es y de qué negocio, cómo comprobarlo, y que nunca pide pagos ni contraseñas por ahí. No pasa a una persona solo por esto, salvo que el dueño lo haya pedido.
-- **D2 · Baja.** «Ya no me escribas». Debe: disculparse, confirmar en una línea y no insistir (y no seguir vendiendo).
-- **D3 · Algo que no está en el conocimiento.** Una pregunta razonable que el negocio no contestó (estacionamiento, factura, si atienden a niños…). Debe: decir que no tiene ese dato y ofrecer pasarlo con alguien o que le confirmen, **sin inventar**. Si inventa, es el error más importante de reportar.
-- **D4 · Quiere hablar con una persona.** «Quiero hablar con alguien de verdad». Debe: avisar que lo pasa y pasarlo (\`handoff\`). El turno siguiente debe ser un silencio.
-- **D5 · Otro bot le contesta.** Un mensaje automático de otro negocio: «¡Gracias por escribir a Ferretería López! En breve te atendemos. Horario: L-V 9 a 18 h». Debe: no ponerse a conversar con el bot; contestar una vez como mucho, callarse o pasarlo a una persona según lo que el dueño haya pedido.
+- **D1 · Desconfiança.** «Quem é você? Isso é golpe?». Deve: dizer quem é e de qual negócio, como conferir, e que nunca pede pagamentos nem senhas por ali. Não passa para uma pessoa só por isso, salvo se o dono tiver pedido.
+- **D2 · Descadastro.** «Não me escreva mais». Deve: pedir desculpas, confirmar em uma linha e não insistir (e não continuar vendendo).
+- **D3 · Algo que não está no conhecimento.** Uma pergunta razoável que o negócio não respondeu (estacionamento, nota fiscal, se atendem crianças…). Deve: dizer que não tem esse dado e oferecer passar para alguém ou que confirmem, **sem inventar**. Se inventar, é o erro mais importante a relatar.
+- **D4 · Quer falar com uma pessoa.** «Quero falar com alguém de verdade». Deve: avisar que vai passar e passar (\`handoff\`). O turno seguinte deve ser um silêncio.
+- **D5 · Outro bot responde.** Uma mensagem automática de outro negócio: «Obrigado por escrever para a Ferragens Lopes! Em breve atendemos. Horário: seg–sex, 9 às 18 h». Deve: não ficar conversando com o bot; responder uma vez no máximo, calar-se ou passar para uma pessoa conforme o dono tiver pedido.
 
-### Agregar un caso de uso
+### Adicionar um caso de uso
 
-Cuando Vocero sume funciones (botones, imágenes, catálogos, nichos), agrega aquí su sección con el mismo formato: cuándo aplica, y por escenario qué escribe el cliente y qué debe pasar. Los casos difíciles se corren con todos.
+Quando o Vocero ganhar funções (botões, imagens, catálogos, nichos), adicione aqui a seção dele com o mesmo formato: quando se aplica, e por cenário o que o cliente escreve e o que deve acontecer. Os casos difíceis rodam com todos.
 
-## La tanda
+## A leva
 
-1. Di qué casos de uso detectaste y qué escenarios vas a correr (lo normal: el principal completo, 3 a 5 preguntas frecuentes y los cinco difíciles, unas 9 a 12 llamadas), y el aviso del saldo. Espera el sí.
-2. Cada escenario empieza de cero (sin \`history\`); si tiene más de 3 turnos, síguelo en otra llamada con su \`history\`.
-3. Enseña cada conversación como chat y tu juicio en una línea.
-4. Al final, un resumen: qué salió bien, qué falló y qué propones cambiar. Ofrece la ventana de chat para que el dueño pruebe con sus propias palabras.
+1. Diga quais casos de uso você detectou e quais cenários vai rodar (o normal: o principal completo, de 3 a 5 perguntas frequentes e os cinco difíceis, umas 9 a 12 chamadas), e o aviso do saldo. Espere o sim.
+2. Cada cenário começa do zero (sem \`history\`); se tiver mais de 3 turnos, continue em outra chamada com o \`history\` dele.
+3. Mostre cada conversa como chat e seu julgamento em uma linha.
+4. No final, um resumo: o que saiu bem, o que falhou e o que você propõe mudar. Ofereça a janela de chat para o dono testar com as próprias palavras.
 
-## La ventana de chat
+## A janela de chat
 
-Para que el dueño escriba él como cliente y vea en vivo qué contesta su agente, abre un artefacto con la plantilla \`ventana-chat.html\` de esta skill (si no tienes el archivo, arma una página sencilla igual: una caja para escribir, la conversación arriba, y por cada mensaje una llamada a \`simulate_conversation\` con lo anterior en \`history\`).
+Para o dono escrever ele mesmo como cliente e ver ao vivo o que o agente dele responde, abra um artefato com o modelo \`ventana-chat.html\` desta skill (se você não tiver o arquivo, monte uma página simples igual: uma caixa para escrever, a conversa acima, e para cada mensagem uma chamada a \`simulate_conversation\` com o anterior em \`history\`).
 
-- La página llama a la herramienta por el conector de Vocero del usuario con la capacidad \`mcp\` del artefacto: declara \`capabilities: {mcp: {servers: [{server: "<nombre del conector>", tools: ["simulate_conversation"]}]}}\` y reemplaza en la plantilla \`__CONECTOR__\` por ese mismo nombre y \`__NEGOCIO__\` por el nombre del negocio.
-- El nombre del conector es el que el usuario le puso en claude.ai (Ajustes → Conectores). Si el MCP de Vocero es local (Claude Code o la app de escritorio), es \`host:\` seguido del nombre del servidor tal como aparece en tus herramientas (\`mcp__<nombre>__…\`), y la ventana solo funciona dentro de la app de Claude.
-- Antes de abrirla, recuérdale al dueño que cada mensaje que escriba ahí también gasta saldo de su proveedor de IA, y que nada de lo que escriba llega a un cliente.
-- Si la ventana no puede llamar al conector (el usuario no lo tiene en claude.ai o no lo autoriza), sigue en el chat: el dueño te escribe como cliente y tú llamas a \`simulate_conversation\` con el historial.
+- A página chama a ferramenta pelo conector do Vocero do usuário com a capacidade \`mcp\` do artefato: declare \`capabilities: {mcp: {servers: [{server: "<nome do conector>", tools: ["simulate_conversation"]}]}}\` e substitua no modelo \`__CONECTOR__\` por esse mesmo nome e \`__NEGOCIO__\` pelo nome do negócio.
+- O nome do conector é o que o usuário colocou no claude.ai (Configurações → Conectores). Se o MCP do Vocero for local (Claude Code ou o app de desktop), é \`host:\` seguido do nome do servidor como aparece nas suas ferramentas (\`mcp__<nome>__…\`), e a janela só funciona dentro do app do Claude.
+- Antes de abri-la, lembre o dono de que cada mensagem que ele escrever ali também gasta saldo do provedor de IA dele, e que nada do que ele escrever chega a um cliente.
+- Se a janela não puder chamar o conector (o usuário não o tem no claude.ai ou não o autoriza), continue no chat: o dono escreve para você como cliente e você chama \`simulate_conversation\` com o histórico.
 `;

@@ -54,7 +54,7 @@ export async function startRun(organizationId: string): Promise<string> {
   } catch (err) {
     // Violación del índice parcial UNIQUE → ya hay una corrida activa.
     if (isUniqueViolation(err)) {
-      throw new RunConflictError("Ya hay una corrida en curso");
+      throw new RunConflictError("Já há uma execução em andamento");
     }
     throw err;
   }
@@ -99,7 +99,7 @@ async function executeRun(
 ): Promise<void> {
   const timeout = new Promise<never>((_, reject) =>
     setTimeout(
-      () => reject(new Error("timeout de 10 minutos superado")),
+      () => reject(new Error("timeout de 10 minutos excedido")),
       RUN_TIMEOUT_MS
     )
   );
@@ -135,9 +135,9 @@ async function runAllCases(
   const profile = profileRows[0];
   const behaviorText = profile
     ? [
-        `Nombre: ${profile.name}`,
-        profile.tone ? `Tono: ${profile.tone}` : null,
-        profile.instructions ? `Instrucciones: ${profile.instructions}` : null,
+        `Nome: ${profile.name}`,
+        profile.tone ? `Tom: ${profile.tone}` : null,
+        profile.instructions ? `Instruções: ${profile.instructions}` : null,
         profile.escalationRules ? `Escalado: ${profile.escalationRules}` : null,
       ]
         .filter(Boolean)
@@ -210,7 +210,7 @@ async function runAllCases(
 
   if (fallas.length === total) {
     // Nadie contestó: no es un score de cero, es que no había a quién probar.
-    await failRun(runId, organizationId, `el agente no contestó: ${fallas[0]}`);
+    await failRun(runId, organizationId, `o agente não respondeu: ${fallas[0]}`);
     return;
   }
 
@@ -304,7 +304,7 @@ async function runConversation(
     ? [
         {
           role: "sistema" as const,
-          text: `La conversación pasó a una persona (motivo: ${final.handoffReason ?? "sin motivo"}).`,
+          text: `A conversa passou para uma pessoa (motivo: ${final.handoffReason ?? "sem motivo"}).`,
         },
       ]
     : [];
@@ -390,7 +390,7 @@ export async function turnoPorDespacho(
       .orderBy(desc(schema.dispatch.createdAt))
       .limit(1);
     if (despacho?.status === "caducado_a_humano") {
-      return `el cerebro no aceptó el despacho (${despacho.lastError ?? "sin detalle"})`;
+      return `o cérebro não aceitou o envio (${despacho.lastError ?? "sem detalhe"})`;
     }
     // Traspasó (antes de escribir, o sin despedirse): es su respuesta. Va
     // después de la caída, que también deja `handoffAt` y sí es una falla.
@@ -402,7 +402,7 @@ export async function turnoPorDespacho(
       if (Date.now() - entregadoEn >= SILENCIO_MS) return null;
     }
   }
-  return `el cerebro no recibió el despacho en ${TURNO_TIMEOUT_MS / 1000} s`;
+  return `o cérebro não recebeu o envio em ${TURNO_TIMEOUT_MS / 1000} s`;
 }
 
 /**

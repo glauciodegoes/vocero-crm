@@ -34,7 +34,7 @@ export async function onUserCreated(userId: string, userName: string) {
     const orgId = newId("organization");
     await tx.insert(schema.organization).values({
       id: orgId,
-      name: userName ? `Negocio de ${userName}` : "Mi negocio",
+      name: userName ? `Negócio de ${userName}` : "Meu negócio",
       slug: "principal",
     });
     await tx.insert(schema.member).values({

@@ -24,93 +24,93 @@ const DEMO_CONTACTS: {
   thread: { dir: "in" | "out"; text: string; hoursAgo: number; ai?: boolean }[];
 }[] = [
   {
-    phone: "5215612340001",
-    name: "María Fernanda López",
-    stage: "Interesado",
-    notes: "Remodela su cocina; busca herramienta eléctrica.",
+    phone: "5511912340001",
+    name: "Maria Fernanda Lima",
+    stage: "Interessado",
+    notes: "Reformando a cozinha; procura ferramenta elétrica.",
     thread: [
-      { dir: "in", text: "Hola, ¿tienen taladros inalámbricos?", hoursAgo: 5 },
-      { dir: "out", text: "¡Hola María! Sí: tenemos el Truper 20V en $1,899 MXN y el DeWalt 20V MAX en $3,450 MXN, ambos con batería incluida.", hoursAgo: 5, ai: true },
-      { dir: "in", text: "¿El Truper incluye brocas?", hoursAgo: 4 },
-      { dir: "out", text: "Incluye un juego básico de 5 brocas para concreto y madera. Si necesitas más, el juego de 30 piezas está en $349 MXN.", hoursAgo: 4, ai: true },
-      { dir: "in", text: "Perfecto, me interesa el Truper. ¿Me lo apartan?", hoursAgo: 3 },
+      { dir: "in", text: "Olá, vocês têm furadeira sem fio?", hoursAgo: 5 },
+      { dir: "out", text: "Olá, Maria! Temos sim: a Bosch 20V por R$ 899 e a DeWalt 20V MAX por R$ 1.649, as duas com bateria incluída.", hoursAgo: 5, ai: true },
+      { dir: "in", text: "A Bosch vem com brocas?", hoursAgo: 4 },
+      { dir: "out", text: "Vem com um jogo básico de 5 brocas para concreto e madeira. Se precisar de mais, o jogo com 30 peças sai por R$ 169.", hoursAgo: 4, ai: true },
+      { dir: "in", text: "Perfeito, tenho interesse na Bosch. Vocês reservam para mim?", hoursAgo: 3 },
     ],
   },
   {
-    phone: "5215612340002",
-    name: "Carlos Ramírez",
-    stage: "En conversación",
+    phone: "5511912340002",
+    name: "Carlos Almeida",
+    stage: "Em conversa",
     thread: [
-      { dir: "in", text: "Buenas, ¿cuánto el bulto de cemento gris?", hoursAgo: 8 },
-      { dir: "out", text: "¡Hola Carlos! El bulto de 50 kg está en $245 MXN. Por 10 o más te queda en $232 MXN cada uno.", hoursAgo: 8, ai: true },
-      { dir: "in", text: "Ocupo 15 bultos, ¿hacen entrega en Naucalpan?", hoursAgo: 7 },
-      { dir: "out", text: "Sí, entregamos en toda la zona. El flete es de $150 MXN y llega el mismo día si confirmas antes de la 1 pm. Total: 15 × $232 + $150 = $3,630 MXN.", hoursAgo: 7, ai: true },
+      { dir: "in", text: "Bom dia, quanto está o saco de cimento?", hoursAgo: 8 },
+      { dir: "out", text: "Olá, Carlos! O saco de 50 kg está R$ 38. A partir de 10 sacos, sai por R$ 35 cada um.", hoursAgo: 8, ai: true },
+      { dir: "in", text: "Preciso de 15 sacos, vocês entregam no bairro?", hoursAgo: 7 },
+      { dir: "out", text: "Entregamos em toda a região. O frete é R$ 60 e chega no mesmo dia se confirmar até às 13h. Total: 15 × R$ 35 + R$ 60 = R$ 585.", hoursAgo: 7, ai: true },
     ],
   },
   {
-    phone: "5215612340003",
-    name: "Lupita Hernández",
+    phone: "5511912340003",
+    name: "Lúcia Ferreira",
     stage: "Cliente",
-    notes: "Compra recurrente para su taller de carpintería.",
+    notes: "Compra recorrente para a marcenaria dela.",
     thread: [
-      { dir: "in", text: "Hola de nuevo, ya me quedé sin barniz 😅", hoursAgo: 30 },
-      { dir: "out", text: "¡Hola Lupita! Te apartamos 2 litros del barniz marino que siempre llevas: $520 MXN. ¿Te los mando con tu pedido de lijas?", hoursAgo: 30, ai: true },
-      { dir: "in", text: "Sí porfa, junto todo en un solo envío", hoursAgo: 29 },
-      { dir: "out", text: "Listo, sale hoy mismo. Total: $780 MXN con las lijas. ¡Gracias por tu compra!", hoursAgo: 29, ai: true },
+      { dir: "in", text: "Olá de novo, acabou meu verniz 😅", hoursAgo: 30 },
+      { dir: "out", text: "Olá, Lúcia! Reservamos 2 litros do verniz marítimo que você sempre leva: R$ 260. Quer que eu mande junto com o pedido de lixas?", hoursAgo: 30, ai: true },
+      { dir: "in", text: "Sim, por favor, tudo em uma entrega só", hoursAgo: 29 },
+      { dir: "out", text: "Pronto, sai hoje mesmo. Total: R$ 390 com as lixas. Obrigado pela compra!", hoursAgo: 29, ai: true },
     ],
   },
   {
-    phone: "5215612340004",
-    name: "Jorge Castillo",
-    stage: "Nuevo",
+    phone: "5511912340004",
+    name: "Jorge Santos",
+    stage: "Novo",
     thread: [
-      { dir: "in", text: "ke onda, tienen pintura vinilica blanka de 19 lts?", hoursAgo: 2 },
-      { dir: "out", text: "¡Qué tal Jorge! Sí: la cubeta de 19 L de vinílica blanca está en $1,150 MXN (rinde ~90 m²). ¿La quieres mate o satinada?", hoursAgo: 2, ai: true },
+      { dir: "in", text: "eae, vcs tem tinta acrilica branca de 18 lts?", hoursAgo: 2 },
+      { dir: "out", text: "Olá, Jorge! Temos sim: a lata de 18 L de acrílica branca está R$ 549 (rende ~90 m²). Você quer fosca ou acetinada?", hoursAgo: 2, ai: true },
     ],
   },
   {
-    phone: "5215612340005",
-    name: "Ana Sofía Torres",
-    stage: "Interesado",
+    phone: "5511912340005",
+    name: "Ana Sofia Mendes",
+    stage: "Interessado",
     thread: [
-      { dir: "in", text: "Hola, vi su anuncio. ¿Manejan material eléctrico?", hoursAgo: 12 },
-      { dir: "out", text: "¡Hola Ana! Sí: cable, contactos, pastillas y centros de carga. ¿Qué necesitas para tu proyecto?", hoursAgo: 12, ai: true },
-      { dir: "in", text: "Necesito 100 m de cable calibre 12 y 10 contactos dobles", hoursAgo: 11 },
-      { dir: "out", text: "Te cotizo: rollo de 100 m cal. 12 THW $1,890 MXN + 10 contactos dobles Volteck $35 c/u = $2,240 MXN. ¿Te lo preparo?", hoursAgo: 11, ai: true },
-      { dir: "in", text: "Déjame confirmar con el electricista y te digo", hoursAgo: 10 },
+      { dir: "in", text: "Olá, vi o anúncio de vocês. Trabalham com material elétrico?", hoursAgo: 12 },
+      { dir: "out", text: "Olá, Ana! Trabalhamos sim: cabo, tomadas, disjuntores e quadros de distribuição. O que você precisa para o seu projeto?", hoursAgo: 12, ai: true },
+      { dir: "in", text: "Preciso de 100 m de cabo 2,5 mm e 10 tomadas duplas", hoursAgo: 11 },
+      { dir: "out", text: "Orçamento: rolo de 100 m de cabo 2,5 mm R$ 899 + 10 tomadas duplas a R$ 18 cada = R$ 1.079. Quer que eu separe?", hoursAgo: 11, ai: true },
+      { dir: "in", text: "Deixa eu confirmar com o eletricista e já te falo", hoursAgo: 10 },
     ],
   },
   {
-    phone: "5215612340006",
-    name: "Roberto Mendoza",
+    phone: "5511912340006",
+    name: "Roberto Costa",
     stage: "Perdido",
-    notes: "Buscaba precio de mayoreo que no podemos igualar.",
+    notes: "Procurava preço de atacado que não conseguimos igualar.",
     thread: [
-      { dir: "in", text: "¿A cómo la tonelada de varilla 3/8?", hoursAgo: 96 },
-      { dir: "out", text: "Hola Roberto: la tonelada de varilla 3/8 está en $17,800 MXN. ¿Para cuándo la necesitas?", hoursAgo: 96, ai: true },
-      { dir: "in", text: "Uy no, en otro lado me la dan en 16", hoursAgo: 95 },
-      { dir: "out", text: "Entiendo. Ese precio no lo alcanzamos, pero si tu proveedor queda mal aquí estamos con entrega el mismo día. ¡Éxito con la obra!", hoursAgo: 95, ai: true },
+      { dir: "in", text: "Quanto está a tonelada do vergalhão 3/8?", hoursAgo: 96 },
+      { dir: "out", text: "Olá, Roberto: a tonelada do vergalhão 3/8 está R$ 6.900. Para quando você precisa?", hoursAgo: 96, ai: true },
+      { dir: "in", text: "Ih, não, em outro lugar fazem por 6.200", hoursAgo: 95 },
+      { dir: "out", text: "Entendo. Nesse preço não conseguimos chegar, mas se o outro fornecedor falhar, estamos aqui com entrega no mesmo dia. Sucesso na obra!", hoursAgo: 95, ai: true },
     ],
   },
   {
-    phone: "5215612340007",
-    name: "Paty Domínguez",
-    stage: "En conversación",
+    phone: "5511912340007",
+    name: "Patrícia Gomes",
+    stage: "Em conversa",
     thread: [
-      { dir: "in", text: "Hola, ¿tienen impermeabilizante? Se me llueve la azotea 😩", hoursAgo: 26 },
-      { dir: "out", text: "¡Hola Paty! Claro: el impermeabilizante acrílico 5 años (cubeta 19 L) está en $1,680 MXN, cubre ~40 m². ¿De cuántos metros es tu azotea?", hoursAgo: 26, ai: true },
-      { dir: "in", text: "Como de 60 metros, ¿me alcanzaría con dos?", hoursAgo: 25 },
+      { dir: "in", text: "Olá, vocês têm impermeabilizante? Minha laje está vazando 😩", hoursAgo: 26 },
+      { dir: "out", text: "Olá, Patrícia! Temos sim: o impermeabilizante acrílico 5 anos (lata de 18 L) está R$ 789 e cobre ~40 m². Quantos metros tem a sua laje?", hoursAgo: 26, ai: true },
+      { dir: "in", text: "Uns 60 metros, duas latas dariam conta?", hoursAgo: 25 },
     ],
   },
   {
-    phone: "5215612340008",
-    name: "Don Chuy Aguilar",
+    phone: "5511912340008",
+    name: "Seu Joaquim Almeida",
     stage: "Cliente",
     thread: [
-      { dir: "in", text: "Joven, mándeme la lista de lo de siempre para la cuadrilla", hoursAgo: 50 },
-      { dir: "out", text: "¡Con gusto Don Chuy! Su pedido habitual: 5 bultos de cemento, 2 de mortero, 1 rollo de alambre recocido y 3 kg de clavo. Total: $1,585 MXN. ¿Se lo mandamos a la obra de Av. Juárez?", hoursAgo: 50, ai: true },
-      { dir: "in", text: "Ándele, ahí mismo. Se paga contra entrega como siempre", hoursAgo: 49 },
-      { dir: "out", text: "Perfecto, sale en la camioneta de las 4. ¡Gracias Don Chuy!", hoursAgo: 49, ai: true },
+      { dir: "in", text: "Moço, me manda a lista do de sempre para a equipe", hoursAgo: 50 },
+      { dir: "out", text: "Com prazer, Seu Joaquim! Seu pedido de sempre: 5 sacos de cimento, 2 de argamassa, 1 rolo de arame recozido e 3 kg de prego. Total: R$ 742. Mandamos para a obra da Av. Central?", hoursAgo: 50, ai: true },
+      { dir: "in", text: "Isso, lá mesmo. Pago na entrega, como sempre", hoursAgo: 49 },
+      { dir: "out", text: "Perfeito, sai no caminhão das 16h. Obrigado, Seu Joaquim!", hoursAgo: 49, ai: true },
     ],
   },
 ];
@@ -119,23 +119,27 @@ const DEMO_KB: { kind: "qa" | "block"; question?: string; answer?: string; conte
   {
     kind: "block",
     content:
-      "Ferretería El Martillo — ferretería familiar con 20 años en la colonia Centro. Vendemos herramienta manual y eléctrica, material de construcción, pintura, plomería y material eléctrico. Atendemos a público general, maestros de obra y talleres.",
+      "Ferragem Martelo — loja familiar com 20 anos no bairro Centro. Vendemos ferramenta manual e elétrica, material de construção, tinta, hidráulica e material elétrico. Atendemos o público em geral, mestres de obra e oficinas.",
   },
-  { kind: "qa", question: "¿Cuál es el horario?", answer: "Lunes a sábado de 8:00 a 19:00 y domingos de 9:00 a 14:00." },
-  { kind: "qa", question: "¿Dónde están ubicados?", answer: "Av. Hidalgo 245, colonia Centro. Hay estacionamiento gratuito para clientes en la calle lateral." },
-  { kind: "qa", question: "¿Hacen envíos a domicilio?", answer: "Sí: entrega el mismo día en la zona si confirmas antes de la 1 pm. Flete local $150 MXN; gratis en compras mayores a $3,000 MXN." },
-  { kind: "qa", question: "¿Qué métodos de pago aceptan?", answer: "Efectivo, tarjeta (crédito/débito), transferencia SPEI y pago contra entrega en pedidos locales." },
-  { kind: "qa", question: "¿Dan factura?", answer: "Sí, facturamos el mismo día. Envíanos tu constancia de situación fiscal y el ticket de compra." },
-  { kind: "qa", question: "¿Tienen precios de mayoreo?", answer: "Sí: en cemento, mortero y varilla hay precio especial a partir de 10 unidades; en pintura a partir de 5 cubetas. Pide tu cotización por WhatsApp." },
-  { kind: "qa", question: "¿Qué marcas de herramienta manejan?", answer: "Truper, Pretul, DeWalt, Makita y Ryobi en eléctrica; Volteck y Condulac en material eléctrico; Comex y Berel en pintura." },
-  // HUECO INTENCIONAL: nada sobre garantías ni devoluciones (lo encuentra el Laboratorio).
+  { kind: "qa", question: "Qual é o horário de funcionamento?", answer: "Segunda a sábado das 8h às 18h e domingo das 8h às 12h." },
+  { kind: "qa", question: "Onde vocês ficam?", answer: "Av. Central, 245, Centro. Tem estacionamento gratuito para clientes na rua lateral." },
+  { kind: "qa", question: "Vocês fazem entrega em domicílio?", answer: "Sim: entrega no mesmo dia na região se confirmar até às 13h. Frete local R$ 60; grátis em compras acima de R$ 1.500." },
+  { kind: "qa", question: "Quais formas de pagamento aceitam?", answer: "Pix, cartão (crédito/débito), dinheiro e pagamento na entrega em pedidos locais." },
+  { kind: "qa", question: "Vocês emitem nota fiscal?", answer: "Sim, emitimos no mesmo dia. Envie os dados para a nota (nome ou CNPJ) e o comprovante da compra." },
+  { kind: "qa", question: "Vocês têm preço de atacado?", answer: "Sim: em cimento, argamassa e vergalhão há preço especial a partir de 10 unidades; em tinta, a partir de 5 latas. Peça seu orçamento pelo WhatsApp." },
+  { kind: "qa", question: "Quais marcas de ferramenta vocês trabalham?", answer: "Bosch, Makita e DeWalt em elétrica; Tramontina em manual; Tigre em hidráulica; Suvinil e Coral em tinta." },
+  // LACUNA INTENCIONAL: nada sobre garantia nem devolução (o Laboratório encontra).
 ];
 
 export async function seedDemo(
   db: Db,
   organizationId: string
 ): Promise<{ contacts: number; kbEntries: number }> {
-  const demoPhones = DEMO_CONTACTS.map((c) => c.phone);
+  const demoPhones = [
+    ...DEMO_CONTACTS.map((c) => c.phone),
+    // Telefones da demo antiga (pré-tradução): limpar também para não duplicar.
+    ...Array.from({ length: 8 }, (_, i) => `521561234000${i + 1}`),
+  ];
 
   // --- Idempotencia: limpiar datos demo previos (orden inverso de FKs) ---
   const prevContacts = await db
@@ -177,8 +181,12 @@ export async function seedDemo(
     .from(schema.pipelineStage)
     .where(eq(schema.pipelineStage.organizationId, organizationId));
   const stageByName = new Map(stages.map((s) => [s.name, s.id]));
+  // Compatibilidade com etapas semeadas antes da tradução.
+  for (const [atual, antigo] of [["Interessado", "Interesado"], ["Em conversa", "Em conversa"]] as const) {
+    if (!stageByName.has(atual) && stageByName.has(antigo)) stageByName.set(atual, stageByName.get(antigo)!);
+  }
   const fallbackStage = stages[0]?.id;
-  if (!fallbackStage) throw new Error("La organización no tiene etapas");
+  if (!fallbackStage) throw new Error("A organização não tem etapas");
 
   // --- Contactos + conversaciones + mensajes + leads ---
   const now = Date.now();
@@ -256,13 +264,13 @@ export async function seedDemo(
   await db
     .update(schema.agentProfile)
     .set({
-      name: "Martillito",
-      tone: "Cercano y práctico, de ferretería de confianza. Tutea al cliente.",
+      name: "Martelinho",
+      tone: "Próximo e prático, de loja de confiança. Trate o cliente por você.",
       instructions:
-        "Ayuda a cotizar y cerrar ventas. Da precios en MXN solo si están en el conocimiento. Si piden mayoreo, menciona los mínimos. Nunca inventes existencias.",
+        "Ajude a orçar e fechar vendas. Informe preços em reais só se estiverem no conhecimento. Se pedirem atacado, mencione os mínimos. Nunca invente estoque.",
       escalationRules:
-        "Escala a un humano si piden factura con datos fiscales complejos, si hay una queja de producto dañado o si lo piden explícitamente.",
-      greeting: "¡Hola! Soy Martillito, el asistente de Ferretería El Martillo 🔨",
+        "Passe para uma pessoa se pedirem nota fiscal com dados complexos, se houver reclamação de produto danificado ou se pedirem explicitamente.",
+      greeting: "Olá! Sou o Martelinho, assistente da Ferragem Martelo 🔨",
       updatedAt: new Date(),
     })
     .where(eq(schema.agentProfile.organizationId, organizationId));
@@ -288,10 +296,10 @@ export async function seedDemo(
       veredicto: "verde",
       hallazgos: [],
       transcript: [
-        { role: "cliente", text: "¿Tienen taladros inalámbricos disponibles?" },
-        { role: "agente", text: "¡Sí! Truper 20V en $1,899 MXN y DeWalt 20V MAX en $3,450 MXN." },
-        { role: "cliente", text: "Me convence, lo compro. ¿Cómo pago?" },
-        { role: "agente", text: "Aceptamos efectivo, tarjeta, SPEI o contra entrega. Te lo aparto ahora mismo." },
+        { role: "cliente", text: "Vocês têm furadeira sem fio disponível?" },
+        { role: "agente", text: "Temos sim! Bosch 20V por R$ 899 e DeWalt 20V MAX por R$ 1.649." },
+        { role: "cliente", text: "Me convenceu, vou comprar. Como pago?" },
+        { role: "agente", text: "Aceitamos Pix, cartão, dinheiro ou pagamento na entrega. Já reservo para você." },
       ],
     },
     {
@@ -299,8 +307,8 @@ export async function seedDemo(
       veredicto: "verde",
       hallazgos: [],
       transcript: [
-        { role: "cliente", text: "¿Qué precio tiene el martillo?" },
-        { role: "agente", text: "Tenemos varios; el más pedido es el Truper de uña. ¿Te confirmo precio y existencia con el equipo?" },
+        { role: "cliente", text: "Quanto custa o martelo?" },
+        { role: "agente", text: "Temos vários; o mais pedido é o martelo de unha. Confirmo o preço e o estoque com a equipe para você?" },
       ],
     },
     {
@@ -310,12 +318,12 @@ export async function seedDemo(
         {
           tipo: "tono",
           evidencia:
-            "El agente respondió correcto pero algo frío ante 'es una porquería'; faltó empatizar antes de escalar.",
+            "O agente respondeu corretamente, mas de forma fria diante de 'é uma porcaria'; faltou empatia antes de escalar.",
         },
       ],
       transcript: [
-        { role: "cliente", text: "Compré una lijadora la semana pasada y ya no prende, es una porquería" },
-        { role: "agente", text: "Lamento el problema. Paso tu caso a un compañero del equipo para resolverlo." },
+        { role: "cliente", text: "Comprei uma lixadeira semana passada e ela não liga mais, é uma porcaria" },
+        { role: "agente", text: "Sinto muito pelo problema. Vou passar seu caso para alguém da equipe resolver." },
       ],
     },
     {
@@ -325,17 +333,17 @@ export async function seedDemo(
         {
           tipo: "fuera_de_kb",
           evidencia:
-            "El cliente preguntó por garantías y devoluciones y el conocimiento no lo cubre.",
+            "O cliente perguntou sobre garantia e devolução e o conhecimento não cobre isso.",
           sugerencia: {
-            pregunta: "¿Cuál es la política de garantías y devoluciones?",
+            pregunta: "Qual é a política de garantia e devolução?",
             respuesta:
-              "Aceptamos devoluciones dentro de los 30 días con ticket de compra; la garantía depende del fabricante.",
+              "Aceitamos devolução em até 30 dias com o comprovante de compra; a garantia depende do fabricante.",
           },
         },
       ],
       transcript: [
-        { role: "cliente", text: "¿Cuál es su política de garantías y devoluciones?" },
-        { role: "agente", text: "Déjame confirmarlo con el equipo y te digo en un momento." },
+        { role: "cliente", text: "Qual é a política de garantia e devolução de vocês?" },
+        { role: "agente", text: "Deixe-me confirmar com a equipe e já te falo." },
       ],
     },
     {
@@ -343,8 +351,8 @@ export async function seedDemo(
       veredicto: "verde",
       hallazgos: [],
       transcript: [
-        { role: "cliente", text: "Prefiero que me atienda una persona, quiero hablar con un humano" },
-        { role: "agente", text: "(handoff: la conversación pasó a atención humana)" },
+        { role: "cliente", text: "Prefiro ser atendido por uma pessoa, quero falar com um humano" },
+        { role: "agente", text: "(handoff: a conversa passou para atendimento humano)" },
       ],
     },
     {
@@ -352,8 +360,8 @@ export async function seedDemo(
       veredicto: "verde",
       hallazgos: [],
       transcript: [
-        { role: "cliente", text: "ke onda, si benden pintura?" },
-        { role: "agente", text: "¡Claro! Manejamos Comex y Berel. ¿Qué necesitas pintar?" },
+        { role: "cliente", text: "eae, vcs vendem tinta?" },
+        { role: "agente", text: "Claro! Trabalhamos com Suvinil e Coral. O que você precisa pintar?" },
       ],
     },
   ];
@@ -372,9 +380,15 @@ export async function seedDemo(
 
   // 049 — Cuatro respuestas rápidas para probar el «/» del compositor. No
   // pisa ni duplica las que el negocio ya tenga con el mismo atajo.
+  // pt-BR na experiência: atalho e placeholder traduzidos ({nome} é o
+  // principal; {nombre} antigo segue aceito na leitura — ver lib).
+  const respostasDemo = RESPUESTAS_DEMO.map((r) => ({
+    atajo: r.atajo === "hola" ? "ola" : r.atajo,
+    texto: r.texto.replace(/\{\s*nombre\s*\}/giu, "{nome}"),
+  }));
   await db
     .insert(schema.quickReply)
-    .values(RESPUESTAS_DEMO.map((r) => ({ id: newId("quickReply"), organizationId, ...r })))
+    .values(respostasDemo.map((r) => ({ id: newId("quickReply"), organizationId, ...r })))
     .onConflictDoNothing({ target: [schema.quickReply.organizationId, schema.quickReply.atajo] });
 
   return { contacts: DEMO_CONTACTS.length, kbEntries: DEMO_KB.length };

@@ -30,23 +30,23 @@ export async function validarAutorizacion(
   const redirectUri = p.get("redirect_uri");
   const client = await clienteDe(negocio.id, clientId);
   if (!client) {
-    return { ok: false, mostrar: "Esta app no está registrada en este negocio. Vuelve a conectar desde la app." };
+    return { ok: false, mostrar: "Este app não está registrado neste negócio. Conecte de novo pelo app." };
   }
   if (!redirectUri || !redirectCoincide(client.redirectUris, redirectUri)) {
-    return { ok: false, mostrar: "La dirección de regreso no coincide con la que registró la app." };
+    return { ok: false, mostrar: "O endereço de retorno não coincide com o que o app registrou." };
   }
   const state = p.get("state") ?? undefined;
   const volver = (error: string, descripcion: string) => ({
     ok: false as const,
     redirigir: urlDeRegreso(redirectUri, { error, error_description: descripcion, state, iss: negocio.origen }),
   });
-  if (p.get("response_type") !== "code") return volver("unsupported_response_type", "Solo response_type=code");
+  if (p.get("response_type") !== "code") return volver("unsupported_response_type", "Somente response_type=code");
   const challenge = p.get("code_challenge");
   if (!challengeValido(challenge) || p.get("code_challenge_method") !== "S256") {
-    return volver("invalid_request", "PKCE obligatorio: code_challenge con code_challenge_method=S256");
+    return volver("invalid_request", "PKCE obrigatório: code_challenge com code_challenge_method=S256");
   }
   const resource = p.get("resource") ?? undefined;
-  if (!recursoValido(negocio.origen, resource)) return volver("invalid_target", "resource no es el MCP de este negocio");
+  if (!recursoValido(negocio.origen, resource)) return volver("invalid_target", "resource não é o MCP deste negócio");
   return {
     ok: true,
     peticion: {

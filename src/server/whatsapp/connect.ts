@@ -29,7 +29,7 @@ export async function testConnection(
         ok: false,
         code: "meta_error",
         message:
-          "Meta no devolvió el número: verifica que el Phone Number ID sea correcto",
+          "A Meta não devolveu o número: verifique se o Phone Number ID está correto",
       };
     }
     return {
@@ -44,7 +44,7 @@ export async function testConnection(
           ok: false,
           code: "invalid_token",
           message:
-            "El token no es válido o expiró. Verifica que corresponde a este número (modo directo: token de usuario del sistema; modo agencia: token entregado por tu backend).",
+            "O token não é válido ou expirou. Verifique se ele corresponde a este número (modo direto: token de usuário do sistema; modo agência: token entregue pelo seu backend).",
         };
       }
       if (err.status === 0 || err.status >= 500) {
@@ -246,7 +246,7 @@ export async function registerWebhookForNumber(opts: {
       },
     });
   } catch (err) {
-    return registrationError(err, "Meta no aceptó la dirección del webhook");
+    return registrationError(err, "A Meta não aceitou o endereço do webhook");
   }
 
   try {
@@ -472,14 +472,14 @@ function registrationError(err: unknown, context: string): WebhookRegistration {
     return {
       ok: false,
       code: "invalid_token",
-      message: `${context}: el token no es válido o expiró.`,
+      message: `${context}: o token não é válido ou expirou.`,
     };
   }
   if (err.status === 0 || err.status >= 500) {
     return {
       ok: false,
       code: "meta_unavailable",
-      message: `${context}: Meta no está disponible en este momento; intenta de nuevo.`,
+      message: `${context}: a Meta não está disponível neste momento; tente de novo.`,
     };
   }
   // 200 y 10 son los de permisos: el token puede enviar mensajes pero no
@@ -488,7 +488,7 @@ function registrationError(err: unknown, context: string): WebhookRegistration {
     return {
       ok: false,
       code: "missing_permission",
-      message: `${context}: el token no tiene el permiso whatsapp_business_management sobre esta cuenta.`,
+      message: `${context}: o token não tem a permissão whatsapp_business_management sobre esta conta.`,
     };
   }
   return { ok: false, code: "meta_error", message: `${context}: ${err.message}` };
@@ -506,7 +506,7 @@ function messagingAccountError(
   if (res.ok || res.code !== "missing_permission") return res.ok ? { ok: true } : res;
   return {
     ...res,
-    message: `${context}: el usuario del sistema no tiene asignada la Cuenta de mensajes (Usuarios del sistema › Asignar activos › Messaging accounts). El mismo token sirve en cuanto se asigna.`,
+    message: `${context}: o usuário do sistema não tem a Conta de mensagens atribuída (Usuários do sistema › Atribuir ativos › Messaging accounts). O mesmo token funciona assim que ela for atribuída.`,
   };
 }
 
@@ -529,8 +529,8 @@ function pathOf(url: string): string {
 
 function hostOf(uri: string): string {
   try {
-    return new URL(uri).host || "host desconocido";
+    return new URL(uri).host || "host desconhecido";
   } catch {
-    return "URL no válida";
+    return "URL inválida";
   }
 }

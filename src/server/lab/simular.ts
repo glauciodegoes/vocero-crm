@@ -66,7 +66,7 @@ export async function simular(input: {
       ok: false,
       code: "sin_cerebro",
       detalle:
-        "No hay un agente conectado: la simulación prueba al cerebro que contesta a tus clientes (Nea u otro).",
+        "Não há um agente conectado: a simulação testa o cérebro que responde aos seus clientes (Nea ou outro).",
     };
   }
 
@@ -79,7 +79,7 @@ export async function simular(input: {
     organizationId,
     phone,
     waIdentity: phone,
-    name: input.contactName?.trim() || "Cliente de prueba",
+    name: input.contactName?.trim() || "Cliente de teste",
     // Archivado: no aparece en la lista de contactos ni genera leads.
     archivedAt: new Date(),
   });

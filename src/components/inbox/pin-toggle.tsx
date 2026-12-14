@@ -14,7 +14,7 @@ export function PinMark({ pinned }: { pinned: boolean }) {
   return (
     <Pin
       data-fijado
-      aria-label="Chat fijado"
+      aria-label="Conversa fixada"
       className="h-3 w-3 shrink-0 rotate-45 fill-current text-text-3"
       strokeWidth={1.8}
     />

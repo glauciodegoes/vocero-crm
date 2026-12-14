@@ -110,7 +110,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
   }
 
   async function revocar(l: Llave) {
-    if (!window.confirm(`Revogar a chave «${l.name}»? O que a usar deixará de funcionar imediatamente.`)) return;
+    if (!window.confirm(`Revogar a chave “${l.name}”? O que a usar deixará de funcionar imediatamente.`)) return;
     const res = await fetch(`/api/settings/api-keys/${l.id}`, { method: "DELETE" }).catch(() => null);
     if (res?.ok) void cargar();
   }
@@ -126,14 +126,14 @@ export function ApiKeysClient({ origen }: { origen: string }) {
         <CardHeader>
           <CardTitle>API</CardTitle>
           <CardDescription>
-            Llaves para conectar este CRM con n8n, tus scripts o un agente de IA. Cada llave actúa con
-            tus permisos, recortados a lo que marques, y solo ve los datos de este negocio. Mándala en la
-            cabecera <span className="font-mono">Authorization: Bearer vk_…</span> a{" "}
+            Chaves para conectar este CRM ao n8n, aos seus scripts ou a um agente de IA. Cada chave atua com
+            as suas permissões, limitadas ao que você marcar, e só vê os dados deste negócio. Envie-a no
+            cabeçalho <span className="font-mono">Authorization: Bearer vk_…</span> para{" "}
             <span className="break-all font-mono">{base}</span>.
           </CardDescription>
           <p className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm">
             <Link href="/settings/api/docs" className="inline-flex items-center gap-1 font-semibold text-brand-ink hover:underline">
-              <BookOpen className="h-4 w-4" /> Ver la documentación
+              <BookOpen className="h-4 w-4" /> Ver a documentação
             </Link>
             <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="font-semibold text-brand-ink hover:underline">
               OpenAPI (JSON)
@@ -144,7 +144,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
           {recien && (
             <div className="space-y-2 rounded-md border bg-brand-tint p-3" data-testid="llave-nueva">
               <p className="text-sm font-semibold">
-                Llave «{recien.nombre}» creada. Cópiala ahora: no se volverá a mostrar.
+                Chave “{recien.nombre}” criada. Copie agora: ela não será mostrada de novo.
               </p>
               <div className="flex items-center gap-2">
                 <code className="min-w-0 flex-1 break-all rounded bg-background px-2 py-1.5 font-mono text-[12.5px]">
@@ -155,7 +155,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
                 </Button>
               </div>
               <Button size="sm" variant="ghost" onClick={() => setRecien(null)}>
-                Ya la guardé
+                Já guardei
               </Button>
             </div>
           )}
@@ -179,7 +179,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
                       último uso: {fecha(l.lastUsedAt, idioma)} · {l.requestCount} {t("api.requisicoes")}
                     </p>
                   </div>
-                  <Button variant="ghost" size="icon" aria-label={`Revocar ${l.name}`} onClick={() => void revocar(l)}>
+                  <Button variant="ghost" size="icon" aria-label={`Revogar ${l.name}`} onClick={() => void revocar(l)}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </li>
@@ -203,18 +203,18 @@ export function ApiKeysClient({ origen }: { origen: string }) {
           {creando && (
             <div className="space-y-3 rounded-md border bg-subtle p-3" data-testid="form-llave">
               <div className="space-y-1.5">
-                <Label htmlFor="ak-nombre">Nombre</Label>
+                <Label htmlFor="ak-nombre">Nome</Label>
                 <Input
                   id="ak-nombre"
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
-                  placeholder="n8n de seguimiento"
+                  placeholder="n8n de acompanhamento"
                   maxLength={80}
                   autoFocus
                 />
               </div>
               <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">Permisos</legend>
+                <legend className="text-sm font-medium">Permissões</legend>
                 {PERMISOS.map((p) => (
                   <label key={p.scope} className="flex items-start gap-2 text-sm">
                     <input
@@ -238,7 +238,7 @@ export function ApiKeysClient({ origen }: { origen: string }) {
               )}
               <div className="flex gap-2">
                 <Button size="sm" disabled={guardando || !nombre.trim()} onClick={() => void crear()}>
-                  {guardando ? "Creando…" : "Criar chave"}
+                  {guardando ? "Criando…" : "Criar chave"}
                 </Button>
                 <Button size="sm" variant="outline" disabled={guardando} onClick={() => setCreando(false)}>
                   Cancelar

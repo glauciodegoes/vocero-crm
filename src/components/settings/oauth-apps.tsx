@@ -18,7 +18,7 @@ type App = {
 };
 
 const TITULOS: Record<App["scopes"][number], string> = {
-  read: "Leer",
+  read: "Ler",
   operate: "Operar",
   configure: "api.escopo.configurar",
 };
@@ -50,7 +50,7 @@ export function OAuthApps({ origen }: { origen: string }) {
   }, [cargar]);
 
   async function desconectar(a: App) {
-    if (!window.confirm(`¿Desconectar «${a.clientName}»? Dejará de tener acceso de inmediato.`)) return;
+    if (!window.confirm(`Desconectar “${a.clientName}”? Ele deixará de ter acesso imediatamente.`)) return;
     const res = await fetch(`/api/settings/oauth-apps/${a.id}`, { method: "DELETE" }).catch(() => null);
     if (res?.ok) void cargar();
   }
@@ -58,11 +58,11 @@ export function OAuthApps({ origen }: { origen: string }) {
   return (
     <Card id="mcp" data-testid="apps-conectadas" className="scroll-mt-4">
       <CardHeader>
-        <CardTitle>Apps conectadas</CardTitle>
+        <CardTitle>Apps conectados</CardTitle>
         <CardDescription>
-          Para conectar Claude (claude.ai o la app), ChatGPT o Claude Code sin pegar una llave, agrega este conector
-          y acepta en la pantalla que se abre. Cada app actúa con los permisos de quien la conectó y solo ve este
-          negocio.
+          Para conectar o Claude (claude.ai ou o app), o ChatGPT ou o Claude Code sem colar uma chave, adicione este conector
+          e aceite na tela que se abre. Cada app atua com as permissões de quem o conectou e só vê este
+          negócio.
         </CardDescription>
         <div className="flex items-center gap-2 pt-1">
           <code className="min-w-0 flex-1 break-all rounded bg-subtle px-2 py-1.5 font-mono text-[12.5px]">
@@ -84,7 +84,7 @@ export function OAuthApps({ origen }: { origen: string }) {
         {apps === null ? (
           <p className="text-sm text-muted-foreground">Carregando…</p>
         ) : apps.length === 0 ? (
-          <p className="text-sm text-text-2">Ainda não há apps conectadas.</p>
+          <p className="text-sm text-text-2">Ainda não há apps conectados.</p>
         ) : (
           <ul className="divide-y rounded-md border">
             {apps.map((a) => (

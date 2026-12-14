@@ -32,13 +32,13 @@ export async function resolveZernioAccount(
         response: apiError(
           503,
           "platform_unavailable",
-          "No se pudo contactar a Zernio; intenta de nuevo"
+          "Não foi possível contatar o Zernio; tente de novo"
         ),
       };
     }
     return {
       ok: false,
-      response: apiError(422, "invalid_token", "La API key de Zernio no es válida"),
+      response: apiError(422, "invalid_token", "A API key do Zernio não é válida"),
     };
   }
 

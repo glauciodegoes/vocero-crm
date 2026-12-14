@@ -25,32 +25,32 @@ export const VERSIONES = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"
 export const SERVIDOR = { name: "vocero-crm", title: "Vocero CRM", version: "1.0.0" };
 
 const INSTRUCCIONES =
-  "Estás conectado al CRM Vocero de UN negocio (llama a whoami para saber cuál). " +
-  "Sirve sobre todo para CONFIGURAR su agente de WhatsApp: empieza con get_setup_status, que dice qué falta y trae los " +
-  "enlaces exactos donde se resuelve cada cosa; dáselos al usuario tal cual, sin inventar otros. La guía completa de cómo " +
-  "configurar bien un agente está en el prompt configurar_vocero: síguela. Los datos del negocio van en el conocimiento, " +
-  "nunca inventados, y no enciendas el agente sin el visto bueno del dueño. " +
-  "Antes de encenderlo y después de cada cambio, pruébalo con simulate_conversation (sin WhatsApp, con su configuración " +
-  "real y el agente que de verdad contesta; gasta saldo del proveedor de IA del negocio): la guía de cómo probar y qué escenarios " +
-  "correr está en el prompt probar_agente. " +
-  "También puedes buscar contactos, leer conversaciones, mover leads, dejar notas internas y agendar citas. " +
-  "No puedes escribirle al cliente: eso se hace desde la Bandeja. " +
-  "Las horas de las citas van en UTC; la zona del negocio viene en list_bookings.";
+  "Você está conectado ao CRM Vocero de UM negócio (chame whoami para saber qual). " +
+  "Serve sobretudo para CONFIGURAR o agente de WhatsApp dele: comece com get_setup_status, que diz o que falta e traz os " +
+  "links exatos onde cada coisa se resolve; passe-os ao usuário exatamente como estão, sem inventar outros. O guia completo de como " +
+  "configurar bem um agente está no prompt configurar_vocero: siga-o. Os dados do negócio vão no conhecimento, " +
+  "nunca inventados, e não ligue o agente sem o aval do dono. " +
+  "Antes de ligá-lo e depois de cada alteração, teste-o com simulate_conversation (sem WhatsApp, com a configuração real dele " +
+  "e o agente que realmente responde; gasta saldo do provedor de IA do negócio): o guia de como testar e quais cenários " +
+  "rodar está no prompt probar_agente. " +
+  "Você também pode buscar contatos, ler conversas, mover leads, deixar notas internas e agendar reuniões. " +
+  "Você não pode escrever para o cliente: isso é feito pela Caixa de entrada. " +
+  "Os horários dos agendamentos vão em UTC; o fuso do negócio vem em list_bookings.";
 
 /** Prompts del servidor: la guía de configuración, para cualquier cliente MCP. */
 const PROMPTS = [
   {
     name: "configurar_vocero",
-    title: "Configurar el agente de Vocero",
+    title: "Configurar o agente do Vocero",
     description:
-      "Guía paso a paso para configurar bien el agente de agendamiento del negocio: diagnóstico, enlaces, entrevista al dueño, conocimiento, instrucciones, agenda y encendido.",
+      "Guia passo a passo para configurar bem o agente de agendamento do negócio: diagnóstico, links, entrevista com o dono, conhecimento, instruções, agenda e ativação.",
     texto: GUIA_CONFIGURAR,
   },
   {
     name: "probar_agente",
-    title: "Probar el agente sin WhatsApp",
+    title: "Testar o agente sem WhatsApp",
     description:
-      "Cómo enseñarle al dueño cómo contesta su agente con simulaciones de su configuración real: escenarios por caso de uso (agendamiento, preguntas frecuentes, campaña o venta) y los casos difíciles.",
+      "Como mostrar ao dono como o agente dele responde com simulações da configuração real: cenários por caso de uso (agendamento, perguntas frequentes, campanha ou venda) e os casos difíceis.",
     texto: GUIA_PROBAR,
   },
 ];
@@ -82,11 +82,11 @@ async function ejecutar(req: Request, ll: Llamada): Promise<Response> {
 async function llamarHerramienta(req: Request, scopes: readonly string[], params: unknown) {
   const p = (params ?? {}) as { name?: unknown; arguments?: unknown };
   const t = typeof p.name === "string" ? herramientaPorNombre(p.name) : undefined;
-  if (!t) return { error: { code: -32602, message: `Herramienta desconocida: ${String(p.name)}` } };
+  if (!t) return { error: { code: -32602, message: `Ferramenta desconhecida: ${String(p.name)}` } };
   const args = p.arguments && typeof p.arguments === "object" && !Array.isArray(p.arguments) ? (p.arguments as Record<string, unknown>) : {};
   for (const r of t.inputSchema.required ?? []) {
     if (args[r] === undefined || args[r] === null || args[r] === "") {
-      return { result: textoDeError({ error: { code: "missing_argument", message: `Falta el argumento «${r}»` } }) };
+      return { result: textoDeError({ error: { code: "missing_argument", message: `Falta o argumento «${r}»` } }) };
     }
   }
   // Un tope de lista del esquema se cumple aquí: un modelo puede no leerlo, y
@@ -95,11 +95,11 @@ async function llamarHerramienta(req: Request, scopes: readonly string[], params
     const max = (def as { maxItems?: unknown }).maxItems;
     const valor = args[nombre];
     if (typeof max === "number" && Array.isArray(valor) && valor.length > max) {
-      return { result: textoDeError({ error: { code: "too_many_items", message: `«${nombre}» acepta como máximo ${max} elementos por llamada; manda el resto en otra llamada` } }) };
+      return { result: textoDeError({ error: { code: "too_many_items", message: `«${nombre}» aceita no máximo ${max} elementos por chamada; envie o restante em outra chamada` } }) };
     }
   }
   if (!permitidaPara(t, scopes)) {
-    return { result: textoDeError({ error: { code: "insufficient_scope", message: `Esta llave no tiene el permiso «${t.scope}»` } }) };
+    return { result: textoDeError({ error: { code: "insufficient_scope", message: `Esta chave não tem a permissão «${t.scope}»` } }) };
   }
 
   const ll = t.armar(args);
@@ -132,7 +132,7 @@ async function atender(req: Request, scopes: readonly string[], m: Mensaje) {
   const id = m.id ?? null;
   const esNotificacion = m.id === undefined;
   if (m.jsonrpc !== "2.0" || typeof m.method !== "string") {
-    return esNotificacion ? null : fallo(id, -32600, "Petición JSON-RPC inválida");
+    return esNotificacion ? null : fallo(id, -32600, "Requisição JSON-RPC inválida");
   }
   if (esNotificacion) return null; // notifications/initialized y compañía: nada que contestar.
 
@@ -154,7 +154,7 @@ async function atender(req: Request, scopes: readonly string[], m: Mensaje) {
     case "prompts/get": {
       const nombre = (m.params as { name?: unknown } | undefined)?.name;
       const p = PROMPTS.find((x) => x.name === nombre);
-      if (!p) return fallo(id, -32602, `Prompt desconocido: ${String(nombre)}`);
+      if (!p) return fallo(id, -32602, `Prompt desconhecido: ${String(nombre)}`);
       return resultado(id, {
         description: p.description,
         messages: [{ role: "user", content: { type: "text", text: p.texto } }],
@@ -167,7 +167,7 @@ async function atender(req: Request, scopes: readonly string[], m: Mensaje) {
       return "error" in r ? fallo(id, r.error!.code, r.error!.message) : resultado(id, r.result);
     }
     default:
-      return fallo(id, -32601, `Método no soportado: ${m.method}`);
+      return fallo(id, -32601, `Método não suportado: ${m.method}`);
   }
 }
 
@@ -178,7 +178,7 @@ export async function responderMcp(req: Request): Promise<Response> {
     auth = await autenticarLlave(req, "read");
   } catch (err) {
     console.error("[mcp] error al autenticar:", err);
-    return apiError(500, "internal", "Error interno");
+    return apiError(500, "internal", "Erro interno");
   }
   if (auth instanceof Response) {
     // El cliente MCP necesita saber que el problema es la credencial y dónde
@@ -200,12 +200,12 @@ export async function responderMcp(req: Request): Promise<Response> {
   try {
     cuerpo = await req.json();
   } catch {
-    return Response.json(fallo(null, -32700, "El cuerpo debe ser JSON"), { status: 400 });
+    return Response.json(fallo(null, -32700, "O corpo deve ser JSON"), { status: 400 });
   }
   const lote = Array.isArray(cuerpo);
   const mensajes = (lote ? cuerpo : [cuerpo]) as Mensaje[];
   if (mensajes.length === 0 || mensajes.some((m) => !m || typeof m !== "object")) {
-    return Response.json(fallo(null, -32600, "Petición JSON-RPC inválida"), { status: 400 });
+    return Response.json(fallo(null, -32600, "Requisição JSON-RPC inválida"), { status: 400 });
   }
 
   // tools/call ya cuenta contra el límite al pasar por la API v1; lo demás
@@ -222,7 +222,7 @@ export async function responderMcp(req: Request): Promise<Response> {
       if (r) respuestas.push(r);
     } catch (err) {
       console.error("[mcp] error no controlado:", err);
-      respuestas.push(fallo(m.id ?? null, -32603, "Error interno"));
+      respuestas.push(fallo(m.id ?? null, -32603, "Erro interno"));
     }
   }
   if (respuestas.length === 0) return new Response(null, { status: 202 });

@@ -34,7 +34,7 @@ export function FaviconCard({ branding }: { branding: Branding }) {
     setError(null);
     if (file.size > MAX_FAVICON_BYTES) {
       setError(
-        `El icono no puede pasar de ${Math.round(MAX_FAVICON_BYTES / 1024)} KB.`
+        `O ícone não pode passar de ${Math.round(MAX_FAVICON_BYTES / 1024)} KB.`
       );
       return;
     }
@@ -79,7 +79,7 @@ export function FaviconCard({ branding }: { branding: Branding }) {
       <CardHeader>
         <CardTitle>Logo do negócio</CardTitle>
         <p className="text-sm text-text-3">
-          Se ve en la pestaña del navegador y en la barra lateral del CRM.
+          Aparece na aba do navegador e na barra lateral do CRM.
         </p>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -97,7 +97,7 @@ export function FaviconCard({ branding }: { branding: Branding }) {
           />
           <div className="min-w-0 flex-1">
             <p className="text-sm">
-              {actual ? "Logo propio" : "Gerado com a sua marca"}
+              {actual ? "Logo próprio" : "Gerado com a sua marca"}
             </p>
             <p className="mt-0.5 text-xs text-text-3">
               {actual
@@ -128,19 +128,19 @@ export function FaviconCard({ branding }: { branding: Branding }) {
             onClick={() => input.current?.click()}
           >
             <ImageUp className="h-4 w-4" />
-            {subiendo ? "Subiendo…" : actual ? "Cambiar logo" : "Subir logo"}
+            {subiendo ? "Enviando…" : actual ? "Trocar logo" : "Enviar logo"}
           </Button>
           {actual && (
             <Button variant="ghost" disabled={subiendo} onClick={() => void quitar()}>
-              <Trash2 className="h-4 w-4" /> Quitar
+              <Trash2 className="h-4 w-4" /> Remover
             </Button>
           )}
         </div>
 
         <p className="text-xs text-text-3">
-          PNG, SVG, ICO, JPEG o WebP, hasta{" "}
-          {Math.round(MAX_FAVICON_BYTES / 1024)} KB. Cuadrado y con fondo
-          transparente se ve mejor: se dibuja sobre tu color de acento.
+          PNG, SVG, ICO, JPEG ou WebP, até{" "}
+          {Math.round(MAX_FAVICON_BYTES / 1024)} KB. Quadrado e com fundo
+          transparente fica melhor: ele é desenhado sobre a sua cor de destaque.
         </p>
 
         {error && <p className="text-sm text-destructive">{error}</p>}

@@ -29,7 +29,7 @@ export function RangePicker({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Periodo">
+      <div className="flex flex-wrap gap-1" role="group" aria-label="Período">
         {atajos.map((a) => (
           <button
             key={a.label}
@@ -55,7 +55,7 @@ export function RangePicker({
           max={value.to}
           onChange={(e) => e.target.value && onChange({ ...value, from: e.target.value })}
           className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
-          aria-label="Desde"
+          aria-label="Data inicial"
         />
         <span aria-hidden>a</span>
         <input
@@ -64,7 +64,7 @@ export function RangePicker({
           min={value.from}
           onChange={(e) => e.target.value && onChange({ ...value, to: e.target.value })}
           className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
-          aria-label="Hasta"
+          aria-label="Data final"
         />
       </div>
       <span className="text-[11px] text-text-3">Dias no fuso de {timezone}</span>

@@ -12,17 +12,17 @@ export async function POST(req: Request) {
   const negocio = await negocioOAuth();
   if (!negocio) return noExiste();
   const f = await leerFormulario(req);
-  if (!f) return errorOAuth(400, "invalid_request", "Cuerpo ilegible");
+  if (!f) return errorOAuth(400, "invalid_request", "Corpo ilegível");
 
   const cliente = await clienteDe(negocio.id, f.client_id);
-  if (!cliente) return errorOAuth(401, "invalid_client", "client_id desconocido en este negocio");
+  if (!cliente) return errorOAuth(401, "invalid_client", "client_id desconhecido neste negócio");
   const limite = checkRateLimit(`oauth_token:${cliente.id}`, { windowMs: 60_000, max: 30 });
-  if (!limite.allowed) return errorOAuth(429, "slow_down", "Demasiadas peticiones de token; espera un minuto");
+  if (!limite.allowed) return errorOAuth(429, "slow_down", "Pedidos de token demais; aguarde um minuto");
 
   let r: Awaited<ReturnType<typeof canjearCodigo>>;
   if (f.grant_type === "authorization_code") {
     if (!f.code || !f.redirect_uri || !f.code_verifier) {
-      return errorOAuth(400, "invalid_request", "Faltan code, redirect_uri o code_verifier");
+      return errorOAuth(400, "invalid_request", "Faltam code, redirect_uri ou code_verifier");
     }
     r = await canjearCodigo({
       organizationId: negocio.id,
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     if (!f.refresh_token) return errorOAuth(400, "invalid_request", "Falta refresh_token");
     r = await refrescar({ organizationId: negocio.id, clientId: cliente.id, refresh: f.refresh_token, scope: f.scope });
   } else {
-    return errorOAuth(400, "unsupported_grant_type", "grant_type admitidos: authorization_code y refresh_token");
+    return errorOAuth(400, "unsupported_grant_type", "grant_type aceitos: authorization_code e refresh_token");
   }
 
   if ("error" in r) {

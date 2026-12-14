@@ -32,9 +32,9 @@ export const respuestaSchema = z.object({
     .string()
     .transform(normalizarAtajo)
     .refine((a) => ATAJO_RE.test(a), {
-      message: "el atajo lleva de 1 a 32 letras, números, - o _",
+      message: "o atalho deve ter de 1 a 32 letras, números, - ou _",
     }),
-  texto: z.string().trim().min(1, "el texto no puede ir vacío").max(TEXTO_MAX),
+  texto: z.string().trim().min(1, "o texto não pode ficar vazio").max(TEXTO_MAX),
 });
 
 function aDto(fila: typeof schema.quickReply.$inferSelect): RespuestaRapida {
@@ -48,7 +48,7 @@ function esDuplicado(err: unknown): boolean {
 }
 
 const duplicado = (atajo: string) =>
-  new QuickReplyError(409, "duplicado", `Ya hay una respuesta con el atajo /${atajo}`);
+  new QuickReplyError(409, "duplicado", `Já existe uma resposta com o atalho /${atajo}`);
 
 export async function listarRespuestas(organizationId: string): Promise<RespuestaRapida[]> {
   const filas = await getDb()
@@ -69,7 +69,7 @@ export async function crearRespuesta(
     .from(schema.quickReply)
     .where(scoped(schema.quickReply.organizationId, organizationId));
   if (Number(n) >= TOPE_RESPUESTAS) {
-    throw new QuickReplyError(409, "tope", `Caben hasta ${TOPE_RESPUESTAS} respuestas rápidas`);
+    throw new QuickReplyError(409, "tope", `Cabem até ${TOPE_RESPUESTAS} respostas rápidas`);
   }
   try {
     const [fila] = await db
@@ -94,7 +94,7 @@ export async function editarRespuesta(
       .set({ ...datos, updatedAt: new Date() })
       .where(scoped(schema.quickReply.organizationId, organizationId, eq(schema.quickReply.id, id)))
       .returning();
-    if (!fila) throw new QuickReplyError(404, "not_found", "Respuesta no encontrada");
+    if (!fila) throw new QuickReplyError(404, "not_found", "Resposta não encontrada");
     return aDto(fila);
   } catch (err) {
     if (esDuplicado(err)) throw duplicado(datos.atajo);
@@ -107,7 +107,7 @@ export async function borrarRespuesta(organizationId: string, id: string): Promi
     .delete(schema.quickReply)
     .where(scoped(schema.quickReply.organizationId, organizationId, eq(schema.quickReply.id, id)))
     .returning({ id: schema.quickReply.id });
-  if (!filas[0]) throw new QuickReplyError(404, "not_found", "Respuesta no encontrada");
+  if (!filas[0]) throw new QuickReplyError(404, "not_found", "Resposta não encontrada");
 }
 
 /**
@@ -116,7 +116,7 @@ export async function borrarRespuesta(organizationId: string, id: string): Promi
  * confirman con el equipo.
  */
 export const RESPUESTAS_DEMO: { atajo: string; texto: string }[] = [
-  { atajo: "hola", texto: "Olá {nombre}! Obrigado por escrever. Em que posso ajudar?" },
+  { atajo: "ola", texto: "Olá {nome}! Obrigado por escrever. Em que posso ajudar?" },
   { atajo: "horario", texto: "Para confirmar a disponibilidade, me diga qual dia e horário funcionam para você e eu verifico com a equipe." },
   { atajo: "agenda", texto: "Podemos marcar uma conversa rápida para entender o seu negócio. Qual dia e horário você prefere?" },
   { atajo: "proposta", texto: "A proposta é montada depois do diagnóstico, de acordo com o seu objetivo. Posso agendar esse diagnóstico para você?" },

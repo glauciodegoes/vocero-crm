@@ -13,7 +13,7 @@ const bodySchema = z.object({
       z.object({
         id: z.string().regex(/^\d+$/),
         display_phone_number: z.string().min(1),
-        verified_name: z.string().default("Negocio de prueba"),
+        verified_name: z.string().default("Negócio de teste"),
         status: z.string().default("PENDING"),
         platform_type: z.string().optional(),
       })
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
   if (!body.ok) return body.response;
   getWaMockState().wabaNumbers[body.data.wabaId] = body.data.numeros.map((n) => ({
     ...n,
-    verified_name: n.verified_name ?? "Negocio de prueba",
+    verified_name: n.verified_name ?? "Negócio de teste",
     status: n.status ?? "PENDING",
   }));
   return Response.json({ ok: true });

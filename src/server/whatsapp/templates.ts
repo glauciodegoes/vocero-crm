@@ -93,7 +93,7 @@ export async function createTemplate(
     .toLowerCase()
     .replace(/\s+/g, "_")
     .replace(/[^a-z0-9_]/g, "");
-  if (!name) throw new TemplateError("invalid", "Nombre de plantilla inválido");
+  if (!name) throw new TemplateError("invalid", "Nome de modelo inválido");
 
   // Meta pide un ejemplo por variable: si faltan, rechaza la plantilla. Uno
   // realista («Ana», «martes 14») ayuda a que la aprueben; si el dueño no
@@ -136,12 +136,12 @@ export async function createTemplate(
         throw new TemplateError("reconnect_required", "O token expirou: reconecte o número");
       }
       if (err.status === 0 || err.status >= 500) {
-        throw new TemplateError("meta_unavailable", "Meta no está disponible ahora");
+        throw new TemplateError("meta_unavailable", "A Meta não está disponível agora");
       }
       if (esCuentaSinPlantillas(err) && !creds.messagingAccountId) {
         throw new TemplateError(
           "meta_error",
-          "A Meta não cria mais modelos na conta do WhatsApp: agora eles ficam na Conta de mensagens. Adicione o ID em Configurações → WhatsApp (Configurações do negócio › Contas › Contas de mensagens) y vuelve a intentarlo."
+          "A Meta não cria mais modelos na conta do WhatsApp: agora eles ficam na Conta de mensagens. Adicione o ID em Configurações → WhatsApp (Configurações do negócio › Contas › Contas de mensagens) e tente de novo."
         );
       }
       throw new TemplateError("meta_error", err.message);
@@ -431,7 +431,7 @@ export async function sendTemplate(input: {
     )
     .limit(1);
   const template = templates[0];
-  if (!template) throw new TemplateError("not_found", "Plantilla no encontrada");
+  if (!template) throw new TemplateError("not_found", "Modelo não encontrado");
   if (template.status !== "approved") {
     throw new TemplateError("invalid", "Só é possível enviar modelos aprovados");
   }
@@ -447,8 +447,8 @@ export async function sendTemplate(input: {
     throw new TemplateError(
       "invalid",
       variableCount === 1
-        ? "La plantilla requiere el valor de {{1}}"
-        : `La plantilla requiere ${variableCount} valores: falta {{${n}}}`
+        ? "O modelo requer o valor de {{1}}"
+        : `O modelo requer ${variableCount} valores: falta {{${n}}}`
     );
   }
 
@@ -468,12 +468,12 @@ export async function sendTemplate(input: {
     )
     .limit(1);
   const row = rows[0];
-  if (!row) throw new TemplateError("not_found", "Conversación no encontrada");
+  if (!row) throw new TemplateError("not_found", "Conversa não encontrada");
   if (row.conversation.isTest) {
     // Aserción dura del sandbox (FR-031)
     throw new SendError(
       "sandbox_violation",
-      "Conversación de prueba del Laboratorio: el envío real está prohibido"
+      "Conversa de teste do Laboratório: o envio real está proibido"
     );
   }
 
@@ -493,7 +493,7 @@ export async function sendTemplate(input: {
   if (!destinatario) {
     throw new TemplateError(
       "meta_error",
-      "El contacto no tiene teléfono ni identidad de WhatsApp utilizable"
+      "O contato não tem telefone nem identidade de WhatsApp utilizável"
     );
   }
 

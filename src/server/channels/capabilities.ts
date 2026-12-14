@@ -198,13 +198,13 @@ export function windowClosedMessage(channel: Channel): string {
   const caps = capabilitiesFor(channel);
   switch (caps.outsideWindow) {
     case "template":
-      return "La ventana de 24 horas está cerrada; usa una plantilla aprobada";
+      return "A janela de 24 horas está fechada; use um modelo aprovado";
     case "human_agent_tag":
       // 024: dentro de la extensión el envío sale etiquetado solo y no se le
       // pide nada al operador; este mensaje es para cuando también venció.
-      return `La ventana de atención de ${caps.label} está cerrada: solo se puede contestar hasta ${dias(caps.humanAgentWindowMs)} después del último mensaje del cliente. Hay que esperar a que vuelva a escribir`;
+      return `A janela de atendimento de ${caps.label} está fechada: só é possível responder até ${dias(caps.humanAgentWindowMs)} depois da última mensagem do cliente. É preciso esperar ele escrever de novo`;
     case "none":
-      return `La ventana de ${caps.label} está cerrada y este canal no permite reabrirla: hay que esperar a que el cliente vuelva a escribir`;
+      return `A janela de ${caps.label} está fechada e este canal não permite reabri-la: é preciso esperar o cliente escrever de novo`;
   }
 }
 
@@ -214,11 +214,11 @@ export function windowClosedMessage(channel: Channel): string {
  */
 export function aiWindowClosedMessage(channel: Channel): string {
   const caps = capabilitiesFor(channel);
-  return `La ventana de respuestas automáticas de ${caps.label} está cerrada: pasadas ${horas(caps.windowMs)} del último mensaje del cliente solo puede contestar una persona`;
+  return `A janela de respostas automáticas de ${caps.label} está fechada: passadas ${horas(caps.windowMs)} da última mensagem do cliente, só uma pessoa pode responder`;
 }
 
 const horas = (ms: number | null) => `${Math.round((ms ?? 0) / (60 * 60 * 1000))} horas`;
-const dias = (ms: number | null) => `${Math.round((ms ?? 0) / DAY_MS)} días`;
+const dias = (ms: number | null) => `${Math.round((ms ?? 0) / DAY_MS)} dias`;
 
 /**
  * El texto más largo que acepta la API del CRM, sea cual sea el canal: el
@@ -254,11 +254,11 @@ export function textLimitMessage(channel: Channel): string {
     caps.maxTextChars !== null
       ? `${caps.maxTextChars.toLocaleString("pt-BR")} caracteres`
       : `${caps.maxTextBytes} bytes`;
-  return `${caps.label} no acepta mensajes de más de ${limite}: acorta el texto`;
+  return `${caps.label} não aceita mensagens com mais de ${limite}: encurte o texto`;
 }
 
 /** Mensaje para el operador cuando el canal ya no admite más mensajes. */
 export function outboundLimitMessage(channel: Channel): string {
   const caps = capabilitiesFor(channel);
-  return `${caps.label} solo permite ${caps.maxOutboundPerWindow} mensajes después del último mensaje del cliente: hay que esperar a que vuelva a escribir`;
+  return `${caps.label} só permite ${caps.maxOutboundPerWindow} mensagens depois da última mensagem do cliente: é preciso esperar ele escrever de novo`;
 }

@@ -23,7 +23,7 @@ function loadEnvVar(name: string): string | undefined {
 
 const url = loadEnvVar("DATABASE_URL");
 if (!url) {
-  console.error("[seed] DATABASE_URL no está definida");
+  console.error("[seed] DATABASE_URL não está definida");
   process.exit(1);
 }
 
@@ -34,7 +34,7 @@ const orgs = await db.select().from(schema.organization).limit(1);
 const org = orgs[0];
 if (!org) {
   console.error(
-    "[seed] No hay organización: regístrate primero en la app y vuelve a correr el seed"
+    "[seed] Não há organização: cadastre-se primeiro no app e rode o seed de novo"
   );
   await sql.end();
   process.exit(1);
@@ -43,7 +43,7 @@ if (!org) {
 const force = process.argv.includes("--force");
 if (!force && !(await isDomainEmpty(db, org.id))) {
   console.error(
-    "[seed] La organización ya tiene datos. Usa --force para recargar la demo."
+    "[seed] A organização já tem dados. Use --force para recarregar a demonstração."
   );
   await sql.end();
   process.exit(1);
@@ -51,7 +51,7 @@ if (!force && !(await isDomainEmpty(db, org.id))) {
 
 const result = await seedDemo(db, org.id);
 console.log(
-  `[seed] Ferretería El Martillo cargada: ${result.contacts} contactos, ${result.kbEntries} entradas de KB, 1 corrida de ejemplo`
+  `[seed] Ferragem Martelo carregada: ${result.contacts} contatos, ${result.kbEntries} entradas de conhecimento, 1 execução de exemplo`
 );
 await sql.end();
 process.exit(0);

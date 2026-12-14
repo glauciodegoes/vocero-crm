@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const negocio = await negocioOAuth();
   if (!negocio) return noExiste();
   const f = await leerFormulario(req);
-  if (!f?.token) return errorOAuth(400, "invalid_request", "Falta token");
+  if (!f?.token) return errorOAuth(400, "invalid_request", "Falta o token");
   await revocarToken(negocio.id, f.token, f.client_id);
   return conCors(new Response(null, { status: 200, headers: { "Cache-Control": "no-store" } }));
 }

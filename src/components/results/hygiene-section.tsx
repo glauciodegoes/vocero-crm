@@ -30,7 +30,7 @@ export function HygieneSection({
   return (
     <Section
       id="higiene"
-      title="O que está caindo"
+      title="O que está escapando"
       hint={`${ROTULO_ESTOQUE}: o que está acontecendo agora.`}
       loading={loading}
       error={error}
@@ -123,7 +123,7 @@ export function HygieneSection({
                         {c.name}
                       </Link>
                       <span className="shrink-0 text-xs text-warning-text tabular-nums">
-                        quedan {c.hoursLeft} h
+                        restam {c.hoursLeft} h
                       </span>
                     </li>
                   ))}

@@ -107,15 +107,15 @@ export function AparienciaClient({
         <CardHeader>
           <CardTitle>Tema</CardTitle>
           <CardDescription>
-            Cambia los colores, el fondo y la forma de toda la app. El acento de tu
-            marca se queda en todos.
+            Muda as cores, o fundo e a forma de todo o app. A cor de destaque da sua
+            marca permanece em todos.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div role="radiogroup" aria-label="Tema" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[...TEMA_IDS, "propio" as const].map((id) => {
               const activo = a.tema === id;
-              const nombre = id === "propio" ? "Propio" : TEMAS[id].nombre;
+              const nombre = id === "propio" ? "Personalizado" : TEMAS[id].nombre;
               const t = tokensMiniatura(id === "propio" ? { tema: "propio", propio: colores } : { tema: id });
               return (
                 <button
@@ -149,15 +149,15 @@ export function AparienciaClient({
               <div className="flex flex-wrap gap-4">
                 {(
                   [
-                    ["fondo", "Fondo"],
+                    ["fondo", "Fundo"],
                     ["texto", "Texto"],
-                    ["marco", "Marco"],
+                    ["marco", "Moldura"],
                   ] as const
                 ).map(([k, etiqueta]) => (
                   <label key={k} className="flex items-center gap-2 text-[13px] font-medium">
                     <input
                       type="color"
-                      aria-label={`Color de ${etiqueta.toLowerCase()}`}
+                      aria-label={`Cor de ${etiqueta.toLowerCase()}`}
                       value={colores[k]}
                       onChange={(e) => {
                         tocado.current = true;
@@ -172,7 +172,7 @@ export function AparienciaClient({
               </div>
               {propio.ok ? (
                 <p className="text-xs text-text-3">
-                  Vocero arma los demás tonos con estos tres ({propio.modo === "dark" ? "tema oscuro" : "tema claro"}).
+                  O Vocero monta os demais tons com estas três ({propio.modo === "dark" ? "tema escuro" : "tema claro"}).
                 </p>
               ) : (
                 <p role="alert" className="text-xs text-destructive">
@@ -186,13 +186,13 @@ export function AparienciaClient({
 
       <Card>
         <CardHeader>
-          <CardTitle>Letra, tamaño y densidad</CardTitle>
+          <CardTitle>Fonte, tamanho e densidade</CardTitle>
           <CardDescription>Para ver melhor ou para ver mais coisas ao mesmo tempo.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <fieldset>
-            <legend className="mb-2 text-[13px] font-semibold">Letra</legend>
-            <div role="radiogroup" aria-label="Letra" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <legend className="mb-2 text-[13px] font-semibold">Fonte</legend>
+            <div role="radiogroup" aria-label="Fonte" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {(Object.keys(LETRAS) as LetraId[]).map((id) => (
                 <button
                   key={id}
@@ -208,19 +208,19 @@ export function AparienciaClient({
                   style={{ fontFamily: `var(${LETRAS[id].variable})` }}
                 >
                   <span className="block text-[15px] font-semibold">Aa · {LETRAS[id].nombre}</span>
-                  <span className="block truncate text-[12px] text-text-3">Hola, ¿tienen envíos?</span>
+                  <span className="block truncate text-[12px] text-text-3">Olá, vocês fazem entregas?</span>
                 </button>
               ))}
             </div>
           </fieldset>
           <Segmentos
-            titulo="Tamaño"
+            titulo="Tamanho"
             opciones={(Object.keys(TAMANOS) as TamanoId[]).map((id) => [id, TAMANOS[id].nombre])}
             valor={a.tamano}
             onCambio={(v) => cambiar((x) => ({ ...x, tamano: v as TamanoId }))}
           />
           <Segmentos
-            titulo="Densidad"
+            titulo="Densidade"
             opciones={(Object.keys(DENSIDADES) as DensidadId[]).map((id) => [id, DENSIDADES[id].nombre])}
             valor={a.densidad}
             onCambio={(v) => cambiar((x) => ({ ...x, densidad: v as DensidadId }))}
@@ -245,7 +245,7 @@ export function AparienciaClient({
           )}
           {propia && (
             <Button variant="ghost" onClick={usarLaDelNegocio}>
-              Usar la del equipo
+              Usar a da equipe
             </Button>
           )}
         </div>

@@ -1,4 +1,4 @@
-<title>Probar mi agente</title>
+<title>Testar meu agente</title>
 <style>
   :root {
     --bg: #f4f1ea;
@@ -75,19 +75,19 @@
 
 <div class="app">
   <header>
-    <h1>Probar mi agente · <span id="negocio"></span></h1>
-    <p>Escribe como si fueras un cliente. Contesta tu agente de verdad, con tu configuración, pero nada sale por WhatsApp y las citas son simuladas.</p>
-    <div class="aviso">Cada mensaje gasta saldo de tu proveedor de IA.</div>
+    <h1>Testar meu agente · <span id="negocio"></span></h1>
+    <p>Escreva como se fosse um cliente. Quem responde é o seu agente de verdade, com a sua configuração, mas nada sai pelo WhatsApp e as reuniões são simuladas.</p>
+    <div class="aviso">Cada mensagem gasta saldo do seu provedor de IA.</div>
     <div class="barra">
       <span class="uso" id="uso"></span>
-      <button class="secundario" id="reiniciar" type="button">Empezar de nuevo</button>
+      <button class="secundario" id="reiniciar" type="button">Começar de novo</button>
     </div>
   </header>
   <main id="chat" aria-live="polite">
-    <div class="vacio" id="vacio">Escribe abajo el primer mensaje de un cliente, por ejemplo «Hola, ¿tienen citas esta semana?».</div>
+    <div class="vacio" id="vacio">Escreva abaixo a primeira mensagem de um cliente, por exemplo «Oi, vocês têm horários esta semana?».</div>
   </main>
   <form id="form">
-    <textarea id="texto" rows="1" maxlength="2000" placeholder="Escribe como cliente…" aria-label="Mensaje del cliente"></textarea>
+    <textarea id="texto" rows="1" maxlength="2000" placeholder="Escreva como cliente…" aria-label="Mensagem do cliente"></textarea>
     <button id="enviar" type="submit">Enviar</button>
   </form>
 </div>
@@ -117,17 +117,17 @@
   };
 
   const ACCIONES = {
-    availability: (a) => a.slots ? `Consultó horarios (${a.slots})` : "Consultó horarios: no encontró",
-    booking_simulated: (a) => `Agendó una cita simulada · ${hora(a.startUtc)}`,
-    booking_rescheduled_simulated: (a) => `Movió la cita simulada · ${hora(a.startUtc)}`,
-    booking_cancelled_simulated: () => "Canceló la cita simulada",
-    handoff: (a) => `Pasó la conversación a una persona${a.reason ? ` (${a.reason})` : ""}`,
-    ficha: (a) => `Anotó en la ficha: ${Object.keys(a.fields || {}).join(", ")}`,
-    stage: (a) => `Lo movió a la etapa «${a.stage}»`,
-    coordination_consent: () => "Registró el permiso para coordinar",
+    availability: (a) => a.slots ? `Consultou horários (${a.slots})` : "Consultou horários: não encontrou",
+    booking_simulated: (a) => `Agendou uma reunião simulada · ${hora(a.startUtc)}`,
+    booking_rescheduled_simulated: (a) => `Moveu a reunião simulada · ${hora(a.startUtc)}`,
+    booking_cancelled_simulated: () => "Cancelou a reunião simulada",
+    handoff: (a) => `Passou a conversa para uma pessoa${a.reason ? ` (${a.reason})` : ""}`,
+    ficha: (a) => `Anotou na ficha: ${Object.keys(a.fields || {}).join(", ")}`,
+    stage: (a) => `Moveu para a etapa «${a.stage}»`,
+    coordination_consent: () => "Registrou a permissão para coordenar",
   };
   function hora(iso) {
-    try { return new Date(iso).toLocaleString("es", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); }
+    try { return new Date(iso).toLocaleString("pt-BR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }); }
     catch { return iso; }
   }
 
@@ -155,43 +155,43 @@
     chat.scrollTop = chat.scrollHeight;
   }
   function mostrarUso() {
-    $("uso").textContent = gasto.mensajes ? `${gasto.mensajes} mensaje(s) probados · ${gasto.llamadas} llamada(s) al modelo` : "";
+    $("uso").textContent = gasto.mensajes ? `${gasto.mensajes} mensagem(ns) testada(s) · ${gasto.llamadas} chamada(s) ao modelo` : "";
   }
 
   function mensajeDeError(e) {
     const code = e && e.code;
     if (code === "server_not_connected" || code === "selection_required" || code === "server_not_found")
-      return `No encuentro tu conector «${CONECTOR}». Agrégalo en claude.ai → Ajustes → Conectores y vuelve a abrir esta ventana. Mientras, puedes seguir probando en el chat con Claude.`;
-    if (code === "needs_reauth") return `Tu conector «${CONECTOR}» necesita volver a conectarse (claude.ai → Ajustes → Conectores).`;
+      return `Não encontro o seu conector «${CONECTOR}». Adicione-o em claude.ai → Configurações → Conectores e abra esta janela de novo. Enquanto isso, você pode continuar testando no chat com o Claude.`;
+    if (code === "needs_reauth") return `O seu conector «${CONECTOR}» precisa ser conectado de novo (claude.ai → Configurações → Conectores).`;
     if (code === "not_in_manifest" || code === "approval_required" || code === "consent_required")
-      return "Esta ventana necesita tu permiso para usar el conector de Vocero. Vuelve a enviar el mensaje y acepta el permiso.";
-    if (code === "cancelled") return "Cancelaste el envío; no se gastó nada.";
+      return "Esta janela precisa da sua permissão para usar o conector do Vocero. Envie a mensagem de novo e aceite a permissão.";
+    if (code === "cancelled") return "Você cancelou o envio; nada foi gasto.";
     if (code === "tool_error") {
       // El MCP de Vocero devuelve el error de la API como texto JSON.
       let r = e.result && e.result.structuredContent;
       if (!r) { try { r = JSON.parse(e.result.content[0].text); } catch { r = null; } }
       const err = r && r.error;
-      if (err && err.code === "rate_limited") return "Llegaste al máximo de simulaciones por minuto. Espera un minuto y vuelve a enviar.";
+      if (err && err.code === "rate_limited") return "Você atingiu o máximo de simulações por minuto. Espere um minuto e envie de novo.";
       if (err && (err.code === "sin_ia" || err.code === "sin_nea")) {
         const enlaces = (err.enlaces || []).map((x) => `${x.titulo}: ${x.url}`).join("\n");
         return `${err.message}\n${enlaces}`;
       }
-      return `Vocero no pudo correr la simulación: ${(err && err.message) || e.message || "error"}`;
+      return `O Vocero não conseguiu rodar a simulação: ${(err && err.message) || e.message || "error"}`;
     }
     if (code === "server_unavailable" || code === "upstream_error")
-      return "Vocero no contestó a tiempo. No sabemos si llegó a pensar: vuelve a enviar en un momento.";
-    return `No se pudo simular (${code || "error"}).`;
+      return "O Vocero não respondeu a tempo. Não sabemos se ele chegou a pensar: envie de novo daqui a pouco.";
+    return `Não foi possível simular (${code || "error"}).`;
   }
 
   async function mandar(textoCliente) {
     const mcp = await obtenerMcp();
     if (!mcp) {
       mcpPromesa = null; // otra oportunidad en el siguiente mensaje
-      agregar("error", "Esta vista no puede usar tu conector de Vocero. Ábrela en claude.ai o en la app de Claude, o sigue probando en el chat con Claude.");
+      agregar("error", "Esta tela não consegue usar o seu conector do Vocero. Abra-a no claude.ai ou no app do Claude, ou continue testando no chat com o Claude.");
       return;
     }
     agregar("burbuja cliente", textoCliente);
-    const espera = agregar("pensando", "Tu agente está escribiendo…");
+    const espera = agregar("pensando", "Seu agente está escrevendo…");
     ocupado = true; enviar.disabled = true;
     try {
       const r = await mcp.callTool(CONECTOR, HERRAMIENTA, {
@@ -207,7 +207,7 @@
         historial.push({ role: "agent", text: t });
       }
       acciones(turno.actions || []);
-      if (!turno.replies.length) agregar("silencio", "(el agente no contestó: si pasó la conversación a una persona, ya no responde)");
+      if (!turno.replies.length) agregar("silencio", "(o agente não respondeu: se passou a conversa para uma pessoa, ele não responde mais)");
       gasto.mensajes += 1;
       gasto.llamadas += (datos.usage && datos.usage.llmCalls) || 0;
       mostrarUso();
@@ -231,6 +231,6 @@
   });
   $("reiniciar").addEventListener("click", () => {
     historial = [];
-    chat.innerHTML = '<div class="vacio" id="vacio">Conversación nueva. Escribe el primer mensaje de un cliente.</div>';
+    chat.innerHTML = '<div class="vacio" id="vacio">Conversa nova. Escreva a primeira mensagem de um cliente.</div>';
   });
 </script>

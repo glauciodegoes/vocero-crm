@@ -260,7 +260,7 @@ export function LeadDrawer({
                       }
                       if (e.key === "Escape") setEditandoMonto(false);
                     }}
-                    placeholder="12,500"
+                    placeholder="12.500"
                     aria-label={t("trato.monto_aria")}
                     className="h-8 text-sm"
                   />

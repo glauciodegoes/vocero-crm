@@ -22,10 +22,10 @@ const VIEW_LABEL: Record<CalendarView, string> = {
 };
 
 const PERIOD: Record<CalendarView, string> = {
-  dia: "día",
+  dia: "dia",
   semana: "semana",
-  mes: "mes",
-  lista: "rango",
+  mes: "mês",
+  lista: "período",
 };
 
 export function CalendarToolbar({
@@ -67,7 +67,7 @@ export function CalendarToolbar({
         <NavButton label={`${PERIOD[view]} anterior`} onClick={() => onShift(-1)}>
           <ChevronLeft className="h-4 w-4" />
         </NavButton>
-        <NavButton label={`${PERIOD[view]} siguiente`} onClick={() => onShift(1)}>
+        <NavButton label={`${PERIOD[view]} seguinte`} onClick={() => onShift(1)}>
           <ChevronRight className="h-4 w-4" />
         </NavButton>
       </div>
@@ -75,7 +75,7 @@ export function CalendarToolbar({
       {view === "lista" ? (
         <div className="flex flex-wrap items-center gap-1.5 text-sm">
           <label className="sr-only" htmlFor="lista-desde">
-            Desde
+            De
           </label>
           <input
             id="lista-desde"
@@ -84,9 +84,9 @@ export function CalendarToolbar({
             onChange={(e) => e.target.value && onListRange(e.target.value, listTo)}
             className="h-8 rounded-md border border-input bg-background px-2 text-sm focus-visible:border-brand focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-soft"
           />
-          <span className="text-text-3">al</span>
+          <span className="text-text-3">até</span>
           <label className="sr-only" htmlFor="lista-hasta">
-            Hasta
+            Até
           </label>
           <input
             id="lista-hasta"
@@ -94,7 +94,7 @@ export function CalendarToolbar({
             value={listTo}
             min={anchor}
             onChange={(e) => e.target.value && onListRange(anchor, e.target.value)}
-            title={`Hasta ${MAX_RANGE_DAYS} días`}
+            title={`Até ${MAX_RANGE_DAYS} dias`}
             className="h-8 rounded-md border border-input bg-background px-2 text-sm focus-visible:border-brand focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-brand-soft"
           />
         </div>
@@ -112,7 +112,7 @@ export function CalendarToolbar({
               }
             }}
             className="flex items-center gap-1 rounded-md px-1.5 py-1 text-[17px] font-semibold tracking-tight hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-soft"
-            aria-label={`${label}. Elegir otra fecha`}
+            aria-label={`${label}. Escolher outra data`}
           >
             {label}
             <ChevronDown className="h-4 w-4 text-text-3" />
@@ -136,7 +136,7 @@ export function CalendarToolbar({
       )}
 
       <div className="ml-auto flex items-center gap-2">
-        <div role="group" aria-label="Vista" className="inline-flex rounded-full border bg-secondary p-0.5">
+        <div role="group" aria-label="Visualização" className="inline-flex rounded-full border bg-secondary p-0.5">
           {(Object.keys(VIEW_LABEL) as CalendarView[]).map((v) => (
             <button
               key={v}

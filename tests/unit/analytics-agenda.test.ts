@@ -81,7 +81,7 @@ describe("la sección del agente y la bandera AGENDA", () => {
     aiReplyRate: rate(10, 11),
     firstResponseSeconds: 42,
     firstResponseSample: 10,
-    handoffs: [{ key: "cliente", label: "El cliente pidió un humano", count: 2 }],
+    handoffs: [{ key: "cliente", label: "O cliente pediu uma pessoa", count: 2 }],
     handoffRate: rate(2, 12),
     sessions: { booked: 4, done: 2, noShow: 1, cancelled: 1, showRate: rate(2, 3) },
     fichaCoverage: null,
@@ -95,13 +95,13 @@ describe("la sección del agente y la bandera AGENDA", () => {
   it("apagada no habla de citas, aunque llegaran datos", () => {
     const html = pintar(false, datos);
     expect(html).not.toMatch(/cita/i);
-    expect(html).not.toContain("Asistencia");
+    expect(html).not.toContain("Comparecimento");
     expect(html).toContain("O agente respondeu");
   });
 
   it("encendida enseña las citas del periodo", () => {
     const html = pintar(true, datos);
     expect(html).toContain("Agendamentos do período");
-    expect(html).toContain("Asistencia");
+    expect(html).toContain("Comparecimento");
   });
 });

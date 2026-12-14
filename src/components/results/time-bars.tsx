@@ -193,7 +193,7 @@ export function escalaLimpia(max: number): number {
   return 10 * potencia;
 }
 
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 /** `2026-08-13` → `13 ago` · `2026-08` → `ago 26`. */
 export function etiqueta(bucket: string): string {

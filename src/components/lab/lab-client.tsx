@@ -155,7 +155,7 @@ export function LabClient() {
         <div className="m-4 rounded-lg border border-brand-soft bg-brand-tint p-6 text-center sm:m-6 sm:p-8">
           <Sparkles className="mx-auto mb-2 h-8 w-8 text-primary" />
           <p className="font-medium">
-            Configura tu proveedor de IA para usar el Laboratorio
+            Configure seu provedor de IA para usar o Laboratório
           </p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
             Com essa chave pensam seu agente (pelo CRM) e o juiz que
@@ -164,7 +164,7 @@ export function LabClient() {
               href="/settings/ai"
               className="font-medium text-brand-text underline underline-offset-2"
             >
-              Ajustes → IA
+              Configurações → IA
             </Link>{" "}
             e volte aqui.
           </p>
@@ -230,7 +230,7 @@ export function LabClient() {
       {running && progress && (
         <div className="mx-6 mt-4 rounded-lg border bg-card p-4">
           <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="font-medium">Evaluando personas…</span>
+            <span className="font-medium">Avaliando personas…</span>
             <span className="text-muted-foreground">
               {progress.done} / {progress.total}
             </span>
@@ -288,7 +288,7 @@ function Header({
     <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6 sm:py-4">
       <div>
         <h2 className="flex items-center gap-2 text-[17px] font-bold tracking-tight">
-          <FlaskConical className="h-4 w-4 text-primary" /> Laboratorio
+          <FlaskConical className="h-4 w-4 text-primary" /> Laboratório
         </h2>
         <p className="text-xs text-muted-foreground">
           Ambiente de teste interno — não envia mensagens reais
@@ -314,7 +314,7 @@ function HistoryList({
   return (
     <div className="space-y-2">
       <p className="kicker">
-        Historial
+        Histórico
       </p>
       {runs.length === 0 && (
         <p className="text-xs text-muted-foreground">Nenhuma execução ainda.</p>
@@ -346,7 +346,7 @@ function HistoryList({
             )}
           </div>
           <p className="mt-1 text-[11px] text-muted-foreground">
-            {new Date(run.startedAt).toLocaleString("es-MX", {
+            {new Date(run.startedAt).toLocaleString("pt-BR", {
               day: "numeric",
               month: "short",
               hour: "2-digit",
@@ -364,7 +364,7 @@ function ScoreBadge({ run }: { run: Run }) {
   if (run.status === "failed") return <Badge variant="destructive">Falhou</Badge>;
   const score = run.score ?? 0;
   const variant = score >= 80 ? "success" : score >= 50 ? "warning" : "destructive";
-  return <Badge variant={variant}>Score {score}</Badge>;
+  return <Badge variant={variant}>Pontuação {score}</Badge>;
 }
 
 function Report({
@@ -380,7 +380,7 @@ function Report({
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
-            <CardTitle>Reporte</CardTitle>
+            <CardTitle>Relatório</CardTitle>
             <ScoreBadge run={run} />
           </div>
           {run.status === "failed" && (
@@ -390,7 +390,7 @@ function Report({
           )}
           {run.status === "done" && run.error && (
             <p className="text-sm text-warning-text">
-              Sin respuesta del agente: {run.error}
+              Sem resposta do agente: {run.error}
             </p>
           )}
         </CardHeader>
@@ -409,13 +409,13 @@ function Report({
             {cases.some((c) => c.status === "judge_failed") && (
               <p className="mt-3 text-xs text-warning-text">
                 {cases.filter((c) => c.status === "judge_failed").length} caso(s) sem
-                veredicto (el juez no respondió válido); excluidos del score.
+                veredito (o juiz não respondeu de forma válida); excluídos da pontuação.
               </p>
             )}
             {cases.some((c) => c.status === "agent_failed") && (
               <p className="mt-3 text-xs text-warning-text">
                 {cases.filter((c) => c.status === "agent_failed").length} caso(s) sem
-                respuesta del agente; excluidos del score.
+                resposta do agente; excluídos da pontuação.
               </p>
             )}
           </CardContent>
@@ -461,7 +461,7 @@ function CaseCard({ testCase, onApplied }: { testCase: Case; onApplied: () => vo
             )}
           </span>
           <span className="flex items-center gap-2 text-xs text-muted-foreground">
-            {c.hallazgos.length > 0 && `${c.hallazgos.length} hallazgo(s)`}
+            {c.hallazgos.length > 0 && `${c.hallazgos.length} achado(s)`}
             {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </span>
         </button>
@@ -473,7 +473,7 @@ function CaseCard({ testCase, onApplied }: { testCase: Case; onApplied: () => vo
           ))}
           <div className="rounded-md border bg-background p-3">
             <p className="mb-2 kicker">
-              Transcript
+              Transcrição
             </p>
             <div className="space-y-1.5 text-sm">
               {c.transcript.map((t, i) => (
@@ -543,7 +543,7 @@ function HallazgoCard({
         <Badge variant="warning">{TIPO_LABELS[hallazgo.tipo]}</Badge>
         {hallazgo.sugerencia && !applied && !editing && (
           <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-            Agregar al conocimiento
+            Adicionar ao conhecimento
           </Button>
         )}
         {applied && (
@@ -551,13 +551,13 @@ function HallazgoCard({
         )}
       </div>
       <p className="mt-2 text-sm text-muted-foreground">
-        <span className="font-medium text-foreground">Evidencia:</span>{" "}
+        <span className="font-medium text-foreground">Evidência:</span>{" "}
         {hallazgo.evidencia}
       </p>
       {editing && hallazgo.sugerencia && (
         <div className="mt-3 space-y-2 rounded-md border bg-card p-3">
           <div className="space-y-1">
-            <Label htmlFor={`sug-q-${caseId}-${index}`}>Pregunta</Label>
+            <Label htmlFor={`sug-q-${caseId}-${index}`}>Pergunta</Label>
             <Input
               id={`sug-q-${caseId}-${index}`}
               value={pregunta}

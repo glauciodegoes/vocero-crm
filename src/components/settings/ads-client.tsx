@@ -41,9 +41,9 @@ type ActivityRow = {
 
 const STATUS_LABEL: Record<ActivityRow["status"], string> = {
   sent: "Enviado",
-  failed: "Falló",
-  skipped: "Omitido",
-  pending: "En curso",
+  failed: "Falhou",
+  skipped: "Ignorado",
+  pending: "Em andamento",
 };
 
 const STATUS_VARIANT: Record<
@@ -58,8 +58,8 @@ const STATUS_VARIANT: Record<
 
 /** Qué significa cada evento, en el idioma del negocio y no en el de Meta. */
 const EVENT_LABEL: Record<string, string> = {
-  QualifiedLead: "Lead calificado",
-  Purchase: "Venta",
+  QualifiedLead: "Lead qualificado",
+  Purchase: "Venda",
 };
 
 export function AdsClient() {
@@ -147,18 +147,18 @@ export function AdsClient() {
     <div className="max-w-3xl space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Conversiones de anuncios</CardTitle>
+          <CardTitle>Conversões de anúncios</CardTitle>
           <CardDescription>
-            Meta sabe qué conversaciones empezaron desde un anuncio, pero no
-            cuáles sirvieron. Conecta tu dataset y el CRM le avisará cuándo un
-            lead se califica y cuándo se cierra la venta, para que optimice
-            hacia quien compra y no hacia quien solo escribe.
+            A Meta sabe quais conversas começaram a partir de um anúncio, mas não
+            quais deram resultado. Conecte seu dataset e o CRM avisará quando um
+            lead for qualificado e quando a venda for fechada, para ela otimizar
+            para quem compra, e não para quem só escreve.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {capi ? (
             <p className="text-sm text-muted-foreground">
-              Conectado al dataset{" "}
+              Conectado ao dataset{" "}
               <span className="font-medium text-foreground">
                 {capi.datasetId}
               </span>{" "}
@@ -175,8 +175,8 @@ export function AdsClient() {
               placeholder="1708105527110154"
             />
             <p className="text-xs text-muted-foreground">
-              Administrador de eventos de Meta → tu conjunto de datos. Suele ser
-              el de tu propia cuenta de WhatsApp.
+              Gerenciador de Eventos da Meta → seu conjunto de dados. Geralmente é
+              o da sua própria conta de WhatsApp.
             </p>
           </div>
 
@@ -190,8 +190,8 @@ export function AdsClient() {
               autoComplete="off"
             />
             <p className="text-xs text-muted-foreground">
-              El token de tu conexión de WhatsApp ya suele poder publicar en el
-              dataset. Solo pega uno si Meta te dio otro distinto.
+              O token da sua conexão de WhatsApp geralmente já pode publicar no
+              dataset. Só cole outro se a Meta tiver fornecido um diferente.
             </p>
           </div>
 
@@ -203,7 +203,7 @@ export function AdsClient() {
               onChange={(e) => setQualifiedStageId(e.target.value)}
               className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm"
             >
-              <option value="">No reportar leads calificados</option>
+              <option value="">Não reportar leads qualificados</option>
               {stages
                 .filter((s) => s.kind === "open")
                 .map((s) => (
@@ -213,7 +213,7 @@ export function AdsClient() {
                 ))}
             </select>
             <p className="text-xs text-muted-foreground">
-              La venta se reporta sola cuando el trato entra a tu etapa ganada.
+              A venda é reportada automaticamente quando a negociação entra na sua etapa de ganho.
             </p>
           </div>
 
@@ -223,7 +223,7 @@ export function AdsClient() {
             </p>
           ) : null}
           {saved ? (
-            <p className="text-sm text-success-text">Guardado.</p>
+            <p className="text-sm text-success-text">Salvo.</p>
           ) : null}
 
           <div className="flex gap-2">
@@ -241,22 +241,22 @@ export function AdsClient() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Actividad reciente</CardTitle>
+          <CardTitle>Atividade recente</CardTitle>
           <CardDescription>
-            Lo último que se le reportó a Meta. Si algo no salió, aquí dice por
-            qué — es la forma de saber si esto funciona, sin salir del CRM.
+            O último item reportado à Meta. Se algo não deu certo, aqui mostra o
+            motivo — é a forma de saber se isso funciona, sem sair do CRM.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <Button variant="outline" onClick={() => void loadActivity()}>
-            Actualizar
+            Atualizar
           </Button>
           {activity === null ? (
             <p className="text-sm text-muted-foreground">Carregando…</p>
           ) : activity.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              Todavía no hay conversiones. Aparecerán cuando un lead que llegó
-              por un anuncio avance de etapa.
+              Ainda não há conversões. Elas aparecerão quando um lead que chegou
+              por um anúncio avançar de etapa.
             </p>
           ) : (
             <div className="overflow-x-auto">
@@ -264,10 +264,10 @@ export function AdsClient() {
                 <thead className="kicker text-left">
                   <tr>
                     <th className="py-2 pr-3 font-medium">Evento</th>
-                    <th className="py-2 pr-3 font-medium">Contacto</th>
+                    <th className="py-2 pr-3 font-medium">Contato</th>
                     <th className="py-2 pr-3 font-medium">Status</th>
                     <th className="py-2 pr-3 font-medium">Quando</th>
-                    <th className="py-2 font-medium">Detalle</th>
+                    <th className="py-2 font-medium">Detalhes</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -288,7 +288,7 @@ export function AdsClient() {
                         </Badge>
                       </td>
                       <td className="py-2 pr-3 whitespace-nowrap text-muted-foreground">
-                        {new Date(row.at).toLocaleString()}
+                        {new Date(row.at).toLocaleString("pt-BR")}
                       </td>
                       <td className="py-2 text-xs text-muted-foreground">
                         {row.error ?? row.fbTraceId ?? "—"}

@@ -27,7 +27,7 @@ const baseUrlSchema = z
   .trim()
   .url()
   .refine((u) => /^https?:\/\//i.test(u), {
-    message: "La base URL debe empezar por http:// o https://",
+    message: "A base URL deve começar com http:// ou https://",
   });
 
 /**

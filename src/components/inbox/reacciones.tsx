@@ -36,7 +36,7 @@ export function FilaReacciones({
   const bloqueada = !!reaccion.bloqueo;
   return (
     <div>
-      <div role="group" aria-label="Reaccionar" className="flex items-center justify-between gap-0.5">
+      <div role="group" aria-label="Reagir" className="flex items-center justify-between gap-0.5">
         {REACCIONES_RAPIDAS.map((emoji) => {
           const puesta = reaccion.actual === emoji;
           return (
@@ -44,7 +44,7 @@ export function FilaReacciones({
               key={emoji}
               type="button"
               aria-pressed={puesta}
-              aria-label={puesta ? `Quitar reacción ${emoji}` : `Reagir com ${emoji}`}
+              aria-label={puesta ? `Remover reação ${emoji}` : `Reagir com ${emoji}`}
               title={reaccion.bloqueo ?? (puesta ? "Remover sua reação" : `Reagir com ${emoji}`)}
               disabled={bloqueada}
               data-reaccionar={emoji}
@@ -62,7 +62,7 @@ export function FilaReacciones({
           <button
             type="button"
             aria-pressed
-            aria-label={`Quitar reacción ${reaccion.actual}`}
+            aria-label={`Remover reação ${reaccion.actual}`}
             title="Remover sua reação"
             disabled={bloqueada}
             data-reaccionar={reaccion.actual}
@@ -175,8 +175,8 @@ export function BotonReaccionar({
         ref={boton}
         type="button"
         onClick={() => setAbierto((v) => !v)}
-        aria-label="Reaccionar"
-        title="Reaccionar"
+        aria-label="Reagir"
+        title="Reagir"
         aria-haspopup="dialog"
         aria-expanded={abierto}
         data-boton-reaccionar={messageId}
@@ -252,8 +252,8 @@ export function ReaccionesBurbuja({
             data-reaccion={g.emoji}
             data-actor="equipo"
             onClick={onQuitar}
-            aria-label={`${g.emoji} de ${quien}. Toca para quitar tu reacción`}
-            title={`${quien} · toca para quitarla`}
+            aria-label={`${g.emoji} de ${quien}. Toque para remover sua reação`}
+            title={`${quien} · toque para remover`}
             className={cn(clase, "hover:bg-secondary")}
           >
             {contenido}

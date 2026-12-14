@@ -271,11 +271,11 @@ export type HygieneBlockDto = {
 
 /** Mismas palabras que la ficha del contacto y el panel de la bandeja. */
 export const HANDOFF_LABEL: Record<string, string> = {
-  cliente: "O cliente pediu um humano",
-  modelo: "El agente decidió escalar",
+  cliente: "O cliente pediu uma pessoa",
+  modelo: "O agente decidiu escalar",
   error: "Erro do provedor de IA",
   ventana: "Janela de 24 h fechada",
   hostilidad: "O cliente ficou agressivo",
-  manual_reply: "Respondió una persona del equipo",
+  manual_reply: "Uma pessoa da equipe respondeu",
   sin_respuesta: "O agente não conseguiu responder",
 };

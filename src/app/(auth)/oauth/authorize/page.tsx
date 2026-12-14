@@ -60,7 +60,7 @@ export default async function AutorizarPage({ searchParams }: Props) {
       return (
         <Aviso
           titulo="Sua conta não tem acesso a este negócio"
-          texto={`Entraste como ${cruda.user.email}, que no es parte de «${negocio.name}». Pide que te inviten o entra con otra cuenta.`}
+          texto={`Você entrou como ${cruda.user.email}, que não faz parte de “${negocio.name}”. Peça um convite ou entre com outra conta.`}
         />
       );
     }
@@ -79,10 +79,10 @@ export default async function AutorizarPage({ searchParams }: Props) {
   return (
     <Card className="shadow-md" data-testid="consentimiento-oauth">
       <CardHeader>
-        <CardTitle>Conectar «{peticion.client.name}»</CardTitle>
+        <CardTitle>Conectar “{peticion.client.name}”</CardTitle>
         <CardDescription>
-          Esta app pide acceso a <span className="font-semibold text-foreground">{negocio.name}</span> en tu
-          nombre{usuario ? ` (${usuario.email})` : ""}. Al aceptar volverás a{" "}
+          Este app pede acesso a <span className="font-semibold text-foreground">{negocio.name}</span> em seu
+          nome{usuario ? ` (${usuario.email})` : ""}. Ao aceitar, você voltará para{" "}
           <span className="break-all font-mono text-foreground">{vuelveA}</span>.
         </CardDescription>
       </CardHeader>

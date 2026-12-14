@@ -28,7 +28,7 @@ export default async function AuthLayout({
           <BrandLogo branding={branding} size="lg" />
           {vocero ? (
             <h1 className="text-[24px] font-bold leading-tight tracking-[-0.03em]">
-              El CRM{" "}
+              O CRM{" "}
               <span
                 className="bg-clip-text text-transparent"
                 style={{
@@ -36,7 +36,7 @@ export default async function AuthLayout({
                     "linear-gradient(92deg, #713db4 12%, #b293ef 58%, #ff995c 105%)",
                 }}
               >
-                que es tuyo.
+                que é seu.
               </span>
             </h1>
           ) : (

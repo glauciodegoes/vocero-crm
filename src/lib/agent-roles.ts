@@ -33,40 +33,40 @@ export type Herramienta = {
 export const HERRAMIENTAS: readonly Herramienta[] = [
   {
     clave: "ficha",
-    etiqueta: "Llenar la ficha",
+    etiqueta: "Preencher a ficha",
     descripcion:
-      "Anota lo que aprende del cliente en su ficha del CRM.",
+      "Registra o que aprende sobre o cliente na ficha do CRM.",
   },
   {
     // 038 — Solo hacia adelante y entre etapas abiertas: ganar o perder un
     // trato lo decide una persona.
     clave: "etapa",
-    etiqueta: "Mover de etapa",
+    etiqueta: "Mudar de etapa",
     descripcion:
       "agente.papel_etapa_desc",
   },
   {
     clave: "agendar",
-    etiqueta: "Agendar citas",
-    descripcion: "Ofrece horarios reales de la agenda y reserva el que elija el cliente.",
+    etiqueta: "Agendar reuniões",
+    descripcion: "Oferece horários reais da agenda e reserva o que o cliente escolher.",
     agenda: true,
   },
   {
     clave: "reprogramar",
-    etiqueta: "Reprogramar citas",
-    descripcion: "Mueve una cita ya reservada a otro horario ofrecido.",
+    etiqueta: "Reagendar reuniões",
+    descripcion: "Move uma reunião já reservada para outro horário oferecido.",
     agenda: true,
   },
   {
     clave: "salida",
-    etiqueta: "Salida digna",
-    descripcion: "Despide con amabilidad a quien no califica, con recursos si los hay.",
+    etiqueta: "Encerramento cordial",
+    descripcion: "Encerra com cordialidade quem não se qualifica, com recursos se houver.",
   },
   {
     clave: "escalar",
-    etiqueta: "Pasar a una persona",
+    etiqueta: "Passar para uma pessoa",
     descripcion:
-      "Cuando el cliente lo pide, ante hostilidad o lo que no sabe. Siempre encendida.",
+      "Quando o cliente pede, diante de hostilidade ou do que não sabe. Sempre ligada.",
     fija: true,
   },
 ];
@@ -109,18 +109,18 @@ export type Rol = {
 export const ROLES: Record<ClaveRol, Rol> = {
   calificador: {
     clave: "calificador",
-    etiqueta: "Calificador",
+    etiqueta: "Qualificador",
     descripcion:
-      "Atiende a quien escribe, entiende qué necesita, lo califica y agenda con el equipo cuando corresponde.",
+      "Atende quem escreve, entende o que precisa, qualifica e agenda com a equipe quando for o caso.",
     instrucciones: [
-      "Atiendes a las personas que le escriben al negocio. Tu trabajo:",
-      "1. Entender qué necesita cada persona, con una pregunta a la vez.",
-      "2. Responder con lo que dice el conocimiento del negocio; si algo no está ahí, no lo inventes: ofrece pasarle la duda al equipo.",
-      "3. Calificarla: anota en la ficha lo que vas sabiendo (qué busca, para cuándo, presupuesto si lo dice).",
-      "4. Si califica, ofrécele una cita con el equipo. Si no, despídela con amabilidad y, si hay recursos, compártelos.",
+      "Você atende as pessoas que escrevem para o negócio. Responda sempre em português brasileiro, salvo se a pessoa escrever em outro idioma. Seu trabalho:",
+      "1. Entender o que cada pessoa precisa, com uma pergunta de cada vez.",
+      "2. Responder com o que diz o conhecimento do negócio; se algo não estiver lá, não invente: ofereça passar a dúvida para a equipe.",
+      "3. Qualificar: registre na ficha o que for descobrindo (o que procura, para quando, orçamento se a pessoa disser).",
+      "4. Se qualificar, ofereça um agendamento com a equipe. Se não, encerre com cordialidade e, se houver recursos, compartilhe.",
     ].join("\n"),
     reglasDeEscalado:
-      "Pasa la conversación a una persona si el cliente lo pide, si se pone hostil, si es una queja o un problema con una compra, o si pregunta algo que el conocimiento no cubre y le importa.",
+      "Passe a conversa para uma pessoa se o cliente pedir, se ficar hostil, se for uma reclamação ou um problema com uma compra, ou se perguntar algo que o conhecimento não cobre e que importa para ele.",
     herramientas: CLAVES_HERRAMIENTA,
     personas: [
       "comprador_decidido",

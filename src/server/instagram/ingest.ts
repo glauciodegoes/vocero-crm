@@ -40,7 +40,7 @@ export async function processZernioEvent(payload: unknown): Promise<void> {
   if (!creds) {
     console.warn(
       `[ig] evento para accountId desconocido (${accountRef}): ` +
-        "guarda la conexion en Configuracion -> Instagram para recibir mensajes"
+        "salve a conexão em Configurações → Instagram para receber mensagens"
     );
     return;
   }
@@ -137,7 +137,7 @@ export async function processMetaInstagramPayload(
     if (!creds) {
       console.warn(
         `[ig] evento para IG_ID desconocido (${igUserId}): ` +
-          "guarda la conexion en Configuracion -> Instagram para recibir mensajes"
+          "salve a conexão em Configurações → Instagram para receber mensagens"
       );
       continue;
     }

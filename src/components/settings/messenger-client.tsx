@@ -121,7 +121,7 @@ export function MessengerClient() {
     }
     const data = (await res.json()) as { pageName?: string | null };
     setToken("");
-    setSaved(data.pageName ? `Página conectada: ${data.pageName}` : "Conexión guardada");
+    setSaved(data.pageName ? `Página conectada: ${data.pageName}` : "Conexão salva");
     void refetch();
   }
 
@@ -166,12 +166,12 @@ export function MessengerClient() {
             </p>
             <p className="text-success-text opacity-80">
               {connection.source === "zernio"
-                ? `Cuenta ${connection.accountRef}`
+                ? `Conta ${connection.accountRef}`
                 : `Página ${connection.pageId}`}{" "}
-              · token que termina en ····{connection.tokenLast4}
+              · token que termina em ····{connection.tokenLast4}
             </p>
           </div>
-          <Badge variant="success">Messenger activo</Badge>
+          <Badge variant="success">Messenger ativo</Badge>
         </div>
       )}
 
@@ -201,7 +201,7 @@ export function MessengerClient() {
                       : "border-border-strong hover:bg-accent"
                   )}
                 >
-                  {s === "zernio" ? "Zernio (API unificada)" : "App propia de Meta"}
+                  {s === "zernio" ? "Zernio (API unificada)" : "App próprio da Meta"}
                 </button>
               ))}
             </div>

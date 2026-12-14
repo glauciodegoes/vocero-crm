@@ -16,10 +16,10 @@ export function EmojiPicker({
   onOpen,
   triggerContent,
   triggerLabel = "Emojis",
-  triggerTitle = "Insertar emoji",
+  triggerTitle = "Inserir emoji",
   triggerClassName,
   panelClassName,
-  optionLabel = "Insertar emoji",
+  optionLabel = "Inserir emoji",
 }: {
   disabled: boolean;
   onSelect: (emoji: string) => void;
@@ -101,7 +101,7 @@ export function EmojiPicker({
         <div
           id={id}
           role="dialog"
-          aria-label="Selector de emojis"
+          aria-label="Seletor de emojis"
           className={cn(
             panelClassName ?? "absolute bottom-full left-2 right-2 z-30 mb-2 max-w-[360px]",
             "flex h-[min(360px,55dvh)] flex-col rounded-xl border border-border-strong bg-popover p-3 text-popover-foreground shadow-xl"
@@ -138,10 +138,10 @@ export function EmojiPicker({
           </div>
           <div
             role="group"
-            aria-label="Categorías de emojis"
+            aria-label="Categorias de emojis"
             className="mb-2 flex shrink-0 gap-0.5 overflow-x-auto border-b pb-2"
           >
-            {[{ id: "all" as const, label: "Todos", icon: "🔎" }, ...EMOJI_CATEGORIES].map((item) => (
+            {[{ id: "all" as const, label: "Todas", icon: "🔎" }, ...EMOJI_CATEGORIES].map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -166,7 +166,7 @@ export function EmojiPicker({
               {searching
                 ? "Resultados"
                 : category === "all"
-                  ? "Todos"
+                  ? "Todas"
                   : EMOJI_CATEGORIES.find((item) => item.id === category)?.label}
             </p>
             {matches.length > 0 ? (
@@ -186,7 +186,7 @@ export function EmojiPicker({
               </div>
             ) : (
               <p role="status" className="py-6 text-center text-sm text-text-3">
-                No hay emojis que coincidan.
+                Nenhum emoji corresponde à busca.
               </p>
             )}
           </div>

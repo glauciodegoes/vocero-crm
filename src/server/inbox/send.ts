@@ -171,7 +171,7 @@ async function prepareSend(
   if (row.conversation.isTest) {
     throw new SendError(
       "sandbox_violation",
-      "Conversación de prueba del Laboratorio: el envío real está prohibido"
+      "Conversa de teste do Laboratório: o envio real está proibido"
     );
   }
 
@@ -205,7 +205,7 @@ async function prepareSend(
     if (!isChannelEnabled("instagram")) {
       throw new SendError(
         "not_connected",
-        "El canal de Instagram está desactivado en esta instancia"
+        "O canal do Instagram está desativado nesta instância"
       );
     }
     const igCreds = await getInstagramCredentialsByOrg(organizationId);
@@ -243,7 +243,7 @@ async function prepareSend(
     if (!isChannelEnabled("messenger")) {
       throw new SendError(
         "not_connected",
-        "El canal de Messenger está desactivado en esta instancia"
+        "O canal do Messenger está desativado nesta instância"
       );
     }
     const fbCreds = await getMessengerCredentialsByOrg(organizationId);
@@ -283,7 +283,7 @@ async function prepareSend(
     if (!isChannelEnabled("tiktok")) {
       throw new SendError(
         "not_connected",
-        "El canal de TikTok está desactivado en esta instancia"
+        "O canal do TikTok está desativado nesta instância"
       );
     }
     const ttCreds = await getTiktokCredentialsByOrg(organizationId);
@@ -371,7 +371,7 @@ async function prepareSend(
   if (!destinatario || !recipient) {
     throw new SendError(
       "meta_error",
-      "El contacto no tiene teléfono ni identidad de WhatsApp utilizable"
+      "O contato não tem telefone nem identidade de WhatsApp utilizável"
     );
   }
 
@@ -393,7 +393,7 @@ async function resolverMensajeCitado(
   if (!caps.quoteReplies) {
     throw new SendError(
       "reply_unavailable",
-      `${caps.label} no permite responder citando un mensaje`
+      `${caps.label} não permite responder citando uma mensagem`
     );
   }
   const rows = await getDb()
@@ -616,7 +616,7 @@ export async function sendMediaMessage(input: {
   if (!sendCaps.outboundMedia) {
     throw new SendError(
       "meta_error",
-      `Todavía no se pueden enviar adjuntos por ${sendCaps.label}; manda el texto`
+      `Ainda não é possível enviar anexos por ${sendCaps.label}; envie o texto`
     );
   }
   const cita = await resolverMensajeCitado(target, input.replyToMessageId);
@@ -749,7 +749,7 @@ export async function sendStructured(
   if (!target.credentials) {
     throw new SendError(
       "meta_error",
-      "Este canal no admite ubicaciones ni contactos; manda el texto"
+      "Este canal não aceita localizações nem contatos; envie o texto"
     );
   }
   const cita = await resolverMensajeCitado(target, input.replyToMessageId);
@@ -835,7 +835,7 @@ export async function callGraphSend(
         );
       }
       if (err.status === 0 || err.status >= 500) {
-        throw new SendError("meta_unavailable", "Meta no está disponible ahora", {
+        throw new SendError("meta_unavailable", "A Meta não está disponível agora", {
           metaCode: err.code,
         });
       }
@@ -861,7 +861,7 @@ async function callInstagramSend(
   if (!textFits("instagram", text)) {
     throw new SendError(
       "meta_error",
-      `${caps.label} no acepta mensajes de más de ${caps.maxTextBytes} bytes: acorta el texto`
+      `${caps.label} não aceita mensagens com mais de ${caps.maxTextBytes} bytes: encurte o texto`
     );
   }
 
@@ -914,7 +914,7 @@ async function callMessengerSend(
   if (!textFits("messenger", text)) {
     throw new SendError(
       "meta_error",
-      `${caps.label} no acepta mensajes de más de ${caps.maxTextBytes} bytes: acorta el texto`
+      `${caps.label} não aceita mensagens com mais de ${caps.maxTextBytes} bytes: encurte o texto`
     );
   }
 

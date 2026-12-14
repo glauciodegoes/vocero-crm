@@ -24,7 +24,7 @@ import { HANDOFF_LABEL } from "@/lib/analytics";
 const CUERPO_GEMELO =
   '{"dispatchId":"dsp_gemelo1","conversationId":"cv_gemela1","text":"¡Hola! Sí tenemos.","dropIfSuperseded":true}';
 const ERROR_GEMELO =
-  '{"error":{"code":"dispatch_superado","message":"El cliente escribió de nuevo; responde el despacho más reciente"}}';
+  '{"error":{"code":"dispatch_superado","message":"O cliente escreveu de novo; responda ao envio mais recente"}}';
 
 function evento(extra: { capabilities?: string[]; relaunch?: number } = {}) {
   return armarEvento({

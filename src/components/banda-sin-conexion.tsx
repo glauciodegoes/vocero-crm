@@ -54,7 +54,7 @@ export function BandaSinConexion() {
           onClick={reintentarConexiones}
           className="rounded-md px-2 py-0.5 font-semibold underline-offset-2 hover:underline"
         >
-          Reintentar ahora
+          Tentar de novo agora
         </button>
       )}
     </div>

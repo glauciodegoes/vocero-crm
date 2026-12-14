@@ -46,13 +46,13 @@ export const POST = conSesion(async (session, req: Request) => {
     const res = apiError(
       429,
       "rate_limited",
-      `Máximo ${SIMULACIONES_POR_MINUTO} simulaciones por minuto por negocio; espera un minuto`
+      `Máximo de ${SIMULACIONES_POR_MINUTO} simulações por minuto por negócio; aguarde um minuto`
     );
     res.headers.set("Retry-After", "60");
     return res;
   }
   if (enCurso.has(session.organizationId)) {
-    return apiError(409, "simulacion_en_curso", "Ya hay una simulación corriendo en este negocio; espera a que termine");
+    return apiError(409, "simulacion_en_curso", "Já há uma simulação rodando neste negócio; aguarde ela terminar");
   }
 
   enCurso.add(session.organizationId);
@@ -73,7 +73,7 @@ export const POST = conSesion(async (session, req: Request) => {
       {
         error: {
           code: r.code,
-          message: `${r.detalle} Se conecta en el despliegue con BRAIN_DISPATCH_URL y BOT_API_KEY.`,
+          message: `${r.detalle} Ele é conectado na implantação com BRAIN_DISPATCH_URL e BOT_API_KEY.`,
           enlaces: [{ titulo: "Como conectar seu agente (Nea ou outro)", url: GUIA_DEL_PAR }],
         },
       },
@@ -84,7 +84,7 @@ export const POST = conSesion(async (session, req: Request) => {
   return Response.json({
     simulated: true,
     notice:
-      "Simulación: no se envió ningún mensaje por WhatsApp y la conversación de prueba se borró al terminar; las citas son de prueba y no llegan a ningún calendario. Sí se gastó saldo del proveedor de IA del negocio.",
+      "Simulação: nenhuma mensagem foi enviada pelo WhatsApp e a conversa de teste foi excluída ao terminar; os agendamentos são de teste e não chegam a nenhum calendário. O saldo do provedor de IA do negócio foi gasto.",
     turns: r.turns,
   });
 });

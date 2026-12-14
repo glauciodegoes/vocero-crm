@@ -35,24 +35,24 @@ type Field = {
 
 const FIELDS: Record<ExternalConnector, Field[]> = {
   zoom: [
-    { name: "accountId", label: "Account ID", placeholder: "abc123..." },
-    { name: "clientId", label: "Client ID" },
-    { name: "clientSecret", label: "Client Secret", secret: true },
+    { name: "accountId", label: "ID da conta (Account ID)", placeholder: "abc123..." },
+    { name: "clientId", label: "ID do cliente (Client ID)" },
+    { name: "clientSecret", label: "Segredo do cliente (Client Secret)", secret: true },
   ],
   google: [
-    { name: "clientId", label: "Client ID", placeholder: "…apps.googleusercontent.com" },
-    { name: "clientSecret", label: "Client Secret", secret: true },
+    { name: "clientId", label: "ID do cliente (Client ID)", placeholder: "…apps.googleusercontent.com" },
+    { name: "clientSecret", label: "Segredo do cliente (Client Secret)", secret: true },
     {
       name: "refreshToken",
-      label: "Refresh token",
+      label: "Token de atualização (refresh token)",
       secret: true,
-      help: "Obtém-se uma só vez, autorizando o seu próprio app.",
+      help: "É obtido uma única vez, ao autorizar seu próprio app.",
     },
     {
       name: "calendarId",
-      label: "Calendario",
+      label: "Calendário",
       placeholder: "primary",
-      help: "Deixe em «primary» para o seu calendário principal.",
+      help: "Deixe “primary” para usar seu calendário principal.",
     },
   ],
 };
@@ -62,16 +62,16 @@ const HELP: Record<ExternalConnector, { title: string; items: string[] }> = {
   zoom: {
     title: "Crie um app Server-to-Server OAuth no Marketplace do Zoom",
     items: [
-      "Copie dali o Account ID, o Client ID e o Client Secret.",
+      "Copie de lá o Account ID, o Client ID e o Client Secret.",
       "Conceda as quatro permissões: criar, atualizar e excluir reunião, e ler o usuário (meeting:write, meeting:update, meeting:delete e user:read).",
-      "O de ler usuário é o que o botão «Testar» usa: sem ele a conexão falha mesmo com as credenciais corretas.",
+      "A permissão de ler o usuário é a que o botão “Testar” usa: sem ela, a conexão falha mesmo com as credenciais corretas.",
     ],
   },
   google: {
     title: "Crie um projeto no Google Cloud com a API do Calendar ativada",
     items: [
-      "Você precisa de Client ID, Client Secret e um refresh token com a permissão de eventos de calendário (calendar.events).",
-      "IMPORTANTE: publique seu app OAuth «em produção». Se deixá-lo em modo de teste, o Google revoga a permissão em 7 dias e as reuniões deixarão de criar o link sem aviso prévio.",
+      "Você precisa do Client ID, do Client Secret e de um refresh token com a permissão de eventos de calendário (calendar.events).",
+      "IMPORTANTE: publique seu app OAuth “em produção”. Se deixá-lo em modo de teste, o Google revoga a permissão em 7 dias e as reuniões deixarão de criar o link sem aviso prévio.",
     ],
   },
 };
@@ -134,7 +134,7 @@ export function ConnectorCredentials({
         kind: "error",
         text:
           data?.error?.message ??
-          `No se pudo conectar con ${meta.label}. Revisa las credenciales.`,
+          `Não foi possível conectar ao ${meta.label}. Verifique as credenciais.`,
       });
       return;
     }
@@ -173,8 +173,8 @@ export function ConnectorCredentials({
 
         {connection?.status === "error" && (
           <p className="rounded-sm border border-danger-soft bg-danger-tint px-3 py-2 text-sm text-danger-text">
-            {meta.label} rechazó las últimas credenciales. Las citas se siguen
-            agendando, pero sin enlace hasta que vuelvas a conectar.
+            O {meta.label} recusou as últimas credenciais. Os agendamentos continuam
+            sendo criados, mas sem link até você conectar de novo.
           </p>
         )}
 
@@ -202,10 +202,10 @@ export function ConnectorCredentials({
 
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" onClick={() => submit("test")} disabled={busy}>
-            Probar
+            Testar
           </Button>
           <Button onClick={() => submit("save")} disabled={busy}>
-            {connection ? "Actualizar" : "Conectar"}
+            {connection ? "Atualizar" : "Conectar"}
           </Button>
           {connection && (
             <button

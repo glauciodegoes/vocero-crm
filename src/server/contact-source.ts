@@ -18,11 +18,11 @@ export const SOURCE_VALUES: readonly SourceValue[] = [
 ];
 
 export const SOURCE_LABELS: Record<SourceValue | "desconocida", string> = {
-  anuncio: "Anuncio",
-  organico: "Contenido orgánico",
-  referido: "Referido",
-  conocido: "Conocido",
-  otro: "Otro",
+  anuncio: "Anúncio",
+  organico: "Conteúdo orgânico",
+  referido: "Indicação",
+  conocido: "Conhecido",
+  otro: "Outro",
   desconocida: "Não identificado",
 };
 

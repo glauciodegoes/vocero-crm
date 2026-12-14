@@ -24,7 +24,7 @@ export const GET = conSesion(async (session) => {
     .where(scoped(schema.agentProfile.organizationId, session.organizationId))
     .limit(1);
   const p = rows[0];
-  if (!p) return apiError(404, "not_found", "Perfil del agente no encontrado");
+  if (!p) return apiError(404, "not_found", "Perfil do agente não encontrado");
   const estado = await estadoIaDe(session.organizationId);
   return Response.json({
     profile: {
@@ -64,7 +64,7 @@ const putSchema = z.object({
     .number({ message: "As horas devem ser um número inteiro" })
     .int("As horas devem ser um número inteiro")
     .min(1, "As horas devem ser pelo menos 1 (ou vazio para nunca)")
-    .max(HORAS_REACTIVACION_MAX, `Las horas no pueden pasar de ${HORAS_REACTIVACION_MAX} (30 días)`)
+    .max(HORAS_REACTIVACION_MAX, `As horas não podem passar de ${HORAS_REACTIVACION_MAX} (30 dias)`)
     .nullable()
     .optional(),
   // 034 — Solo claves del catálogo; `escalar` se guarda siempre.
@@ -97,7 +97,7 @@ export const PUT = conSesion(async (session, req: Request) => {
     })
     .where(scoped(schema.agentProfile.organizationId, session.organizationId))
     .returning();
-  if (!updated[0]) return apiError(404, "not_found", "Perfil no encontrado");
+  if (!updated[0]) return apiError(404, "not_found", "Perfil não encontrado");
   return Response.json({ ok: true });
 });
 
@@ -108,12 +108,12 @@ async function problemaDelCerebro(): Promise<string | null> {
     return despacho.problem === "sin_llave"
       ? "Falta BOT_API_KEY: sem ela o CRM não consegue enviar mensagens ao seu agente."
       : despacho.problem === "url"
-        ? "BRAIN_DISPATCH_URL no es una dirección válida."
+        ? "BRAIN_DISPATCH_URL não é um endereço válido."
         : "Não há um agente conectado. Conecte-o (BRAIN_DISPATCH_URL) e ligue-o de novo.";
   }
   const salud = await getBrainHealth(urlSaludCerebro() ?? undefined);
   if (salud && !salud.reachable) {
-    return `Tu agente (${despacho.host}) no contesta. Revisa que esté corriendo y vuelve a intentar.`;
+    return `Seu agente (${despacho.host}) não responde. Verifique se ele está rodando e tente de novo.`;
   }
   return null;
 }

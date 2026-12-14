@@ -46,8 +46,8 @@ export default function RegisterPage() {
       <CardHeader>
         <CardTitle>Criar conta</CardTitle>
         <CardDescription>
-          El primer registro crea la organización de esta instancia y queda
-          como propietario.
+          O primeiro cadastro cria a organização desta instância e fica
+          como proprietário.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -86,12 +86,12 @@ export default function RegisterPage() {
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Creando…" : "Criar conta"}
+            {loading ? "Criando…" : "Criar conta"}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
             Já tem conta?{" "}
             <Link href="/login" className="text-primary hover:underline">
-              Inicia sesión
+              Entrar
             </Link>
           </p>
         </form>

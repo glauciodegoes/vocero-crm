@@ -165,11 +165,11 @@ describe("textos compartidos", () => {
 
   it("haceCuanto", () => {
     const t = NOW.getTime();
-    expect(haceCuanto(new Date(t - 20_000).toISOString(), t)).toBe("hace unos segundos");
-    expect(haceCuanto(new Date(t + 60_000).toISOString(), t)).toBe("hace unos segundos");
-    expect(haceCuanto(HACE_3_MIN.toISOString(), t)).toBe("hace 3 min");
-    expect(haceCuanto(new Date(t - 2 * 3_600_000).toISOString(), t)).toBe("hace 2 h");
-    expect(haceCuanto(HACE_25_H.toISOString(), t)).toBe("hace 1 día");
+    expect(haceCuanto(new Date(t - 20_000).toISOString(), t)).toBe("há alguns segundos");
+    expect(haceCuanto(new Date(t + 60_000).toISOString(), t)).toBe("há alguns segundos");
+    expect(haceCuanto(HACE_3_MIN.toISOString(), t)).toBe("há 3 min");
+    expect(haceCuanto(new Date(t - 2 * 3_600_000).toISOString(), t)).toBe("há 2 h");
+    expect(haceCuanto(HACE_25_H.toISOString(), t)).toBe("há 1 dia");
   });
 });
 

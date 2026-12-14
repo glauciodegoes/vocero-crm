@@ -44,7 +44,7 @@ export async function buscarMensajes(
 ): Promise<ResultadoMensajeDto[]> {
   const q = consulta.trim();
   if (q.length < BUSQUEDA_MIN_CARACTERES) {
-    throw new Error("buscarMensajes(): consulta demasiado corta");
+    throw new Error("buscarMensajes(): consulta curta demais");
   }
   const patron = patronLike(normalizeText(q));
   const coincide = sql`(${plano(schema.message.text)} like ${patron} escape '\\' or ${plano(

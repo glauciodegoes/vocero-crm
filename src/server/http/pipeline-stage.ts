@@ -36,7 +36,7 @@ export const PATCH = conSesion(async (session, req: Request, ctx: Params) => {
       )
     )
     .returning();
-  if (!updated[0]) return apiError(404, "not_found", "Etapa no encontrada");
+  if (!updated[0]) return apiError(404, "not_found", "Etapa não encontrada");
   return Response.json({ stage: updated[0] });
 });
 
@@ -58,12 +58,12 @@ export const DELETE = conSesion(async (session, req: Request, ctx: Params) => {
     )
     .limit(1);
   const stage = rows[0];
-  if (!stage) return apiError(404, "not_found", "Etapa no encontrada");
+  if (!stage) return apiError(404, "not_found", "Etapa não encontrada");
   if (stage.kind !== "open") {
     return apiError(
       409,
       "anchor_stage",
-      'Las etapas ancla ("ganado" y "perdido") no se pueden eliminar'
+      'As etapas âncora ("ganado" e "perdido") não podem ser excluídas'
     );
   }
 
@@ -84,7 +84,7 @@ export const DELETE = conSesion(async (session, req: Request, ctx: Params) => {
       return apiError(
         409,
         "stage_has_leads",
-        "La etapa tiene tarjetas: indica ?moveTo=<etapa destino> para reasignarlas"
+        "A etapa tem cartões: indique ?moveTo=<etapa destino> para realocá-los"
       );
     }
     const dest = await db

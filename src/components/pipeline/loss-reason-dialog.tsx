@@ -38,8 +38,8 @@ export function LossReasonDialog({
       >
         <h3 className="mb-1 font-semibold">Por que se perdeu?</h3>
         <p className="mb-4 text-xs text-text-3">
-          {leadName} pasa a Perdido. El motivo es lo único que después explica
-          qué cambiar: sin él, la gráfica de pérdidas no dice nada.
+          {leadName} vai para Perdido. O motivo é o que depois explica o que
+          mudar: sem ele, o gráfico de perdas não diz nada.
         </p>
 
         <div className="space-y-2">

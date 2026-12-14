@@ -74,8 +74,8 @@ export function textoMinutos(minutos: number): string {
 export function textoCintillo(total: number, minutosDelMasAntiguo: number): string {
   const lleva = textoMinutos(minutosDelMasAntiguo);
   return total === 1
-    ? `1 cliente espera a una persona · lleva ${lleva}`
-    : `${total} clientes esperan a una persona · el que más lleva: ${lleva}`;
+    ? `1 cliente aguardando atendimento · há ${lleva}`
+    : `${total} clientes aguardando atendimento · maior espera: ${lleva}`;
 }
 
 export type Espera = {

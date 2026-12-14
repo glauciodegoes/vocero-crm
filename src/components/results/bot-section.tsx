@@ -85,7 +85,7 @@ export function BotSection({
                   <StatCard label="Não compareceram" value={String(data.sessions.noShow)} />
                   <StatCard label="Canceladas" value={String(data.sessions.cancelled)} />
                   <RateCard
-                    label="Asistencia"
+                    label="Comparecimento"
                     rate={data.sessions.showRate}
                     unit="com desfecho"
                   />
@@ -117,7 +117,7 @@ export function BotSection({
               ) : (
                 <>
                   <p className="text-sm">
-                    <Rate rate={data.fichaCoverage} unit="contactos nuevos" />
+                    <Rate rate={data.fichaCoverage} unit="contatos novos" />
                   </p>
                   <p className="mt-1 text-xs text-text-3">
                     Dos contatos que chegaram neste período, de quantos foram coletados dados.

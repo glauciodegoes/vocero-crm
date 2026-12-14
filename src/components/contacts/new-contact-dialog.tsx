@@ -7,11 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
 const SOURCES: { value: SourceValue; label: string }[] = [
-  { value: "referido", label: "Referido" },
-  { value: "organico", label: "Contenido orgánico" },
-  { value: "conocido", label: "Conocido" },
-  { value: "anuncio", label: "Anuncio" },
-  { value: "otro", label: "Otro" },
+  { value: "referido", label: "Indicação" },
+  { value: "organico", label: "Conteúdo orgânico" },
+  { value: "conocido", label: "Conhecido" },
+  { value: "anuncio", label: "Anúncio" },
+  { value: "otro", label: "Outro" },
 ];
 
 /**
@@ -106,45 +106,45 @@ export function NewContactDialog({
       >
         <h3 className="mb-1 font-semibold">Novo contato</h3>
         <p className="mb-4 text-xs text-text-3">
-          Para prospectos que no llegaron por WhatsApp: referidos, gente que te
-          escribió por otra red, conocidos.
+          Para leads que não chegaram pelo WhatsApp: indicações, quem escreveu
+          por outra rede, conhecidos.
         </p>
 
         <div className="space-y-3">
           <div className="space-y-1.5">
             <label className="text-sm font-medium" htmlFor="nc-name">
-              Nombre
+              Nome
             </label>
             <Input
               id="nc-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Ferretería La Central"
+              placeholder="Ex.: Padaria Central"
             />
           </div>
 
           <div className="space-y-1.5">
             <label className="text-sm font-medium" htmlFor="nc-phone">
-              Teléfono con código de país
+              Telefone com código do país
             </label>
             <Input
               id="nc-phone"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="52 555 000 1234"
+              placeholder="55 21 99999-0000"
             />
             <p className="text-[11px] text-text-3">
-              Escríbelo con espacios si quieres, pero{" "}
-              <strong>inclua o código do país</strong> (52 para México). Sin
-              él, WhatsApp no lo reconoce como la misma persona que te escriba
-              después.
+              Escreva com espaços se quiser, mas{" "}
+              <strong>inclua o código do país</strong> (55 para o Brasil). Sem
+              ele, o WhatsApp não reconhece como a mesma pessoa que escrever
+              depois.
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <label className="text-sm font-medium" htmlFor="nc-source">
-                ¿De dónde salió?
+                De onde veio?
               </label>
               <select
                 id="nc-source"
@@ -187,7 +187,7 @@ export function NewContactDialog({
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Me lo pasó Juan; tiene taller de motos…"
+              placeholder="Indicação do João; tem oficina de motos…"
             />
           </div>
         </div>
@@ -195,8 +195,8 @@ export function NewContactDialog({
         {duplicado && (
           <div className="mt-3 rounded-md border border-warning-soft bg-warning-tint px-3 py-2.5">
             <p className="text-[13px] text-warning-text">
-              Ese teléfono ya es de <strong>{duplicado.name}</strong>. No se creó
-              un duplicado.
+              Esse telefone já é de <strong>{duplicado.name}</strong>. Nenhum
+              duplicado foi criado.
             </p>
             <Button
               size="sm"
@@ -204,15 +204,15 @@ export function NewContactDialog({
               className="mt-2"
               onClick={() => onOpenExisting(duplicado.id)}
             >
-              Abrir su conversación
+              Abrir a conversa
             </Button>
           </div>
         )}
         {error && <p className="mt-3 text-xs text-danger-text">{error}</p>}
         {stages.length === 0 && (
           <p className="mt-3 text-xs text-warning-text">
-            Tu embudo no tiene etapas abiertas. Crea una en el Pipeline antes de
-            capturar contactos.
+            Seu funil não tem etapas abertas. Crie uma no Pipeline antes de
+            cadastrar contatos.
           </p>
         )}
 

@@ -40,7 +40,7 @@ export class ProviderHttpError extends Error {
     readonly status: number,
     body: string
   ) {
-    super(`proveedor respondió ${status}: ${truncate(body)}`);
+    super(`o provedor respondeu ${status}: ${truncate(body)}`);
     this.name = "ProviderHttpError";
   }
 }
@@ -91,7 +91,7 @@ export async function chatJson<T>(
             {
               role: "system",
               content:
-                "STRICT: tu respuesta anterior no fue JSON válido según el esquema. Responde ÚNICAMENTE el objeto JSON, sin explicaciones ni markdown.",
+                "STRICT: sua resposta anterior não foi um JSON válido segundo o esquema. Responda SOMENTE o objeto JSON, sem explicações nem markdown.",
             },
           ];
     const inicioTentativa = Date.now();
@@ -117,12 +117,12 @@ export async function chatJson<T>(
       }
       const extracted = extractJson(raw);
       if (extracted === null) {
-        lastDetail = `sin JSON extraíble (raw=${truncate(raw)})`;
+        lastDetail = `sem JSON extraível (raw=${truncate(raw)})`;
         continue;
       }
       const parsed = schema.safeParse(extracted);
       if (!parsed.success) {
-        lastDetail = `no cumple el esquema: ${parsed.error.issues
+        lastDetail = `não segue o esquema: ${parsed.error.issues
           .map((i) => i.path.join(".") + " " + i.message)
           .join("; ")} (raw=${truncate(raw)})`;
         continue;
@@ -184,7 +184,7 @@ function detalleNoConfigurado(estado: Exclude<EstadoIa, { activa: true }>): stri
     case "token_invalido":
       return `A chave de IA (…${estado.last4}) está pausada: o provedor a recusou`;
     case "sin_saldo":
-      return `La llave de IA (…${estado.last4}) está pausada: la cuenta no tiene saldo`;
+      return `A chave de IA (…${estado.last4}) está pausada: a conta está sem saldo`;
   }
 }
 
@@ -218,7 +218,7 @@ async function callProvider(
     };
     const content = json.choices?.[0]?.message?.content;
     if (typeof content !== "string" || content.length === 0) {
-      throw new Error("respuesta del proveedor sin contenido");
+      throw new Error("resposta do provedor sem conteúdo");
     }
     const inteiro = (v: unknown) =>
       typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v) : null;

@@ -14,7 +14,7 @@ export function withApiSettingsAuth<Args extends unknown[]>(
   return withAuth(async (session, ...args: Args) => {
     if (!apiV1Enabled()) return apiV1DisabledResponse();
     if (!canConfigure(session.role)) {
-      return apiError(403, "forbidden", "Solo quien administra el negocio maneja las llaves de la API");
+      return apiError(403, "forbidden", "Só quem administra o negócio gerencia as chaves da API");
     }
     return handler(session, ...args);
   });

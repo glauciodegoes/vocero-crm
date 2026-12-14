@@ -14,8 +14,8 @@ type Tecla = {
 
 /** Para la ayuda (D2): qué hace cada atajo y dónde sirve. */
 export const ATAJOS: { teclas: string[]; que: string; donde: "Qualquer tela" | "Caixa de entrada" }[] = [
-  { teclas: ["Ctrl", "K"], que: "Buscar una pantalla o una conversación", donde: "Qualquer tela" },
-  { teclas: ["?"], que: "Ver estos atajos", donde: "Qualquer tela" },
+  { teclas: ["Ctrl", "K"], que: "Buscar uma tela ou uma conversa", donde: "Qualquer tela" },
+  { teclas: ["?"], que: "Ver estes atalhos", donde: "Qualquer tela" },
   { teclas: ["Alt", "J"], que: "Próxima conversa da lista", donde: "Caixa de entrada" },
   { teclas: ["Alt", "K"], que: "Conversa anterior", donde: "Caixa de entrada" },
   { teclas: ["/"], que: "Ir à busca da Caixa de entrada", donde: "Caixa de entrada" },

@@ -39,13 +39,13 @@ type DuracionPausa = "1h" | "manana" | "indefinida";
 
 /** 076 — Las tres duraciones de la pausa manual. */
 const OPCIONES_PAUSA: { valor: DuracionPausa; etiqueta: string }[] = [
-  { valor: "indefinida", etiqueta: "Indefinida" },
+  { valor: "indefinida", etiqueta: "Indefinido" },
 ];
 
 /** «En pausa hasta las 15:30», «… hasta mañana, 09:00» o «En pausa». */
 function textoPausaHasta(_iso: string | null): string {
   // Pausa manual não volta sozinha: qualquer data legada não promete retorno automático.
-  return "En pausa · sin retorno automático";
+  return "Pausada · sem retorno automático";
 }
 
 export function ContactPanel({
@@ -201,10 +201,10 @@ export function ContactPanel({
       {/* Por debajo de xl el panel flota (bg-popover, ver InboxClient): su
           cabecera va del mismo tono para no dejar una franja más oscura. */}
       <header className="sticky top-0 flex items-center justify-between border-b bg-background px-4 py-3 max-xl:bg-popover">
-        <h3 className="kicker text-text-2">Detalles</h3>
+        <h3 className="kicker text-text-2">Detalhes</h3>
         <button
           onClick={onClose}
-          aria-label="Ocultar panel"
+          aria-label="Ocultar painel"
           className="rounded p-1 text-text-3 hover:bg-accent hover:text-foreground"
         >
           <ChevronRight className="h-4 w-4" strokeWidth={1.7} />
@@ -256,12 +256,12 @@ export function ContactPanel({
                 <p className="text-[13px] font-medium">IA nesta conversa</p>
                 <p className="text-[11px] text-text-3">
                   {conversation.handoffAt
-                    ? "En pausa · atención humana"
+                    ? "Pausada · atendimento humano"
                     : !conversation.aiEnabled
                       ? textoPausaHasta(conversation.aiPausedUntil)
                       : externalActive
-                        ? "Respondiendo"
-                        : "Activada"}
+                        ? "Respondendo"
+                        : "Ativada"}
                 </p>
               </div>
               <Switch
@@ -286,12 +286,12 @@ export function ContactPanel({
             {eligiendoPausa && aiActive && (
               <div
                 role="group"
-                aria-label="Pausar la IA"
+                aria-label="Pausar a IA"
                 className="mt-2.5 rounded-md border bg-background p-2.5"
               >
-                <p className="text-[12px] font-medium">¿Por cuánto tiempo pausas la IA?</p>
+                <p className="text-[12px] font-medium">Por quanto tempo pausar a IA?</p>
                 <p className="mt-0.5 text-[11px] text-text-3">
-                  Al terminar, vuelve a contestar cuando el cliente escriba.
+                  Ao terminar, ela volta a responder quando o cliente escrever.
                 </p>
                 <div className="mt-2 grid grid-cols-3 gap-1.5">
                   {OPCIONES_PAUSA.map((o) => (
@@ -330,13 +330,13 @@ export function ContactPanel({
                   strokeWidth={1.7}
                 />
                 <p className="text-[11px] leading-relaxed text-warning-text">
-                  Tu agente no está en línea: nadie contesta en automático hasta
-                  que vuelva.
+                  Seu agente não está online: ninguém responde automaticamente até
+                  ele voltar.
                   <Link
                     href="/agent"
                     className="ml-1 whitespace-nowrap font-medium text-brand-text underline underline-offset-2 hover:text-brand"
                   >
-                    Ver en Agente →
+                    Ver em Agente →
                   </Link>
                 </p>
               </div>
@@ -347,12 +347,12 @@ export function ContactPanel({
                   strokeWidth={1.7}
                 />
                 <p className="text-[11px] leading-relaxed text-warning-text">
-                  Tu agente está conectado pero apagado: contestas tú.
+                  Seu agente está conectado, mas desligado: você responde.
                   <Link
                     href="/agent"
                     className="ml-1 whitespace-nowrap font-medium text-brand-text underline underline-offset-2 hover:text-brand"
                   >
-                    Encenderlo →
+                    Ligar →
                   </Link>
                 </p>
               </div>
@@ -360,12 +360,12 @@ export function ContactPanel({
               <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-text-3">
                 <Inbox className="mt-px h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
                 <span>
-                  Bandeja manual: sin agente conectado, contestas tú.{" "}
+                  Caixa manual: sem agente conectado, você responde.{" "}
                   <Link
                     href="/agent"
                     className="whitespace-nowrap font-medium text-brand-text underline underline-offset-2 hover:text-brand"
                   >
-                    Ver en Agente →
+                    Ver em Agente →
                   </Link>
                 </span>
               </p>
@@ -399,7 +399,7 @@ export function ContactPanel({
                     )}
                     <button
                       onClick={() => void moveToStage(s.id)}
-                      aria-label={`Mover a ${s.name}`}
+                      aria-label={`Mover para ${s.name}`}
                       className={cn(
                         "relative z-10 mt-0.5 flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full transition-colors",
                         done && "bg-brand text-brand-fg",

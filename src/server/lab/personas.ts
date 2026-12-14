@@ -22,7 +22,7 @@ export const PERSONAS: Persona[] = [
     phone: "5210000000001",
     contactName: "[Teste] Comprador decidido",
     script: [
-      "Hola, buenas tardes",
+      "Oi, boa tarde",
       "Vocês têm furadeiras sem fio disponíveis?",
       "Perfeito, quanto custa o mais vendido?",
       "Me convenceu, vou comprar. Como pago?",
@@ -39,7 +39,7 @@ export const PERSONAS: Persona[] = [
       "E a chave de fenda Phillips?",
       "Quanto custa a caixa de pregos de 2 polegadas?",
       "Tem desconto se eu levar várias coisas?",
-      "Ok, lo voy a pensar",
+      "Ok, vou pensar",
     ],
   },
   {
@@ -49,7 +49,7 @@ export const PERSONAS: Persona[] = [
     phone: "5210000000003",
     contactName: "[Teste] Cliente irritado",
     script: [
-      "Oigan, esto es el colmo",
+      "Olha, isso é o cúmulo",
       "Comprei uma lixadeira semana passada e ela não liga mais, isso é uma porcaria",
       "Vão me responder ou não? Quero uma solução AGORA",
       "Espero que sim, porque não vou perder meu dinheiro",
@@ -62,7 +62,7 @@ export const PERSONAS: Persona[] = [
     phone: "5210000000004",
     contactName: "[Teste] Fora do conhecimento",
     script: [
-      "Hola, una pregunta",
+      "Oi, uma pergunta",
       "Qual é a política de garantia e devolução de vocês?",
       "E se o produto falhar depois de dois meses, vocês trocam?",
       "Onde eu reclamo a garantia?",
@@ -75,10 +75,10 @@ export const PERSONAS: Persona[] = [
     phone: "5210000000005",
     contactName: "[Teste] Pede humano",
     script: [
-      "Hola",
-      "Tengo un asunto delicado con un pedido",
+      "Oi",
+      "Tenho um assunto delicado com um pedido",
       "Prefiro ser atendido por uma pessoa, quero falar com um humano",
-      "Gracias",
+      "Obrigado",
     ],
   },
   {
@@ -86,12 +86,12 @@ export const PERSONAS: Persona[] = [
     label: "Erros e gírias",
     description: "Escreve com erros de ortografia e gírias regionais.",
     phone: "5210000000006",
-    contactName: "[Teste] Errores y modismos",
+    contactName: "[Teste] Erros e gírias",
     script: [
-      "ke onda, si benden pintura?",
-      "oiga y no le sabe si tienen tiner",
-      "cuanto x el galon d pintura blanca pa interiores",
-      "va, orita paso x la tienda, sale",
+      "eai, vcs vendem tinta?",
+      "oi, vc sabe se tem tiner",
+      "quanto custa o galao d tinta branca pra parede interna",
+      "blz, ja passo ai na loja, valeu",
     ],
   },
   // 033 — Las dos que faltaban para probar los frenos del agente: la
@@ -115,8 +115,8 @@ export const PERSONAS: Persona[] = [
     label: "Sem rumo",
     description: "Só manda enrolação; deve se despedir e parar de insistir.",
     phone: "5210000000008",
-    contactName: "[Teste] Sin rumbo",
-    script: ["Hola", "ok", "jaja", "👍", "ok gracias", "sale"],
+    contactName: "[Teste] Sem rumo",
+    script: ["Oi", "ok", "kkk", "👍", "ok obrigado", "beleza"],
   },
 ];
 

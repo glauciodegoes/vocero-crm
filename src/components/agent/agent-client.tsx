@@ -53,7 +53,7 @@ const TRAD_PAPEL: Record<string, string> = {
   "Move uma reunião já reservada para outro horário oferecido.": "agente.ferr.reagendar.desc",
   "Salida digna": "agente.ferr.saida.nome",
   "Encerra com cordialidade quem não se qualifica, com recursos se houver.": "agente.ferr.saida.desc",
-  "Pasar a una persona": "agente.ferr.escalar.nome",
+  "Passar para uma pessoa": "agente.ferr.escalar.nome",
   "Quando o cliente pede, diante de hostilidade ou do que não sabe. Sempre ligada.": "agente.ferr.escalar.desc",
   "Calificador": "agente.papel.calificador.nome",
   "Atende quem escreve, entende o que precisa, qualifica e agenda com a equipe quando for o caso.": "agente.papel.calificador.desc",
@@ -178,7 +178,7 @@ export function AgentClient() {
       <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6 sm:py-4">
         <h2 className="text-[17px] font-bold tracking-tight">Agente de IA</h2>
         <div className="flex items-center gap-3">
-          {saved && <span className="text-xs text-primary">Guardado ✓</span>}
+          {saved && <span className="text-xs text-primary">Salvo ✓</span>}
           <span className="text-sm text-muted-foreground">
             {profile.enabled ? t("agente.ligado") : t("agente.desligado")}
           </span>
@@ -191,7 +191,7 @@ export function AgentClient() {
           <Switch
             checked={profile.enabled}
             disabled={switchDisabled}
-            label="Agente encendido"
+            label="Agente ligado"
             onCheckedChange={(enabled) => void saveProfile({ enabled })}
           />
         </div>
@@ -229,7 +229,7 @@ export function AgentClient() {
             href="/settings/ai"
             className="mt-3 inline-block text-sm font-medium text-brand-text underline underline-offset-2"
           >
-            Ir a Ajustes → IA →
+            Ir para Configurações → IA →
           </Link>
         </div>
       )}
@@ -346,7 +346,7 @@ function ProfileSection({
           <Label htmlFor="agent-tone">{t("agente.campo.tom")}</Label>
           <Input
             id="agent-tone"
-            placeholder="ex.: próximo e direto, com você"
+            placeholder="ex.: acolhedor e direto, tratando por você"
             value={form.tone ?? ""}
             onChange={(e) => setForm({ ...form, tone: e.target.value })}
           />
@@ -482,21 +482,21 @@ function KbSection({
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle>Knowledge base</CardTitle>
+            <CardTitle>Base de conhecimento</CardTitle>
             <CardDescription>
               {t("agente.kb.desc")}
             </CardDescription>
           </div>
           {kbSize && (
             <Badge variant={kbSize.warning ? "warning" : "secondary"}>
-              {kbSize.chars.toLocaleString("es-MX")} caracteres
+              {kbSize.chars.toLocaleString("pt-BR")} caracteres
             </Badge>
           )}
         </div>
         {kbSize?.warning && (
           <p className="text-xs text-warning-text">
-            El conocimiento se acerca al límite del contexto del modelo (v1 lo
-            inyecta completo en cada turno). Considera depurar entradas.
+            O conhecimento está se aproximando do limite de contexto do modelo (a v1 o
+            injeta completo em cada turno). Considere revisar e enxugar as entradas.
           </p>
         )}
       </CardHeader>

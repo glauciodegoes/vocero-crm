@@ -51,11 +51,11 @@ export function TemplateSender({
   if (templates.length === 0) {
     return (
       <p className="text-sm text-muted-foreground">
-        Aún no hay plantillas aprobadas. Créalas en{" "}
+        Ainda não há modelos aprovados. Crie-os em{" "}
         <a href="/settings/templates" className="text-primary hover:underline">
-          Configuración → Plantillas
+          Configurações → Modelos
         </a>{" "}
-        y espera la aprobación de Meta.
+        e aguarde a aprovação da Meta.
       </p>
     );
   }
@@ -98,7 +98,7 @@ export function TemplateSender({
   return (
     <div className="space-y-3">
       <div className="space-y-1.5">
-        <Label htmlFor="template-select">Plantilla aprobada</Label>
+        <Label htmlFor="template-select">Modelo aprovado</Label>
         <select
           id="template-select"
           value={selectedId}
@@ -138,7 +138,7 @@ export function TemplateSender({
               })
             }
             placeholder={
-              i === 0 ? "ex.: o nome do cliente" : "p. ej. 12 de agosto"
+              i === 0 ? "ex.: o nome do cliente" : "ex.: 12 de agosto"
             }
           />
         </div>

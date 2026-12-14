@@ -24,7 +24,7 @@ export default async function OrigensPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-8 p-6">
       <header>
-        <h1 className="text-xl font-semibold">Origem dos leads</h1>
+        <h1 className="text-xl font-semibold">Origens dos leads</h1>
         <p className="text-sm text-muted-foreground">
           Últimos {d.dias} dias civis · {rotuloFluxoPeriodo(d.timezone)} ·{" "}
           {d.totalContatos} contatos novos
@@ -37,7 +37,7 @@ export default async function OrigensPage() {
         <p className="mb-2 text-xs text-muted-foreground">
           Fluxo: contatos criados no período (retorno de contato antigo não
           conta). Origem efetiva: a registrada no contato ou, sem registro,
-          «Anúncio» quando a Meta informou o anúncio — igual à ficha e a
+          “Anúncio” quando a Meta informou o anúncio — igual à ficha e a
           Resultados. Canal é o canal do contato.
         </p>
         {d.porCanalOrigem.length === 0 ? (
@@ -66,18 +66,18 @@ export default async function OrigensPage() {
 
       <section>
         <h2 className="mb-1 font-medium">
-          Formulário do site por UTM ({d.totalSubmissoes} submissões)
+          Formulário do site por UTM ({d.totalSubmissoes} envios)
         </h2>
         <p className="mb-2 text-xs text-muted-foreground">
-          Fluxo: submissões recebidas no período, agrupadas pelo UTM
+          Fluxo: envios recebidos no período, agrupados pelo UTM
           estruturado gravado na captação (utm_source / utm_medium /
-          utm_campaign e página). Submissão sem UTM aparece como «sem UTM
-          registrado» — a nota do contato não é parseada para inventar
+          utm_campaign e página). Envio sem UTM aparece como “sem UTM
+          registrado” — a nota do contato não é interpretada para inventar
           campanha.
         </p>
         {d.formulario.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Nenhuma submissão do formulário no período.
+            Nenhum envio do formulário no período.
           </p>
         ) : (
           <table className="w-full text-sm">
@@ -87,7 +87,7 @@ export default async function OrigensPage() {
                 <th className="py-2">utm_medium</th>
                 <th className="py-2">Campanha (utm_campaign)</th>
                 <th className="py-2">Página</th>
-                <th className="py-2 text-right">Submissões</th>
+                <th className="py-2 text-right">Envios</th>
               </tr>
             </thead>
             <tbody>
@@ -120,7 +120,7 @@ export default async function OrigensPage() {
             {d.submissoesSemContato > 0 && (
               <p>
                 {d.submissoesSemContato}{" "}
-                {d.submissoesSemContato === 1 ? "submissão" : "submissões"} sem
+                {d.submissoesSemContato === 1 ? "envio" : "envios"} sem
                 contato vinculado no período (ex.: anonimização) fora das
                 tabelas.
               </p>

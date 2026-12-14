@@ -13,7 +13,7 @@ type Params = { params: Promise<{ id: string }> };
 export async function POST(session: ApiSession, _req: Request, ctx: Params): Promise<Response> {
   const { id } = await ctx.params;
   const r = await garantirConversaFormulario(session.organizationId, id);
-  if (!r) return apiError(404, "not_found", "Contacto no encontrado");
+  if (!r) return apiError(404, "not_found", "Contato não encontrado");
   // Lead de captação: a conversa existe agora. Idempotente por oportunidade (dedup na base).
   const [sub] = await getDb()
     .select({ cycle: schema.leadSubmission.commercialCycleId })

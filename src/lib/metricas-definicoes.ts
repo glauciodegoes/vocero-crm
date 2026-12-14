@@ -33,7 +33,7 @@ export const UNIVERSO_TEXTO =
   "Universo: conversas reais (Laboratório fora) e contatos não arquivados.";
 
 export const GANHO_TEXTO =
-  "Ganho = desenlace do lead na etapa de ganho (won). No período (fluxo): último movimento do período em won. Na coorte: criado no período e hoje em won. No estoque: hoje em won. Quem ganhou e voltou ao funil não conta.";
+  "Ganho = desfecho do lead na etapa de ganho (won). No período (fluxo): último movimento do período em won. Na coorte: criado no período e hoje em won. No estoque: hoje em won. Quem ganhou e voltou ao funil não conta.";
 
 export function rotuloFluxoPeriodo(timezone: string): string {
   return `Fluxo no período · dias civis em ${timezone}`;

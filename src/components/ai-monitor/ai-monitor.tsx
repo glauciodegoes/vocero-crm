@@ -94,6 +94,7 @@ export function AiMonitor() {
         type="button"
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
+        aria-label="Detalhes do consumo de IA"
         className="flex w-full items-center gap-2 rounded-md px-2 py-1 hover:bg-muted"
       >
         <span className="font-medium">{monitor.provedor}</span>
