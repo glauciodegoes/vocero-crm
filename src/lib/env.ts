@@ -19,6 +19,11 @@ export const envSchema = z.object({
         "ENCRYPTION_KEY deve ter 32 bytes em base64 (gere com: openssl rand -base64 32)",
     }),
   META_WEBHOOK_VERIFY_TOKEN: z.string().min(8),
+  // Token curto exclusivo do objeto Página (Messenger/Lead Ads). O campo de
+  // callback da Meta truncou em 100 caracteres a URL com o token legado de
+  // 64; este token mantém a URL abaixo do limite sem trocar os webhooks já
+  // registrados de WhatsApp/Instagram/Zernio.
+  META_PAGE_WEBHOOK_VERIFY_TOKEN: z.string().min(16).max(64).optional(),
   META_APP_SECRET: z.string().optional(),
   // 066: «Conectar con Meta» (Embedded Signup v4) en Ajustes → WhatsApp. Con
   // las dos y META_APP_SECRET (el de ESA app) aparece el botón; sin ellas,

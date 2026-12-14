@@ -79,3 +79,13 @@ registrado em vez de se perder:
 - `lead_ads_sem_app_secret` — App Secret ausente; assinatura não
   verificável, ingestão recusada de propósito.
 - `lead_ads_sem_etapa` — pipeline sem etapa aberta para o card.
+
+## Callback curto da Página (14/12/2026)
+
+O campo de URL de retorno da Meta truncou em 100 caracteres a URL antiga do
+Messenger (110 caracteres, token legado de 64), e o handshake respondeu 404
+porque o segmento chegou incompleto. A correção é
+`META_PAGE_WEBHOOK_VERIFY_TOKEN` (32 hex em produção): Ajustes → Messenger
+exibe URL e token curtos exclusivos do objeto Página. O token legado continua
+aceito no mesmo callback para não quebrar Zernio, e WhatsApp/Instagram não
+mudam. A assinatura HMAC dos POSTs continua obrigatória/fail-closed.

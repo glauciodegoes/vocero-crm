@@ -4,7 +4,12 @@ import { getEnv } from "@/lib/env";
 import { isChannelEnabled } from "@/server/channels/enabled";
 import { registerWebhookForNumber } from "@/server/whatsapp/connect";
 import { getCredentialsByOrg } from "@/server/whatsapp/credentials";
-import { webhookUrl, webhookVerifyToken } from "@/server/whatsapp/webhook-url";
+import {
+  pageWebhookUrl,
+  pageWebhookVerifyToken,
+  webhookUrl,
+  webhookVerifyToken,
+} from "@/server/whatsapp/webhook-url";
 
 export const dynamic = "force-dynamic";
 
@@ -25,10 +30,11 @@ export const GET = withAuth(async () => {
   return Response.json({
     url,
     instagramUrl: isChannelEnabled("instagram") ? webhookUrl("ig") : null,
-    messengerUrl: isChannelEnabled("messenger") ? webhookUrl("messenger") : null,
+    messengerUrl: isChannelEnabled("messenger") ? pageWebhookUrl() : null,
     // 022: la URL que se da de alta en Zernio para los mensajes de TikTok.
     tiktokUrl: isChannelEnabled("tiktok") ? webhookUrl("tiktok") : null,
     verifyToken: env.META_WEBHOOK_VERIFY_TOKEN,
+    messengerVerifyToken: pageWebhookVerifyToken(),
     isHttps: url.startsWith("https://"),
     signatureLayer: Boolean(env.META_APP_SECRET),
   });

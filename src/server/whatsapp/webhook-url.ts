@@ -29,3 +29,23 @@ export function webhookUrl(channel: WebhookChannel = "wa"): string {
 export function webhookVerifyToken(): string {
   return getEnv().META_WEBHOOK_VERIFY_TOKEN;
 }
+
+/**
+ * Token do objeto Página (Messenger + Lead Ads). Quando configurado, é curto
+ * o bastante para a URL caber no campo de callback da Meta; sem ele, cai no
+ * token legado para não mudar instalações existentes.
+ */
+export function pageWebhookVerifyToken(): string {
+  return getEnv().META_PAGE_WEBHOOK_VERIFY_TOKEN ?? webhookVerifyToken();
+}
+
+/** Tokens aceitos no callback da Página: o curto novo e o legado (Zernio). */
+export function pageWebhookVerifyTokens(): string[] {
+  return [...new Set([pageWebhookVerifyToken(), webhookVerifyToken()])];
+}
+
+/** URL pública curta do callback da Página exibida em Ajustes → Messenger. */
+export function pageWebhookUrl(): string {
+  const base = getEnv().APP_BASE_URL.replace(/\/$/, "");
+  return `${base}/api/webhooks/messenger/${pageWebhookVerifyToken()}`;
+}

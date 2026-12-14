@@ -15,9 +15,10 @@ export function safeEqual(a: string, b: string): boolean {
 /** Capa 1: el segmento de la ruta debe coincidir con el verify token. */
 export function isValidWebhookToken(
   segment: string,
-  verifyToken: string
+  verifyToken: string | readonly string[]
 ): boolean {
-  return verifyToken.length > 0 && safeEqual(segment, verifyToken);
+  const tokens = typeof verifyToken === "string" ? [verifyToken] : verifyToken;
+  return tokens.some((token) => token.length > 0 && safeEqual(segment, token));
 }
 
 /**

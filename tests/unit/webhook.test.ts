@@ -18,6 +18,13 @@ describe("capa 1: token en la ruta (FR-041/FR-083)", () => {
   it("verify token vacío jamás valida", () => {
     expect(isValidWebhookToken("", "")).toBe(false);
   });
+
+  it("aceita token curto da Página e legado, sem aceitar prefixo truncado", () => {
+    const tokens = ["pagina-curto-32", "legado-longo-64"];
+    expect(isValidWebhookToken("pagina-curto-32", tokens)).toBe(true);
+    expect(isValidWebhookToken("legado-longo-64", tokens)).toBe(true);
+    expect(isValidWebhookToken("pagina-curto", tokens)).toBe(false);
+  });
 });
 
 describe("capa 2: firma x-hub-signature-256 (FR-042)", () => {

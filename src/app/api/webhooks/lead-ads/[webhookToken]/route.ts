@@ -1,4 +1,5 @@
 import { getEnv } from "@/lib/env";
+import { pageWebhookVerifyTokens } from "@/server/whatsapp/webhook-url";
 import { isValidSignature, isValidWebhookToken } from "@/server/inbox/webhook";
 import {
   channelDisabledResponse,
@@ -27,15 +28,14 @@ export async function GET(req: Request, { params }: Params) {
     return channelDisabledResponse();
   }
   const { webhookToken } = await params;
-  const env = getEnv();
-  if (!isValidWebhookToken(webhookToken, env.META_WEBHOOK_VERIFY_TOKEN)) {
+  if (!isValidWebhookToken(webhookToken, pageWebhookVerifyTokens())) {
     return new Response(null, { status: 404 });
   }
   const url = new URL(req.url);
   const mode = url.searchParams.get("hub.mode");
   const token = url.searchParams.get("hub.verify_token");
   const challenge = url.searchParams.get("hub.challenge");
-  if (mode === "subscribe" && token === env.META_WEBHOOK_VERIFY_TOKEN) {
+  if (mode === "subscribe" && token === webhookToken) {
     return new Response(challenge ?? "", { status: 200 });
   }
   return new Response(null, { status: 403 });
@@ -47,7 +47,7 @@ export async function POST(req: Request, { params }: Params) {
   }
   const { webhookToken } = await params;
   const env = getEnv();
-  if (!isValidWebhookToken(webhookToken, env.META_WEBHOOK_VERIFY_TOKEN)) {
+  if (!isValidWebhookToken(webhookToken, pageWebhookVerifyTokens())) {
     return new Response(null, { status: 404 });
   }
 

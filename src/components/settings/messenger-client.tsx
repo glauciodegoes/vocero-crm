@@ -42,6 +42,7 @@ type Connection = {
 type WebhookInfo = {
   messengerUrl: string | null;
   verifyToken: string;
+  messengerVerifyToken?: string;
   isHttps: boolean;
   signatureLayer: boolean;
 };
@@ -297,12 +298,12 @@ export function MessengerClient() {
               <div className="space-y-1.5">
                 <Label>{t("canais.token_verificacao")}</Label>
                 <div className="flex gap-2">
-                  <Input readOnly value={webhook.verifyToken} className="font-mono text-xs" />
+                  <Input readOnly value={webhook.messengerVerifyToken ?? webhook.verifyToken} className="font-mono text-xs" />
                   <Button
                     variant="outline"
                     size="icon"
                     aria-label={t("canais.copiar_token")}
-                    onClick={() => void copy(webhook.verifyToken, "token")}
+                    onClick={() => void copy(webhook.messengerVerifyToken ?? webhook.verifyToken, "token")}
                   >
                     {copied === "token" ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </Button>
