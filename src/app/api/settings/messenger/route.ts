@@ -13,6 +13,7 @@ import {
 import { ensureWebhookForOrg } from "@/server/zernio/conexiones";
 import { accountHealth, zernioAccountName } from "@/server/zernio/cuentas";
 import { resolveZernioAccount } from "@/server/zernio/guardar";
+import { ensurePageWebhookSubscription } from "@/server/messenger/page-subscription";
 
 export const dynamic = "force-dynamic";
 
@@ -143,11 +144,12 @@ async function verify(data: VerifyInput): Promise<Check> {
         message: `O token pertence à página ${res.id}, não a ${data.pageId}`,
       };
     }
+    await ensurePageWebhookSubscription(data.pageId!, data.token);
     return { ok: true, pageName: res.name?.trim() || null };
   } catch (err) {
     return translate(
       err,
-      "O token da página não é válido ou não tem permissão de mensagens (pages_messaging)"
+      "O token da página não é válido ou não tem as permissões necessárias (pages_messaging, leads_retrieval e pages_manage_metadata)"
     );
   }
 }
